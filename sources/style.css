@@ -1,0 +1,63 @@
+/*! WerbSavoir – Développé par @WerbHat */
+:root { --navy: #1f3864; --navy-2: #2e5090; --navy-fond: #1f3864; --ink: #1d2330; --muted: #5d6676; --line: #dfe3ea; --bg: #f3f5f9; --card: #fff;
+  --ok: #2e7d32; --ok-bg: #e3f3e5; --warn: #9a6a00; --warn-bg: #fff4d6; --ko: #b3261e; --ko-bg: #fde7e5; --na-bg: #eceff3; --info-bg: #e8eef9; --th: #fafbfc; --champ: #fff; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+#topbar { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--navy-fond); color: #fff; }
+#topbar small { display: block; opacity: .8; }
+.werb-logo img { height: 36px; vertical-align: middle; }
+#main { padding: 14px 16px; }
+#pied { padding: 8px 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); }
+button { font: inherit; padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: var(--ink); cursor: pointer; }
+button.primary { background: var(--navy-fond); color: #fff; border-color: var(--navy-fond); } button:disabled { opacity: .5; cursor: default; }
+input, select, textarea { font: inherit; background: var(--champ); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; }
+
+/* ---------- Menu de gauche : logo en tête, réduction ---------- */
+.ws-theme { margin-left: auto; font-size: 13px; white-space: nowrap; } .ws-theme select { margin-left: 4px; }
+body:has(.sv-nav) #topbar .werb-logo { display: none; }
+.sv-nav { overflow-anchor: none; }
+.ws-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.ws-reduire { font-size: 18px; line-height: 1; padding: 6px 11px; }
+:is(button, select, input, a):focus-visible { outline: 2px solid var(--navy-2); outline-offset: 2px; }
+body.menu-reduit .sv { grid-template-columns: 72px minmax(0, 1fr); }
+body.menu-reduit .sv-nav { padding: 8px 6px; }
+body.menu-reduit .sv-nav > :not(.ws-tete) { display: none; }
+body.menu-reduit .ws-tete { flex-direction: column; margin: 0; }
+body.menu-reduit .sv-corps { max-width: 1100px !important; margin: 0 auto; }
+@media (max-width: 900px) { body.menu-reduit .sv { grid-template-columns: minmax(0, 1fr); } body.menu-reduit .ws-tete { flex-direction: row; } }
+/* La fiche suit la largeur de la fenêtre : code et tableaux larges défilent dans leur cadre, sans pousser le menu hors de l'écran */
+.sv > .sv-nav, .sv > .sv-fiche { min-width: 0; }
+.sv .sv-corps { overflow-wrap: anywhere; } .sv .sv-corps :is(td, th) { overflow-wrap: break-word; }
+.sv .sv-corps :is(img, svg) { max-width: 100%; }
+@media print { .sv-nav, .ws-theme, .sv-barre { display: none !important; } .sv { display: block !important; } }
+
+/* Blocs de code : l'étiquette du langage et le défilement viennent de enrichir.js ; ici, seulement le libellé français et une barre bien visible */
+.wg-doc pre.wg-code.wg-code[data-langue=text]::before { content: "texte"; }
+.wg-doc pre.wg-code.wg-code, .wg-doc pre.wg-code > code { scrollbar-width: auto; scrollbar-color: var(--we-c) transparent; }
+
+/* ---------- Thèmes de lecture : palettes de WerbMarkDown ; « Clair » et « Sombre » gardent les couleurs de la charte ;
+   texte secondaire des thèmes clairs légèrement foncé (contraste 4,5:1 au moins) ---------- */
+@media screen {
+:root[data-theme][data-lecture=sepia] { --bg: #efe4cf; --panneau: #e6d9bf; --card: #f6ecd8; --ink: #433422; --muted: #6b5a41; --line: #d6c6a4; --navy: #9a5b1e; --sur-accent: #ffffff; --code: #ebdfc5; --citation: #cfb68a; --titre: #6b3e12; }
+:root[data-theme][data-lecture=solar-light] { --bg: #eee8d5; --panneau: #e7e0cb; --card: #fdf6e3; --ink: #3d4f56; --muted: #55666b; --line: #d8d0b8; --navy: #1b6fa8; --sur-accent: #ffffff; --code: #eee8d5; --citation: #93a1a1; --titre: #7a5900; }
+:root[data-theme][data-lecture=sakura] { --bg: #fbf1f3; --panneau: #f5e3e7; --card: #fffafb; --ink: #3a2a30; --muted: #75585f; --line: #ecd3da; --navy: #be3a62; --sur-accent: #ffffff; --code: #f7e8ec; --citation: #e8b4c3; --titre: #9d2a4d; }
+:root[data-theme][data-lecture=obsidian] { --bg: #1a1a1d; --panneau: #232326; --card: #1e1e1e; --ink: #dadada; --muted: #9a9aa5; --line: #363639; --navy: #a78bfa; --sur-accent: #1a1030; --code: #2a2a2e; --citation: #5b4a8f; --titre: #c4b5fd; }
+:root[data-theme][data-lecture=minuit] { --bg: #000000; --panneau: #0b0b0d; --card: #000000; --ink: #e4e4e7; --muted: #8b8b94; --line: #26262b; --navy: #60a5fa; --sur-accent: #00101f; --code: #131316; --citation: #1e3a5f; --titre: #93c5fd; }
+:root[data-theme][data-lecture=nord] { --bg: #292e39; --panneau: #3b4252; --card: #2e3440; --ink: #d8dee9; --muted: #9aa5b8; --line: #434c5e; --navy: #88c0d0; --sur-accent: #1d2630; --code: #3b4252; --citation: #5e81ac; --titre: #8fbcbb; }
+:root[data-theme][data-lecture=dracula] { --bg: #1c1d26; --panneau: #21222c; --card: #282a36; --ink: #f8f8f2; --muted: #a3a9c9; --line: #44475a; --navy: #bd93f9; --sur-accent: #1d1530; --code: #343746; --citation: #6272a4; --titre: #ff79c6; }
+:root[data-theme][data-lecture=gruvbox] { --bg: #1d2021; --panneau: #32302f; --card: #282828; --ink: #ebdbb2; --muted: #a89984; --line: #504945; --navy: #fabd2f; --sur-accent: #1d2021; --code: #3c3836; --citation: #7c6f64; --titre: #fe8019; }
+:root[data-theme][data-lecture=solar-dark] { --bg: #00212b; --panneau: #073642; --card: #002b36; --ink: #93a1a1; --muted: #7d9094; --line: #0f4a57; --navy: #2aa198; --sur-accent: #002b36; --code: #073642; --citation: #268bd2; --titre: #b58900; }
+:root[data-theme][data-lecture=foret] { --bg: #101a14; --panneau: #1a2b21; --card: #14211a; --ink: #d6e5da; --muted: #8fa89a; --line: #26402f; --navy: #7bd389; --sur-accent: #08170e; --code: #1d3326; --citation: #3f7a54; --titre: #a8e6b4; }
+:root[data-theme]:not([data-lecture=light], [data-lecture=dark]) { --navy-2: var(--navy); --navy-fond: var(--navy); --champ: var(--card); --th: var(--panneau); --na-bg: var(--code); --info-bg: var(--code); }
+:root[data-theme]:not([data-lecture=light], [data-lecture=dark]) #topbar { background: var(--panneau); color: var(--ink); border-bottom: 1px solid var(--line); }
+:root[data-theme]:not([data-lecture=light], [data-lecture=dark]) button.primary { background: var(--navy); border-color: var(--navy); color: var(--sur-accent); }
+:root[data-theme]:not([data-lecture=light], [data-lecture=dark]) .wg.wg { --wg-f: var(--panneau); --wg-code: var(--code); --wg-cit: var(--code); --wg-cit-b: var(--citation); --wg-th-b: var(--line); --wg-pre: var(--code); --wg-pre-t: var(--ink); }
+:root[data-theme]:not([data-lecture=light], [data-lecture=dark]) .wg .wg-doc :is(h1, h2, h3, h4, h5, h6) { color: var(--titre); }
+:root[data-theme]:not([data-lecture=light], [data-lecture=dark]) .wg .wg-doc h2 { background: var(--panneau); border-left: 4px solid var(--navy); }
+:root[data-theme]:not([data-lecture=light], [data-lecture=dark]) .wg .wg-doc td:first-child { color: inherit; }
+:root[data-theme]:not([data-lecture=light], [data-lecture=dark]) .wg .wg-doc th { color: var(--ink); }
+}
+/* Suivi de lecture : favoris et fiches lues (suivi.js) */
+.sv [hidden] { display: none !important; }
+.ws-favoris { margin: 8px 0 4px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.ws-avance { margin-top: 8px; } .ws-repere { font-size: 12px; white-space: nowrap; } [data-suivi][aria-pressed="true"] { font-weight: 700; }

@@ -1,0 +1,49 @@
+# Environnement de développement et assistants IA
+.vscode/
+.idea/
+*.code-workspace
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+
+# Obsidian (réglages personnels du poste)
+.obsidian/
+.trash/
+
+# Secrets et configuration locale
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.p12
+*.kdbx
+
+# Python et tests
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+test-results/
+playwright-report/
+
+# Temporaires et sauvegardes
+*.tmp
+*.bak
+*.orig
+*.swp
+*~
+*.log
+~$*
+
+# Système et synchronisation (Windows, macOS, Synology)
+Thumbs.db
+desktop.ini
+.DS_Store
+@eaDir/
+.SynologyWorkingDirectory/
+*_Conflict*
+
+# Fichier d'essai du rendu Markdown
+outils/test-markdown.md

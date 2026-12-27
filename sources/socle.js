@@ -1,0 +1,2640 @@
+/*! WerbSMSI socle 1.26.0 – Développé par @WerbHat */
+/* Fonctions communes à tous les modules WerbSMSI (charte 1.0).
+   Copier ce fichier tel quel dans sources/src/ : ne pas le modifier dans un module,
+   faire évoluer la version de la charte à la place.
+   Prérequis : signature.js chargé avant (objet global WERB). */
+const WerbSocle = Object.freeze((() => {
+  const VERSION = "1.26.0";
+  const FAMILLE = "WERBSMSI";
+  const TAILLE_MAX = 20 * 1024 * 1024;
+  const prefixe = () => `werb.${WERB.id}.`;
+
+  /* ---------- Stockage navigateur : purge limitée au module (charte §1) ---------- */
+
+  // N'efface que les clés et bases préfixées « werb.<id>. » : les autres modules partagent le même stockage en file://.
+  async function purger() {
+    const p = prefixe();
+    for (const st of [globalThis.localStorage, globalThis.sessionStorage]) {
+      try {
+        for (let i = st.length - 1; i >= 0; i--) { const k = st.key(i); if (k && k.startsWith(p)) st.removeItem(k); }
+      } catch (e) { /* stockage indisponible */ }
+    }
+    try {
+      if (indexedDB && indexedDB.databases) {
+        for (const db of await indexedDB.databases()) if (db.name && db.name.startsWith(p)) indexedDB.deleteDatabase(db.name);
+      }
+    } catch (e) { /* indisponible */ }
+  }
+
+  // Préférence d'affichage seulement (jamais de donnée métier), effacée à la fermeture de l'onglet.
+  const preference = {
+    lire(cle, defaut) { try { const v = sessionStorage.getItem(prefixe() + cle); return v === null ? defaut : JSON.parse(v); } catch (e) { return defaut; } },
+    ecrire(cle, valeur) { try { sessionStorage.setItem(prefixe() + cle, JSON.stringify(valeur)); } catch (e) { /* indisponible */ } },
+  };
+
+  function activerPurgeAutomatique() {
+    purger();
+    addEventListener("pagehide", () => { purger(); });
+  }
+
+  /* ---------- Échappement ---------- */
+
+  const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  const esc = v => (v === null || v === undefined) ? "" : String(v).replace(/[&<>"']/g, c => ESC[c]);
+
+  /* ---------- Enveloppe des données (charte §5.1) ---------- */
+
+  const maintenant = () => new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+  const CODE_SITE = /^[A-Z0-9][A-Z0-9_-]{0,30}$/;
+
+  // Référence à un objet d'un site depuis une base du groupe : « LYON:Z-PROC » (charte §5.4).
+  const qualifier = (site, id) => `${site}:${id}`;
+  function decomposer(ref) {
+    const i = String(ref).indexOf(":");
+    return i > 0 && CODE_SITE.test(ref.slice(0, i)) ? { site: ref.slice(0, i), id: ref.slice(i + 1) } : { site: null, id: String(ref) };
+  }
+
+  // portee : "groupe" ou "site" (charte §5.2). site : code du site, obligatoire si portee = "site".
+  function enveloppe(data, { utilisateur = "", base = null, groupeId, portee, site } = {}) {
+    const meta = Object.assign({}, base && base.meta, {
+      produit: WERB.produit, appVersion: WERB.version, auteur: WERB.auteur, generateur: WERB.ligne,
+      modifieLe: maintenant(), modifiePar: utilisateur,
+    });
+    if (!meta.creeLe) meta.creeLe = maintenant().slice(0, 10);
+    if (groupeId !== undefined) meta.groupeId = groupeId;
+    if (portee !== undefined) meta.portee = portee;
+    if (site !== undefined) meta.site = site;
+    if (meta.portee && !WERB.portees.includes(meta.portee)) throw new Error(`${WERB.produit} ne s'utilise pas au niveau « ${meta.portee} ».`);
+    if (meta.portee === "site" && !CODE_SITE.test(meta.site || "")) throw new Error("Code de site absent ou invalide.");
+    if (meta.portee === "groupe") delete meta.site;
+    return {
+      format: WERB.format, schema: WERB.schema, famille: FAMILLE, meta,
+      verrou: base && base.verrou !== undefined ? base.verrou : verrou.valeur(),   // celui de la session qui a la main (§5.7)
+      journal: versions.suivre(base && Array.isArray(base.journal) ? base.journal : []),
+      data,
+    };
+  }
+
+  // Lit un texte JSON et contrôle l'enveloppe. Renvoie { format, schema, meta, verrou, journal, data, ancien }.
+  // « ancien » vaut true pour un format historique (formatsLus) : le module convertit lui-même.
+  function lireEnveloppe(texte) {
+    if (typeof texte !== "string" || texte.length > TAILLE_MAX) throw new Error("Fichier vide ou trop volumineux.");
+    let j;
+    try { j = JSON.parse(texte); } catch (e) { throw new Error("Le fichier n'est pas un JSON valide."); }
+    if (!j || typeof j !== "object" || Array.isArray(j)) throw new Error("Structure de fichier inattendue.");
+    const fmt = j.format;
+    if (fmt === WERB.format) {
+      if (!Number.isInteger(j.schema) || j.schema < 1) throw new Error("Version de schéma absente ou invalide.");
+      if (j.schema > WERB.schema) throw new Error(`Fichier créé par une version plus récente de ${WERB.produit} (schéma ${j.schema}).`);
+      if (!j.data || typeof j.data !== "object") throw new Error("Bloc « data » absent.");
+      return { format: fmt, schema: j.schema, meta: j.meta || {}, verrou: j.verrou ?? null, journal: versions.ouvrir(Array.isArray(j.journal) ? j.journal : []), data: j.data, ancien: false };
+    }
+    if (WERB.formatsLus.includes(fmt) || (fmt === undefined && WERB.formatsLus.includes(""))) {
+      return { format: fmt, schema: j.schema, meta: j.meta || {}, verrou: null, journal: [], data: j, ancien: true };
+    }
+    throw new Error(`Ce fichier n'est pas une base ${WERB.produit} (format « ${fmt ?? "inconnu"} »).`);
+  }
+
+  /* ---------- Empreinte ---------- */
+
+  async function sha256(entree) {
+    const buf = typeof entree === "string" ? new TextEncoder().encode(entree) : entree instanceof Blob ? await entree.arrayBuffer() : entree;
+    const h = await crypto.subtle.digest("SHA-256", buf);
+    return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  /* ---------- Fichiers (File System Access, repli par téléchargement) ---------- */
+
+  const accesDirect = typeof globalThis.showOpenFilePicker === "function";
+  const types = () => [{ description: `Base ${WERB.produit}`, accept: { "application/json": [".json"] } }];
+
+  // Ouvre une base. Renvoie { poignee, nom, texte, modifie, lecture } ; poignee est null en mode compatibilité.
+  // Le verrou de la base est pris (charte §5.7) sauf { verrou: false } : choix lecture seule / prise de main si un collègue l'a ouverte.
+  async function ouvrir({ verrou: prendreVerrou = true } = {}) {
+    if (accesDirect) {
+      const [poignee] = await showOpenFilePicker({ types: types(), multiple: false });
+      const f = await poignee.getFile();
+      const r = { poignee, nom: f.name, texte: await f.text(), modifie: f.lastModified };
+      return prendreVerrou ? verrou.prendre(r) : r;
+    }
+    return new Promise((resolve, reject) => {
+      const inp = Object.assign(document.createElement("input"), { type: "file", accept: ".json,application/json" });
+      inp.onchange = async () => {
+        const f = inp.files[0];
+        if (!f) return reject(new Error("Aucun fichier choisi."));
+        resolve({ poignee: null, nom: f.name, texte: await f.text(), modifie: f.lastModified });
+      };
+      inp.click();
+    });
+  }
+
+  // Enregistre. Si « modifie » est fourni et que le fichier a changé depuis, lève une erreur code CONFLIT.
+  // Le verrou est contrôlé avant l'écriture (un collègue a-t-il pris la main ?) et inscrit dans l'enveloppe ; refus = AbortError.
+  // Versions (1.20.0) : le bouton 💾 Enregistrer demande « révision vN.x » ou « nouvelle version vN+1 » (+ commentaire) ; Ctrl+S et les
+  // enregistrements automatiques font une révision sans question. Les lignes du journal non marquées reçoivent la version ; annulé = AbortError.
+  async function enregistrer(objet, { poignee = null, nomSuggere = `base${WERB.extension}`, modifie = null } = {}) {
+    const enveloppee = objet && typeof objet === "object" && objet.famille === FAMILLE;
+    const marque = enveloppee && Array.isArray(objet.journal) && !versions.externe ? await versions.marquer(objet) : null;
+    try { const r = await ecrireBase(objet, enveloppee, { poignee, nomSuggere, modifie }); if (marque) r.version = marque.version; return r; }
+    catch (e) { if (marque) marque.annuler(); throw e; }
+  }
+  // Fenêtre du rangement proposé (1.23.0) : « Enregistrer ici », « Choisir un autre emplacement » ou « Annuler »
+  function proposerRangement(r) {
+    return new Promise(res => {
+      const v = document.createElement("div");
+      v.style.cssText = "position:fixed;inset:0;background:rgba(10,20,40,.5);display:grid;place-items:center;z-index:10002";
+      v.innerHTML = `<div role="dialog" aria-modal="true" data-werb-rangement style="background:var(--card,#fff);color:var(--ink,#1d2330);border-radius:8px;padding:16px 20px;width:min(640px,94vw);box-shadow:0 12px 40px rgba(0,0,0,.35);font:14px/1.45 system-ui,'Segoe UI',sans-serif">
+        <h2 style="margin:0 0 8px;font-size:17px;color:var(--navy,#1f3864)">Ranger la base dans l'espace WerbSMSI</h2>
+        <p style="margin:0 0 6px">Premier enregistrement de cette base ${r.portee === "site" ? `du site <b>${esc(r.site)}</b>` : "du <b>groupe</b>"} : elle sera rangée et déclarée à sa place.</p>
+        <p style="margin:0 0 4px;font-family:Consolas,monospace;font-size:13px;background:var(--info-bg,#e8eef9);padding:6px 8px;border-radius:5px;word-break:break-all">${esc(r.chemin)}</p>
+        <p style="margin:0 0 12px;font-size:12px;color:var(--muted,#5d6676)">Déclarée dans ${r.portee === "site" ? `<code>sites/${esc(r.site)}/werbsmsi.site.json</code>` : "<code>werbsmsi.groupe.json</code>"} sous le libellé « ${esc(r.libelle)} » : le portail l'affiche aussitôt. Aucun fichier existant n'est remplacé.</p>
+        <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap"><button type="button" data-wr="non">Annuler</button><button type="button" data-wr="autre">Choisir un autre emplacement…</button><button type="button" data-wr="oui" style="background:var(--navy-fond,#1f3864);color:#fff;border-color:var(--navy-fond,#1f3864)">💾 Enregistrer ici</button></div></div>`;
+      v.addEventListener("click", e => { const k = e.target.dataset && e.target.dataset.wr; if (k) { v.remove(); res(k); } });
+      v.addEventListener("keydown", e => { if (e.key === "Escape") { v.remove(); res("non"); } });
+      document.body.appendChild(v); v.querySelector("[data-wr=oui]").focus();
+    });
+  }
+  async function ecrireBase(objet, enveloppee, { poignee, nomSuggere, modifie }) {
+    if (accesDirect) {
+      const nouveau = !poignee;
+      let range = null;   // rangement proposé au premier enregistrement d'une base rattachée à l'espace (1.23.0)
+      if (!poignee && enveloppee && espace.ouvert) {
+        const r0 = espace.rangementBase(objet.meta);
+        if (r0) {
+          const r = await espace.nomLibre(r0), choix = await proposerRangement(r);
+          if (choix === "non") throw annule();
+          if (choix === "oui") { poignee = await espace.poigneeNouvelle(r.chemin); range = r; }
+          else { const dep = await espace.dossierPoignee(r.dossier); poignee = await showSaveFilePicker(Object.assign({ suggestedName: nomSuggere, types: types() }, dep ? { startIn: dep } : {})); }   // autre emplacement : nom habituel du module, sélecteur ouvert dans le bon dossier
+        }
+      }
+      if (!poignee) poignee = await showSaveFilePicker({ suggestedName: nomSuggere, types: types() });
+      const acces = await verrou.avantEcriture(poignee, { nouveau });
+      if (!acces) throw annule();
+      if (enveloppee) objet.verrou = verrou.valeur();
+      if (modifie !== null && acces !== "reprise") {
+        const actuel = await poignee.getFile();
+        if (actuel.lastModified !== modifie) { const e = new Error("Le fichier a été modifié par ailleurs depuis son ouverture."); e.code = "CONFLIT"; throw e; }
+      }
+      const fin = await ecrireTexte(poignee, JSON.stringify(objet, null, 1));
+      verrou.apresEcriture(poignee, fin);
+      if (range) {   // déclaration de la base rangée ; un échec n'annule pas l'enregistrement (le portail proposera de la déclarer)
+        try { range.declaree = await espace.declarerBase(range, verrou.utilisateur || ""); }
+        catch (e) { range.declaree = false; range.erreur = e.message; console.warn("Déclaration de la base impossible :", e.message); }
+      }
+      return { poignee, modifie: fin, ...(range ? { range } : {}) };
+    }
+    if (enveloppee) objet.verrou = null;                     // copie téléchargée : aucun verrou
+    telecharger(JSON.stringify(objet, null, 1), nomSuggere, "application/json");
+    return { poignee: null, modifie: null };
+  }
+  async function ecrireTexte(poignee, texte) {
+    const w = await poignee.createWritable();
+    await w.write(texte);
+    await w.close();
+    return (await poignee.getFile()).lastModified;
+  }
+  const annule = () => new DOMException("Opération annulée.", "AbortError");
+
+  /* ---------- Verrou d'une base ouverte (charte §5.7) ---------- */
+
+  // Une base ouverte en écriture porte { par, depuis, vu, session } dans « verrou » ; un collègue qui l'ouvre choisit entre
+  // lecture seule et prise de main. Le verrou d'une autre session expire 12 h après sa dernière écriture (« vu »).
+  // Le bandeau s'affiche dans l'élément #werb-verrou de la page, s'il existe. Une seule base suivie par page.
+  const verrou = (() => {
+    const SESSION = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    const DUREE_H = 12;
+    let utilisateur = nomDuLien(), etat = { mode: "aucun" }, rappel = null, surveillance = false;   // nom transmis par le portail (§5.5)
+    const STYLE = `
+.werb-verrou:empty{display:none}
+.werb-verrou{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:#e1f3e5;color:#1d6631;border:1px solid #b7dfc1}
+.werb-verrou.lecture{background:#fcefd2;color:#7f5300;border-color:#efd59a}
+.werb-verrou.perdu{background:#fbe3e1;color:#962a20;border-color:#f0b9b3}
+.wv-back{position:fixed;inset:0;z-index:10000;background:rgba(16,24,40,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.wv-box{background:#fff;color:#1d2330;max-width:520px;width:100%;border-radius:10px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.3);font:14px/1.45 system-ui,"Segoe UI",Arial,sans-serif}
+.wv-box h2{margin:0 0 8px;font-size:17px;color:#1f3864}.wv-box p{margin:0 0 8px}.wv-box .wv-n{font-size:12px;color:#5b6474}
+.wv-box .wv-a{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px}
+.wv-box button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #c4cad4;background:#fff;cursor:pointer}
+.wv-box button.p{background:#1f3864;border-color:#1f3864;color:#fff}.wv-box button.d{background:#b3261e;border-color:#b3261e;color:#fff}
+@media print{.werb-verrou{display:none!important}}`;
+    function style() {
+      if (typeof document !== "undefined" && !document.getElementById("werb-verrou-style")) {
+        document.head.appendChild(Object.assign(document.createElement("style"), { id: "werb-verrou-style", textContent: STYLE }));
+      }
+    }
+    const date = iso => new Date(iso);
+    const quand = iso => {
+      const d = date(iso); if (isNaN(d)) return "";
+      const h = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      return d.toDateString() === new Date().toDateString() ? `depuis ${h}` : `depuis le ${d.toLocaleDateString("fr-FR")} à ${h}`;
+    };
+    // Verrou posé par une autre session et encore valable
+    function actif(v) {
+      if (!v || typeof v !== "object" || !v.par || v.session === SESSION) return false;
+      const t = Date.parse(v.vu || v.depuis);
+      return !isNaN(t) && Date.now() - t < DUREE_H * 3600e3;
+    }
+    const poser = () => ({ par: utilisateur || "Utilisateur inconnu", depuis: maintenant(), vu: maintenant(), session: SESSION });
+    const lireVerrou = texte => { try { const j = JSON.parse(texte); return j && typeof j === "object" ? j.verrou ?? null : null; } catch (e) { return null; } };
+
+    function dialogue(titre, html, boutons) {
+      style();
+      return new Promise(res => {
+        const back = document.createElement("div");
+        back.className = "wv-back";
+        back.innerHTML = `<div class="wv-box" role="dialog" aria-modal="true"><h2>${esc(titre)}</h2>${html}<div class="wv-a">${boutons.map(([k, l, c]) => `<button type="button" data-wv="${k}" class="${c || ""}">${esc(l)}</button>`).join("")}</div></div>`;
+        const fin = k => { back.remove(); res(k); };
+        back.addEventListener("click", e => { const k = e.target.dataset && e.target.dataset.wv; if (k) fin(k); });
+        back.addEventListener("keydown", e => { if (e.key === "Escape") fin(boutons[0][0]); });
+        document.body.appendChild(back);
+        const p = back.querySelector("button.p, button.d") || back.querySelector("button"); if (p) p.focus();
+      });
+    }
+    async function permission(poignee) {
+      try {
+        let p = await poignee.queryPermission({ mode: "readwrite" });
+        if (p !== "granted") p = await poignee.requestPermission({ mode: "readwrite" });
+        return p === "granted";
+      } catch (e) { return false; }
+    }
+    async function memeFichier(a, b) {
+      if (!a || !b) return false;
+      if (a === b) return true;
+      try { return await a.isSameEntry(b); } catch (e) { return false; }
+    }
+
+    function afficher() {
+      if (typeof document === "undefined") return;
+      style();
+      const el = document.getElementById("werb-verrou");
+      if (el) {
+        const e = etat, v = e.v || {};
+        const [cls, txt, titre] = e.mode === "mien" ? ["", `🔒 Ouvert par ${v.par === utilisateur ? "vous" : v.par} ${quand(v.depuis)}`, "Vous avez la main : un collègue qui ouvre cette base la verra en lecture seule jusqu'à sa fermeture."]
+          : e.mode === "lecture" && e.droits ? ["lecture", `🔒 Lecture seule · ${e.droits}`, "Votre compte n'a pas le rôle Éditeur sur ce périmètre : un administrateur du groupe le donne dans le portail (Comptes et droits)."]
+          : e.mode === "lecture" ? (e.libre ? ["lecture", "🔓 Lecture seule · base libérée", `${e.libre} a fermé la base : rouvrez-la pour la modifier.`]
+            : ["lecture", `🔒 Ouvert par ${v.par} ${quand(v.depuis)} · lecture seule`, "Vos modifications ne pourront pas être enregistrées sans prendre la main."])
+          : e.mode === "perdu" ? ["perdu", `⚠ ${v.par} a pris la main ${quand(v.depuis)}`, "Vos modifications en cours n'écraseront son travail que si vous reprenez la main à l'enregistrement."]
+          : ["", "", ""];
+        el.className = `werb-verrou ${cls}`.trim();
+        el.textContent = txt;
+        el.title = titre;
+      }
+      if (rappel) try { rappel(etat); } catch (e) { /* sans effet */ }
+    }
+
+    // Relit le verrou du fichier suivi (retour sur l'onglet, toutes les minutes, avant d'écrire) : signale une prise de main.
+    async function verifier() {
+      const e = etat;
+      if (!e.poignee || e.mode === "aucun") return etat;
+      let f;
+      try { f = await e.poignee.getFile(); } catch (x) { return etat; }
+      if (e.modifie && f.lastModified === e.modifie) return etat;
+      const v = lireVerrou(await f.text());
+      if (etat !== e) return etat;                           // base changée entre-temps
+      e.modifie = f.lastModified;
+      if (e.mode === "mien" && actif(v)) etat = { ...e, mode: "perdu", v };
+      else if (e.mode === "perdu" && !actif(v)) etat = { ...e, mode: "mien", v: e.mien };
+      else if (e.mode === "lecture" && e.droits) etat = e;
+      else if (e.mode === "lecture") etat = actif(v) ? { ...e, v, libre: "" } : { ...e, libre: e.libre || (e.v && e.v.par) || "Le titulaire" };
+      // A la main mais son verrou n'est plus dans le fichier (collègue parti, écriture d'un outil sans verrou) : il est réinscrit
+      if (etat.mode === "mien" && !(v && v.session === SESSION)) {
+        try {
+          const j = JSON.parse(await f.text());
+          if (j && typeof j === "object" && j.famille === FAMILLE && etat.poignee === e.poignee) { j.verrou = { ...etat.v, vu: maintenant() }; etat.modifie = await ecrireTexte(e.poignee, JSON.stringify(j, null, 1)); }
+        } catch (x) { /* fichier illisible : inscrit au prochain enregistrement */ }
+      }
+      afficher();
+      return etat;
+    }
+    function surveiller() {
+      if (surveillance || typeof addEventListener !== "function") return;
+      surveillance = true;
+      addEventListener("focus", () => { verifier(); });
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") verifier(); });
+      setInterval(() => { verifier(); }, 60000);
+      addEventListener("pagehide", () => { liberer(); });   // au mieux : le verrou expire de toute façon
+    }
+
+    // Prend le verrou de la base ouverte { poignee, nom, texte, modifie }. Renvoie le même objet complété de
+    // { modifie (après écriture du verrou), lecture, ecriture } ; « Annuler » lève une AbortError.
+    // { droits } (1.14.0) : lecture seule imposée par le rôle du compte (texte affiché), sans poser de verrou
+    async function prendre(f, { droits = "" } = {}) {
+      const v = lireVerrou(f.texte);
+      if (droits && f.poignee) { await liberer(); surveiller(); etat = { mode: "lecture", v, poignee: f.poignee, modifie: f.modifie, libre: "", droits }; afficher(); return { ...f, lecture: true, ecriture: false }; }
+      let choix = "main";
+      if (f.poignee && actif(v)) {
+        choix = await dialogue("Base déjà ouverte", `<p>Cette base est ouverte par <b>${esc(v.par)}</b> ${esc(quand(v.depuis))}.</p>
+          <p>En <b>lecture seule</b>, vous consultez sans pouvoir enregistrer. <b>Prendre la main</b> lui retire la main : ses modifications non enregistrées ne pourront plus être écrites sans écraser les vôtres.</p>
+          <p class="wv-n">Si cette personne a fermé son navigateur sans fermer la base, le verrou expire ${DUREE_H} h après son dernier enregistrement.</p>`,
+          [["annuler", "Annuler"], ["lecture", "Ouvrir en lecture seule"], ["main", "Prendre la main", "p"]]);
+        if (choix === "annuler") throw annule();
+      }
+      await liberer();                                       // base précédente
+      if (!f.poignee) { etat = { mode: "aucun" }; afficher(); return { ...f, lecture: false, ecriture: false }; }
+      surveiller();
+      if (choix === "lecture") { etat = { mode: "lecture", v, poignee: f.poignee, modifie: f.modifie, libre: "" }; afficher(); return { ...f, lecture: true, ecriture: false }; }
+      if (!(await permission(f.poignee))) { etat = { mode: "aucun" }; afficher(); return { ...f, lecture: false, ecriture: false }; }
+      const mien = poser();
+      etat = { mode: "mien", v: mien, mien, poignee: f.poignee, modifie: f.modifie };
+      let modifie = f.modifie;
+      try {
+        const j = JSON.parse(f.texte);
+        if (j && typeof j === "object" && j.famille === FAMILLE) { j.verrou = mien; modifie = await ecrireTexte(f.poignee, JSON.stringify(j, null, 1)); }
+      } catch (e) { /* format historique : le verrou sera écrit au premier enregistrement */ }
+      etat.modifie = modifie;
+      afficher();
+      return { ...f, modifie, lecture: false, ecriture: true };
+    }
+
+    // Avant d'écrire la base : faux si l'utilisateur renonce, "reprise" s'il reprend la main sur un collègue, "ok" sinon.
+    // Pour les modules qui écrivent eux-mêmes ; WerbSocle.enregistrer l'appelle de lui-même.
+    async function avantEcriture(poignee, { nouveau = false } = {}) {
+      if (!poignee) return "ok";
+      const suivi = await memeFichier(etat.poignee, poignee);
+      if (suivi && etat.droits && !nouveau) {
+        await dialogue("Enregistrement impossible", `<p>Votre compte est en <b>lecture seule</b> sur cette base (${esc(etat.droits)}).</p><p>Pour garder vos modifications, utilisez « Enregistrer sous » vers un autre fichier, ou demandez le rôle Éditeur à un administrateur du groupe.</p>`, [["ok", "Fermer", "p"]]);
+        return false;
+      }
+      if (!nouveau) {
+        let v = null;
+        try { v = lireVerrou(await (await poignee.getFile()).text()); } catch (e) { /* fichier illisible : écrit tel quel */ }
+        if (actif(v)) {
+          if (suivi && etat.mode !== "lecture") { etat = { ...etat, mode: "perdu", v }; afficher(); }
+          const lecture = suivi && etat.mode === "lecture";
+          const c = await dialogue(lecture ? "Base ouverte en lecture seule" : "Un collègue a pris la main",
+            `<p>${lecture ? `<b>${esc(v.par)}</b> a la main sur cette base ${esc(quand(v.depuis))}.` : `<b>${esc(v.par)}</b> a pris la main sur cette base ${esc(quand(v.depuis))}, pendant que vous travailliez.`}</p>
+            <p>Enregistrer maintenant <b>remplace son travail</b> par le vôtre et lui retire la main. Pour garder les deux versions, annulez puis utilisez « Enregistrer sous ».</p>`,
+            [["non", "Annuler"], ["oui", "Reprendre la main et enregistrer", "d"]]);
+          if (c !== "oui") return false;
+          await marquer(poignee, suivi);
+          return "reprise";
+        }
+      }
+      await marquer(poignee, suivi);
+      return "ok";
+    }
+    async function marquer(poignee, suivi) {
+      if (suivi && etat.mode === "mien") return;
+      if (!suivi) await liberer();                            // « Enregistrer sous » : l'ancien fichier est libéré
+      surveiller();
+      const mien = poser();
+      etat = { mode: "mien", v: mien, mien, poignee, modifie: null };
+      afficher();
+    }
+    function apresEcriture(poignee, modifie) { if (etat.poignee === poignee || etat.mode === "mien") etat.modifie = modifie ?? null; }
+
+    // Verrou à inscrire dans l'enveloppe : le sien s'il a la main, null sinon. « vu » repousse l'expiration.
+    function valeur() {
+      if (etat.mode !== "mien") return null;
+      etat.v.vu = maintenant();
+      return { ...etat.v };
+    }
+
+    // Libère la base suivie : son verrou est retiré du fichier s'il est encore le sien (fermeture, autre base).
+    async function liberer() {
+      const e = etat;
+      etat = { mode: "aucun" };
+      afficher();
+      if (e.mode !== "mien" || !e.poignee) return;
+      try {
+        const j = JSON.parse(await (await e.poignee.getFile()).text());
+        if (j && j.verrou && j.verrou.session === SESSION) { j.verrou = null; await ecrireTexte(e.poignee, JSON.stringify(j, null, 1)); }
+      } catch (x) { /* fichier inaccessible : le verrou expirera */ }
+    }
+
+    return Object.freeze({
+      SESSION, DUREE_H, actif, quand, prendre, avantEcriture, apresEcriture, valeur, liberer, verifier,
+      identifier(nom) { utilisateur = String(nom || ""); if (etat.mode === "mien" && etat.v) { etat.v.par = utilisateur || etat.v.par; afficher(); } },
+      surChangement(fn) { rappel = typeof fn === "function" ? fn : null; },
+      get etat() { return { mode: etat.mode, par: etat.v ? etat.v.par : "", depuis: etat.v ? etat.v.depuis : "", libre: etat.libre || "" }; },
+      get lectureSeule() { return etat.mode === "lecture"; },
+      get lectureDroits() { return etat.mode === "lecture" ? etat.droits || "" : ""; },
+      get utilisateur() { return utilisateur; },
+      get poignee() { return etat.poignee || null; },   // fichier de la base ouverte (1.21.0 : chemin de la base dans les publications)
+      afficher,
+    });
+  })();
+
+  /* ---------- Espace de données SMSI_<GROUPE> (charte §5.3 et §5.4) ---------- */
+
+  // Le dossier est demandé une fois par session ; sa poignée n'est jamais mémorisée.
+  const espace = (() => {
+    let racine = null, groupe = null;
+    const accesDossier = typeof globalThis.showDirectoryPicker === "function";
+
+    async function dossier(chemin, creer = false) {
+      let d = racine;
+      for (const part of chemin.split("/").filter(Boolean)) d = await d.getDirectoryHandle(part, { create: creer });
+      return d;
+    }
+    function decouper(chemin) { const i = chemin.lastIndexOf("/"); return [chemin.slice(0, i + 1), chemin.slice(i + 1)]; }
+
+    // Lit un JSON relatif à la racine. Renvoie null si absent ou non autorisé (droits du drive).
+    async function lire(chemin) {
+      if (!racine) throw new Error("Aucun espace WerbSMSI ouvert.");
+      try {
+        const [rep, nom] = decouper(chemin);
+        const f = await (await (await dossier(rep)).getFileHandle(nom)).getFile();
+        if (f.size > TAILLE_MAX) throw new Error(`${chemin} : fichier trop volumineux.`);
+        return JSON.parse(await f.text());
+      } catch (e) {
+        if (["NotFoundError", "NotAllowedError", "SecurityError", "TypeMismatchError"].includes(e.name)) return null;
+        throw e;
+      }
+    }
+
+    // Contenu d'un dossier relatif à la racine : [{ nom, type, taille, modifie }], ou null si absent ou non autorisé.
+    async function lister(chemin = "") {
+      if (!racine) throw new Error("Aucun espace WerbSMSI ouvert.");
+      try {
+        const res = [];
+        for await (const [nom, h] of (await dossier(chemin)).entries()) {
+          if (h.kind === "directory") { res.push({ nom, type: "directory" }); continue; }
+          const f = await h.getFile();
+          res.push({ nom, type: "file", taille: f.size, modifie: f.lastModified });
+        }
+        return res.sort((a, b) => a.nom.localeCompare(b.nom));
+      } catch (e) {
+        if (["NotFoundError", "NotAllowedError", "SecurityError", "TypeMismatchError"].includes(e.name)) return null;
+        throw e;
+      }
+    }
+
+    async function ecrire(chemin, objet) {
+      const [rep, nom] = decouper(chemin);
+      const w = await (await (await dossier(rep, true)).getFileHandle(nom, { create: true })).createWritable();
+      await w.write(JSON.stringify(objet, null, 1));
+      await w.close();
+    }
+    /* Rangement d'une base au premier enregistrement (1.23.0, charte §5.6) : base rattachée à l'espace ouvert (meta.groupeId, portée, site).
+       Emplacement : dossier de la rubrique du module (groupe/<rubrique>/ ou sites/<SITE>/<rubrique>/), nom comme « Créer les bases » du portail
+       (<Produit sans « Werb »>_<SITE ou SIGLE><extension>), suffixe _2, _3… si le nom existe : jamais d'écrasement. */
+    function rangementBase(meta) {
+      const m = meta || {}, rub = typeof WERB !== "undefined" ? WERB.rubrique : "", ext = typeof WERB !== "undefined" ? WERB.extension : "";
+      if (!racine || !groupe || !rub || !ext || m.groupeId !== groupe.groupeId || !["groupe", "site"].includes(m.portee)) return null;
+      if (m.portee === "site" && !(groupe.sites || []).some(x => x.code === m.site)) return null;
+      const pre = WERB.produit.replace(/^Werb/, "").length >= 4 ? WERB.produit.replace(/^Werb/, "") : WERB.produit, code = m.portee === "site" ? m.site : (groupe.sigle || "GROUPE");
+      const siteNom = m.portee === "site" ? (((groupe.sites || []).find(x => x.code === m.site) || {}).nom || m.site) : (groupe.organisation || "Groupe");
+      return { portee: m.portee, site: m.portee === "site" ? m.site : "", dossier: m.portee === "site" ? `sites/${m.site}/${rub}` : `groupe/${rub}`, nom: `${pre}_${code}${ext}`, libelle: `${WERB.produit} — ${siteNom}` };
+    }
+    async function nomLibre(r) {
+      let l = []; try { l = (await lister(r.dossier)).map(x => x.nom.toLowerCase()); } catch (e) { /* dossier absent : créé à l'écriture */ }
+      const ext = WERB.extension, base = r.nom.slice(0, -ext.length);
+      let nom = r.nom, k = 2; while (l.includes(nom.toLowerCase())) nom = `${base}_${k++}${ext}`;
+      return Object.assign({}, r, { nom, chemin: `${r.dossier}/${nom}` });
+    }
+    const poigneeNouvelle = async chemin => { const [rep, nom] = decouper(chemin); return (await dossier(rep, true)).getFileHandle(nom, { create: true }); };
+    const dossierPoignee = async chemin => { try { return await dossier(chemin, true); } catch (e) { return null; } };
+    // Déclaration de la base rangée : relue juste avant l'écriture, ajoutée si absente (les autres déclarations sont gardées telles quelles)
+    async function declarerBase(r, par = "") {
+      const f = r.portee === "site" ? `sites/${r.site}/werbsmsi.site.json` : "werbsmsi.groupe.json";
+      const j = await lire(f); if (!j || !j.data || typeof j.data !== "object") throw new Error(`${f} illisible`);
+      const fichierDecl = r.portee === "site" ? r.chemin.slice(`sites/${r.site}/`.length) : r.chemin;
+      j.data.bases = Array.isArray(j.data.bases) ? j.data.bases : [];
+      if (j.data.bases.some(b => b && b.fichier === fichierDecl)) return false;
+      j.data.bases.push({ module: WERB.id, fichier: fichierDecl, libelle: r.libelle });
+      j.meta = Object.assign({}, j.meta, { modifieLe: maintenant(), modifiePar: par || (j.meta || {}).modifiePar || WERB.produit });
+      await ecrire(f, j);
+      if (r.portee === "groupe") groupe = j.data;
+      return true;
+    }
+    // Fiche Markdown du registre des documents (1.22.0, charte §5.6) : texte brut, seulement sous groupe/documents/ et en .md (dossiers créés au besoin)
+    const DOSSIER_DOCUMENTS = "groupe/documents";
+    async function ecrireTexte(chemin, texte) {
+      if (!racine) throw new Error("Aucun espace WerbSMSI ouvert.");
+      const p = String(chemin || "").split("/");
+      if (!String(chemin).startsWith(DOSSIER_DOCUMENTS + "/") || !/\.md$/i.test(chemin) || p.some(x => !x || x === "." || x === ".." || /[\\:*?"<>|\u0000-\u001f]/.test(x)))
+        throw new Error(`Écriture refusée : seules les fiches .md de ${DOSSIER_DOCUMENTS}/ s'écrivent ainsi (${chemin}).`);
+      const [rep, nom] = decouper(chemin);
+      const w = await (await (await dossier(rep, true)).getFileHandle(nom, { create: true })).createWritable();
+      await w.write(String(texte ?? "")); await w.close();
+    }
+    // Propositions de fiches à valider (1.24.0, charte §5.6) : groupe/documents/_a_valider/<module>/<fiche>.md. Seule suppression permise
+    // à un module hors portail : une fiche proposée, supprimée sans trace (définitivement) ou déplacée vers le registre une fois acceptée.
+    const DOSSIER_A_VALIDER = DOSSIER_DOCUMENTS + "/_a_valider";
+    async function supprimerTexte(chemin) {
+      if (!racine) throw new Error("Aucun espace WerbSMSI ouvert.");
+      const p = String(chemin || "").split("/");
+      if (!String(chemin).startsWith(DOSSIER_A_VALIDER + "/") || !/\.md$/i.test(chemin) || p.some(x => !x || x === "." || x === ".." || /[\\:*?"<>|\u0000-\u001f]/.test(x)))
+        throw new Error(`Suppression refusée : seules les fiches .md de ${DOSSIER_A_VALIDER}/ se suppriment ainsi (${chemin}).`);
+      const [rep, nom] = decouper(chemin);
+      try { await (await dossier(rep)).removeEntry(nom); } catch (e) { if (e.name !== "NotFoundError") throw e; }
+    }
+
+    // L'identifiant « werbsmsi-espace » permet à Edge de rouvrir le sélecteur sur le dernier espace choisi lorsque la page a une
+    // origine (http) ; en file://, Edge ne le retient pas d'une page à l'autre.
+    async function choisir() {
+      if (!accesDossier) throw new Error("Ce navigateur ne permet pas d'ouvrir un dossier : utilisez Microsoft Edge.");
+      return adopter(await showDirectoryPicker({ mode: "readwrite", id: "werbsmsi-espace" }));
+    }
+
+    // Retient comme espace un dossier déjà obtenu (dossier créé par le portail, par exemple).
+    async function adopter(d) {
+      const avant = racine;
+      racine = d;
+      const g = await lire("werbsmsi.groupe.json");
+      if (!g || g.format !== "WERBSMSI-GROUPE" || !g.data || !g.data.groupeId) {
+        racine = avant;
+        throw new Error("Ce dossier n'est pas un espace WerbSMSI (werbsmsi.groupe.json absent ou illisible).");
+      }
+      const groupeAvant = groupe;
+      groupe = g.data;
+      try { await comptes.exiger(); }   // 1.14.0 : espace avec comptes → ticket du portail ou connexion
+      catch (e) { racine = avant; groupe = groupeAvant; throw e; }
+      ia.charger().catch(() => {});     // 1.15.0 : assistant IA optionnel (rien si le module ne l'a pas activé ou sans déclaration)
+      return groupe;
+    }
+
+    const prefixeNiveau = (niveau, site) => {
+      if (niveau === "groupe") return "";
+      if (!CODE_SITE.test(site || "")) throw new Error("Code de site invalide.");
+      return `sites/${site}/`;
+    };
+
+    // Fusionne les fichiers de publication d'un niveau. Renvoie { objets: {nom: [élément…]}, fichiers: [...], conflits: [...] }.
+    async function publications(niveau, site) {
+      const res = { objets: {}, fichiers: [], conflits: [] };
+      let rep;
+      try { rep = await dossier(prefixeNiveau(niveau, site) + "publications"); } catch (e) { return res; }
+      const proprio = {};
+      for await (const [nom, h] of rep.entries()) {
+        if (h.kind !== "file" || !nom.endsWith(".json")) continue;
+        let j;
+        try { const f = await h.getFile(); if (f.size > TAILLE_MAX) continue; j = JSON.parse(await f.text()); } catch (e) { continue; }
+        if (!j || j.format !== "WERBSMSI-PUBLICATION" || !j.data || typeof j.data !== "object") continue;
+        const module = nom.slice(0, -5);
+        res.fichiers.push({ module, publieLe: j.meta && j.meta.publieLe, publiePar: j.meta && j.meta.publiePar });
+        for (const [cle, val] of Object.entries(j.data)) {
+          if (proprio[cle] && proprio[cle] !== module) { res.conflits.push({ objet: cle, modules: [proprio[cle], module] }); continue; }
+          proprio[cle] = module;
+          res.objets[cle] = val;
+        }
+      }
+      return res;
+    }
+
+    // Écrit publications/<id>.json du niveau. « objets » : {nom: [éléments]} ; pour chaque nom fourni, les éléments existants
+    // pour lesquels remplacer(élément) est vrai sont retirés avant ajout (tous par défaut).
+    async function publier({ niveau, site, objets, utilisateur = "", remplacer = () => true }) {
+      comptes.exigerRole(niveau === "groupe" ? comptes.GROUPE : site, "editeur", "publier");   // 1.14.0
+      if (!racine) throw new Error("Aucun espace WerbSMSI ouvert.");
+      if (!WERB.portees.includes(niveau)) throw new Error(`${WERB.produit} ne publie pas au niveau « ${niveau} ».`);
+      const chemin = `${prefixeNiveau(niveau, site)}publications/${WERB.id}.json`;
+      const actuel = await lire(chemin);
+      const data = actuel && actuel.format === "WERBSMSI-PUBLICATION" && actuel.data ? actuel.data : {};
+      const jour = maintenant();
+      // 1.21.0 : chaque élément porte le chemin de la base qui l'a publié (« base »), quand cette base est rangée dans l'espace ;
+      // le portail repère ainsi un élément dont la base a disparu ou a été renommée (publications orphelines, nettoyage de l'espace)
+      let base = "";
+      try { const ph = verrou.poignee; if (ph && racine.resolve) { const ch = await racine.resolve(ph); if (Array.isArray(ch) && ch.length) base = ch.join("/"); } } catch (e) { /* base hors de l'espace */ }
+      const signe = e => Object.assign({}, e, { source: WERB.id, majLe: jour.slice(0, 10) }, base ? { base } : {});
+      for (const [nom, elements] of Object.entries(objets)) {
+        if (!Array.isArray(elements)) { data[nom] = signe(elements); continue; }   // objet unique (ex. échelles) : remplacé en entier
+        const gardes = Array.isArray(data[nom]) ? data[nom].filter(e => !remplacer(e)) : [];
+        data[nom] = gardes.concat(elements.map(signe));
+      }
+      const meta = {
+        produit: WERB.produit, appVersion: WERB.version, auteur: WERB.auteur, generateur: WERB.ligne,
+        creeLe: (actuel && actuel.meta && actuel.meta.creeLe) || jour.slice(0, 10), modifieLe: jour, modifiePar: utilisateur,
+        groupeId: groupe.groupeId, module: WERB.id, portee: niveau, publiePar: utilisateur, publieLe: jour,
+      };
+      if (niveau === "site") meta.site = site;
+      await ecrire(chemin, { format: "WERBSMSI-PUBLICATION", schema: 1, famille: FAMILLE, meta, data });
+      return chemin;
+    }
+
+    // Ouvre une base rangée dans l'espace. Renvoie { poignee, nom, texte, modifie }, comme ouvrir() : la base s'enregistre à sa place.
+    async function ouvrirFichier(chemin) {
+      if (!racine) throw new Error("Aucun espace WerbSMSI ouvert.");
+      if (!chemin || /[\\:*?"<>|\u0000-\u001f]/.test(chemin) || chemin.split("/").some(p => !p || p === "." || p === "..")) throw new Error(`Chemin invalide : ${chemin}`);
+      const [rep, nom] = decouper(chemin);
+      let poignee;
+      try { poignee = await (await dossier(rep)).getFileHandle(nom); }
+      catch (e) { throw new Error(`${chemin} : fichier absent de l'espace ou non autorisé par les droits du dossier.`); }
+      const f = await poignee.getFile();
+      if (f.size > TAILLE_MAX) throw new Error(`${chemin} : fichier trop volumineux.`);
+      return { poignee, nom: f.name, texte: await f.text(), modifie: f.lastModified };
+    }
+
+    /* Raccourci d'espace (exception à P2, charte §1 et §5.5) : le portail mémorise la poignée du dossier de l'espace ouvert
+       dans « werb.werbsmsi.raccourcis » ; les modules ouverts depuis ses puces la réutilisent au lieu du sélecteur.
+       Une poignée n'est pas une donnée : c'est une référence au dossier, soumise à l'autorisation d'Edge. La base est effacée
+       à la fermeture du portail ou quand l'option est désactivée. Toute erreur ramène au sélecteur de dossier. */
+    const BASE_RACCOURCIS = "werb.werbsmsi.raccourcis";
+    function baseRaccourcis() {
+      return new Promise((ok, ko) => {
+        const r = indexedDB.open(BASE_RACCOURCIS, 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("espaces");
+        r.onsuccess = () => ok(r.result);
+        r.onerror = () => ko(r.error);
+      });
+    }
+    async function transaction(mode, fn) {
+      const db = await baseRaccourcis();
+      try {
+        return await new Promise((ok, ko) => {
+          const tx = db.transaction("espaces", mode), req = fn(tx.objectStore("espaces"));
+          tx.oncomplete = () => ok(req && req.result);
+          tx.onerror = () => ko(tx.error);
+          tx.onabort = () => ko(tx.error);
+        });
+      } finally { db.close(); }
+    }
+    // Portail : mémorise le dossier de l'espace ouvert. Renvoie false si le navigateur le refuse.
+    async function memoriser() {
+      if (!racine || !groupe) return false;
+      try { await transaction("readwrite", s => s.put({ poignee: racine, nom: racine.name, organisation: groupe.organisation, le: maintenant() }, groupe.groupeId)); return true; }
+      catch (e) { return false; }
+    }
+    // Portail : efface tous les raccourcis.
+    function oublier() {
+      return new Promise(ok => { try { const r = indexedDB.deleteDatabase(BASE_RACCOURCIS); r.onsuccess = r.onerror = r.onblocked = () => ok(); } catch (e) { ok(); } });
+    }
+    // Module : ouvre l'espace d'un groupe depuis le raccourci du portail (autorisation d'Edge au besoin). Renvoie true si l'espace est ouvert.
+    // { demander: false } (1.11.0) : sans fenêtre d'autorisation, seulement si Edge autorise déjà l'accès (ouverture sans clic).
+    async function depuisRaccourci(groupeId, { demander = true } = {}) {
+      try {
+        const e = await transaction("readonly", s => s.get(groupeId));
+        if (!e || !e.poignee) return false;
+        let p = await e.poignee.queryPermission({ mode: "readwrite" });
+        if (p !== "granted" && !demander) return false;
+        if (p !== "granted") p = await e.poignee.requestPermission({ mode: "readwrite" });
+        if (p !== "granted") return false;
+        await adopter(e.poignee);
+        return groupe.groupeId === groupeId;
+      } catch (err) { return false; }
+    }
+
+    /* Veille des publications (1.21.0) : au changement de page (menu commun), au retour sur l'onglet et chaque minute, au plus une
+       vérification toutes les 20 s, en arrière-plan. Vérification légère : nom, date et taille des fichiers publications/ du groupe et des
+       sites, sans les lire ; le module n'est rappelé (surChangement) que si quelque chose a changé depuis la dernière vérification. */
+    const veille = (() => {
+      let rappel = null, empreinte = null, dernier = 0, enCours = false;
+      const DELAI = 20000;
+      async function calculer() {
+        const parts = [], niveaux = [["groupe", ""], ...((groupe && groupe.sites) || []).map(x => ["site", x.code])];
+        for (const [n, site] of niveaux) {
+          let rep; try { rep = await dossier(prefixeNiveau(n, site) + "publications"); } catch (e) { continue; }
+          try { for await (const [nom, h] of rep.entries()) { if (h.kind !== "file") continue; const f = await h.getFile(); parts.push(`${n}:${site}:${nom}:${f.lastModified}:${f.size}`); } } catch (e) { /* dossier illisible */ }
+        }
+        return parts.sort().join("|");
+      }
+      async function verifier(force = false) {
+        if (!rappel || !racine || enCours) return false;
+        const t = Date.now(); if (!force && t - dernier < DELAI) return false;
+        dernier = t; enCours = true;
+        try {
+          const e = await calculer();
+          if (empreinte === null) { empreinte = e; return false; }   // première lecture : référence, sans rappel
+          if (e === empreinte && !force) return false;
+          empreinte = e; await rappel(); return true;
+        } catch (x) { return false; } finally { enCours = false; }
+      }
+      // Le module redessine seulement si l'utilisateur n'est pas en train de saisir
+      const rafraichir = fn => { const a = typeof document !== "undefined" && document.activeElement; if (!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) fn(); };
+      if (typeof window !== "undefined" && window.addEventListener) {
+        window.addEventListener("focus", () => verifier());
+        if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (!document.hidden) verifier(); });
+        setInterval(() => verifier(), 60000);
+      }
+      return Object.freeze({ activer({ surChangement }) { rappel = typeof surChangement === "function" ? surChangement : null; empreinte = null; dernier = 0; },
+        verifier, rafraichir, reinitialiser() { empreinte = null; dernier = 0; }, get active() { return !!rappel; } });
+    })();
+    return Object.freeze({
+      veille,
+      get disponible() { return accesDossier; },
+      memoriser, oublier, depuisRaccourci,
+      get ouvert() { return !!racine; },
+      get nom() { return racine ? racine.name : ""; },
+      get groupe() { return groupe; },
+      choisir, adopter, lire, lister, ecrire, ouvrirFichier, publications, publier,
+      creerDossier: chemin => dossier(chemin, true).then(() => undefined),
+      ecrireTexte, supprimerTexte, DOSSIER_DOCUMENTS, DOSSIER_A_VALIDER, rangementBase, nomLibre, poigneeNouvelle, dossierPoignee, declarerBase,
+      // Supprime un fichier de l'espace (1.21.0) : réservé au nettoyage de l'espace par le portail (charte §5.6), après sauvegarde
+      async supprimer(chemin) {
+        if (!racine) throw new Error("Aucun espace WerbSMSI ouvert.");
+        if (!chemin || /[\\:*?"<>|\u0000-\u001f]/.test(chemin) || chemin.split("/").some(p => !p || p === "." || p === "..")) throw new Error(`Chemin invalide : ${chemin}`);
+        const [rep, nom] = decouper(chemin); await (await dossier(rep)).removeEntry(nom);
+      },
+      // Fichier quelconque de l'espace (modèle Word commun, par exemple) : objet File, ou null si absent ou non autorisé
+      async fichier(chemin) {
+        if (!racine) throw new Error("Aucun espace WerbSMSI ouvert.");
+        try { const [rep, nom] = decouper(chemin); return await (await (await dossier(rep)).getFileHandle(nom)).getFile(); }
+        catch (e) { if (["NotFoundError", "NotAllowedError", "SecurityError", "TypeMismatchError"].includes(e.name)) return null; throw e; }
+      },
+      // Relit werbsmsi.groupe.json après une modification (site ajouté, base déclarée)
+      async relire() { const g = await lire("werbsmsi.groupe.json"); if (g && g.format === "WERBSMSI-GROUPE" && g.data) groupe = g.data; return groupe; },
+      site: code => lire(`${prefixeNiveau("site", code)}werbsmsi.site.json`).then(j => (j && j.format === "WERBSMSI-SITE" ? j.data : null)),
+      fermer() { racine = null; groupe = null; ia.charger().catch(() => {}); },
+    });
+  })();
+
+  /* ---------- Comptes de l'espace (charte §5.10, socle 1.13.0) ---------- */
+
+  // Fichier werbsmsi.comptes.json à la racine de l'espace : comptes, matrice des droits (une case par colonne : GROUPE et chaque
+  // site ; rôle lecteur, editeur ou administrateur), clé des tickets et journal des modifications (audit). Mot de passe : PBKDF2-SHA256,
+  // sel aléatoire, 600 000 itérations ; jamais en clair. La racine n'est modifiable que par l'équipe SMSI du groupe (droits du drive) :
+  // seule elle peut créer ou modifier les comptes. Les comptes tracent qui fait quoi et guident l'interface ; la confidentialité reste
+  // celle du dossier (P3). Rien n'est écrit dans le navigateur : la session vit en mémoire, le ticket passe dans le lien (§5.5).
+  const comptes = (() => {
+    const FICHIER = "werbsmsi.comptes.json", FORMAT = "WERBSMSI-COMPTES", ITERATIONS = 600000, MDP_MIN = 12, TICKET_H = 12;
+    const ROLES = Object.freeze(["lecteur", "editeur", "administrateur"]);
+    const LIBELLES = Object.freeze({ lecteur: "Lecteur", editeur: "Éditeur", administrateur: "Administrateur" });
+    const GROUPE = "GROUPE";
+    const hex = u => [...new Uint8Array(u)].map(b => b.toString(16).padStart(2, "0")).join("");
+    const unhex = h => new Uint8Array((String(h).match(/../g) || []).map(x => parseInt(x, 16)));
+    const aleatoire = n => hex(crypto.getRandomValues(new Uint8Array(n)));
+    const b64u = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const deb64u = s => decodeURIComponent(escape(atob(String(s).replace(/-/g, "+").replace(/_/g, "/"))));
+    const identifiantValide = l => /^[A-Za-z0-9._-]{3,40}$/.test(String(l || ""));
+    const rang = r => ROLES.indexOf(r);
+
+    async function hacher(mdp, sel, iterations = ITERATIONS) {
+      const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(mdp)), "PBKDF2", false, ["deriveBits"]);
+      return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: unhex(sel), iterations, hash: "SHA-256" }, k, 256));
+    }
+    async function hmac(cle, texte) {
+      const k = await crypto.subtle.importKey("raw", unhex(cle), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      return hex(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(texte)));
+    }
+    // Droits nettoyés : { GROUPE|<CODE>: rôle } ; une case vide n'est pas écrite
+    const nettoyerDroits = d => Object.fromEntries(Object.entries(d && typeof d === "object" ? d : {}).filter(([k, r]) => /^[A-Z0-9_-]{1,40}$/.test(k) && ROLES.includes(r)));
+    // Compte sans secret (session, ticket, affichage)
+    const public_ = c => ({ login: c.login, nom: c.nom, droits: nettoyerDroits(c.droits) });
+
+    // Lecture du fichier : { data, brut } ; null s'il est absent (ou illisible avec les droits du drive)
+    async function lire() {
+      const j = await espace.lire(FICHIER);
+      if (!j) return null;
+      if (j.format !== FORMAT || !j.data || !Array.isArray(j.data.comptes)) throw new Error(`${FICHIER} : fichier de comptes non reconnu.`);
+      return j.data;
+    }
+    function fichier(data, par) {
+      const g = espace.groupe || {};
+      return { format: FORMAT, schema: 1, famille: FAMILLE,
+        meta: { produit: WERB.produit, appVersion: WERB.version, auteur: WERB.auteur, generateur: WERB.ligne, groupeId: g.groupeId || data.groupeId || "", modifieLe: maintenant(), modifiePar: par || "" },
+        data };
+    }
+    // Écriture avec contrôle de conflit : refusée si le fichier a changé depuis la lecture (autre administrateur)
+    async function ecrire(data, par, attendu) {
+      const actuel = await espace.lire(FICHIER);
+      if (attendu !== undefined && ((actuel && actuel.data && actuel.data.revision) || 0) !== attendu)
+        throw new Error("Les comptes ont été modifiés par un autre administrateur pendant votre saisie : relisez-les avant d'enregistrer.");
+      data.revision = (attendu || 0) + 1;
+      try { await espace.ecrire(FICHIER, fichier(data, par)); }
+      catch (e) { throw new Error("Écriture impossible à la racine de l'espace : seule l'équipe SMSI du groupe (droit d'écriture sur le drive) peut créer ou modifier les comptes."); }
+      return data;
+    }
+    const tracer = (data, par, action, compte, avant = "", apres = "") => {
+      data.journal = Array.isArray(data.journal) ? data.journal : [];
+      data.journal.push({ le: maintenant(), par, action, compte, avant: String(avant), apres: String(apres) });
+    };
+    const texteDroits = d => Object.entries(nettoyerDroits(d)).map(([k, r]) => `${k} : ${LIBELLES[r]}`).join(", ") || "aucun droit";
+    function controlerMdp(mdp, login = "") {
+      if (String(mdp).length < MDP_MIN) return `Mot de passe : ${MDP_MIN} caractères au moins.`;
+      if (login && String(mdp).toLowerCase().includes(String(login).toLowerCase())) return "Le mot de passe ne doit pas contenir l'identifiant.";
+      return "";
+    }
+    async function nouveauCompte(login, nom, mdp, droits) {
+      const sel = aleatoire(16);
+      return { login: String(login).trim(), nom: lien.nettoyerNom(nom), droits: nettoyerDroits(droits), actif: true, sel, iterations: ITERATIONS,
+        empreinte: await hacher(mdp, sel), creeLe: maintenant(), mdpLe: maintenant() };
+    }
+
+    // Premier compte : administrateur du groupe et de tous les sites déclarés. Refusé s'il existe déjà des comptes.
+    async function creerAdministrateur(login, nom, mdp) {
+      if (!identifiantValide(login)) throw new Error("Identifiant : 3 à 40 caractères parmi lettres, chiffres, point, tiret et soulignement.");
+      if (!lien.nettoyerNom(nom)) throw new Error("Indiquez le nom (Prénom NOM).");
+      const m = controlerMdp(mdp, login); if (m) throw new Error(m);
+      if (await lire()) throw new Error("Cet espace a déjà des comptes : connectez-vous.");
+      const g = espace.groupe || {}, droits = { [GROUPE]: "administrateur" };
+      (g.sites || []).forEach(s => { droits[s.code] = "administrateur"; });
+      const c = await nouveauCompte(login, nom, mdp, droits);
+      const data = { groupeId: g.groupeId || "", cle: aleatoire(32), comptes: [c], journal: [] };
+      tracer(data, c.login, "Création", c.login, "", `premier compte, ${texteDroits(c.droits)}`);
+      await ecrire(data, c.login, 0);
+      return public_(c);
+    }
+    // Connexion : compte public, ou null (attente d'une seconde en cas d'échec : freine les essais répétés)
+    async function connecter(login, mdp) {
+      const data = await lire(); if (!data) return null;
+      const c = data.comptes.find(x => x.actif !== false && x.login.toLowerCase() === String(login || "").trim().toLowerCase());
+      const ok = c && (await hacher(mdp, c.sel, c.iterations || ITERATIONS)) === c.empreinte;
+      if (!ok) { await new Promise(r => setTimeout(r, 1000)); return null; }
+      return public_(c);
+    }
+    async function changerMotDePasse(login, ancien, nouveau) {
+      const data = await lire(); if (!data) throw new Error("Aucun compte dans cet espace.");
+      const c = data.comptes.find(x => x.login === login && x.actif !== false); if (!c) throw new Error("Compte introuvable ou désactivé.");
+      if ((await hacher(ancien, c.sel, c.iterations || ITERATIONS)) !== c.empreinte) throw new Error("Mot de passe actuel incorrect.");
+      const m = controlerMdp(nouveau, login); if (m) throw new Error(m);
+      c.sel = aleatoire(16); c.iterations = ITERATIONS; c.empreinte = await hacher(nouveau, c.sel); c.mdpLe = maintenant();
+      tracer(data, login, "Mot de passe", login, "", "changé par l'utilisateur");
+      await ecrire(data, login, data.revision || 0);
+    }
+
+    // Rôle d'un compte sur une colonne (GROUPE ou code de site) ; « » sans droit
+    const role = (c, colonne) => (c && c.droits && ROLES.includes(c.droits[colonne]) ? c.droits[colonne] : "");
+    // Le compte a-t-il au moins ce rôle sur la colonne ?
+    const peut = (c, colonne, minimum = "lecteur") => rang(role(c, colonne)) >= rang(minimum);
+    const administrateurEspace = c => role(c, GROUPE) === "administrateur";
+
+    // Ticket transmis aux modules (lien #werbsmsi=…, champ t) : compte public et expiration (12 h), signé HMAC-SHA256 avec la clé
+    // du fichier de comptes. Le module le vérifie avec l'espace qu'il ouvre. Il empêche de changer son nom ou ses droits en modifiant le
+    // lien ; il n'arrête pas quelqu'un qui lit la clé dans le fichier (même limite que P3).
+    async function ticket(c) {
+      const data = await lire(); if (!data || !data.cle) return "";
+      const corps = b64u(JSON.stringify({ ...public_(c), g: data.groupeId || "", x: Date.now() + TICKET_H * 3600e3, i: aleatoire(8) }));
+      return `${corps}.${await hmac(data.cle, corps)}`;
+    }
+    // Compte public si le ticket est valide pour cet espace (signature, groupe, expiration, compte encore actif), sinon null
+    async function verifierTicket(t) {
+      try {
+        const [corps, sig] = String(t || "").split("."); if (!corps || !sig) return null;
+        const data = await lire(); if (!data || !data.cle || (await hmac(data.cle, corps)) !== sig) return null;
+        const p = JSON.parse(deb64u(corps));
+        if (!p || p.x < Date.now() || (p.g && data.groupeId && p.g !== data.groupeId)) return null;
+        const c = data.comptes.find(x => x.login === p.login && x.actif !== false);
+        return c ? public_(c) : null;   // droits relus dans le fichier : un retrait de droit vaut immédiatement
+      } catch (e) { return null; }
+    }
+
+    /* Session d'un module (1.14.0) : quand le module ouvre un espace qui a des comptes, le ticket transmis par le portail est vérifié ;
+       sans ticket valable, une fenêtre de connexion s'affiche (Annuler : l'espace n'est pas ouvert). Sans comptes dans l'espace, ou
+       module ouvert hors espace : identification par le nom seul (§5.5). Le portail gère sa propre connexion (gereParLePortail). */
+    let session = null, parPortail = false;
+    const rappels = [];
+    const STYLE = `.wc-back{position:fixed;inset:0;z-index:10001;background:rgba(16,24,40,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.wc-box{background:#fff;color:#1d2330;max-width:420px;width:100%;border-radius:10px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.3);font:14px/1.45 system-ui,"Segoe UI",Arial,sans-serif}
+.wc-box h2{margin:0 0 6px;font-size:17px;color:#1f3864}.wc-box p{margin:0 0 8px}.wc-box .wc-n{font-size:12px;color:#5b6474}.wc-box .wc-e{color:#b3261e;font-size:12.5px;min-height:1.2em}
+.wc-box label{display:block;font-size:12px;color:#5b6474;margin:8px 0 2px}.wc-box input{width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;border:1px solid #c4cad4;border-radius:5px;background:#fff;color:#1d2330}
+.wc-box .wc-a{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.wc-box button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #c4cad4;background:#fff;color:#1d2330;cursor:pointer}
+.wc-box button.p{background:#1f3864;border-color:#1f3864;color:#fff}`;
+    function ouvrirSession(c, groupeId) {
+      session = { ...c, g: groupeId || "", x: Date.now() + TICKET_H * 3600e3 };
+      verrou.identifier(c.nom);
+      rappels.forEach(fn => { try { fn({ ...c }); } catch (e) { /* sans effet */ } });
+      return session;
+    }
+    const valide = () => !!session && Date.now() < session.x && (!espace.groupe || session.g === espace.groupe.groupeId);
+    function fenetreConnexion(organisation) {
+      if (typeof document !== "undefined" && !document.getElementById("werb-comptes-style")) document.head.appendChild(Object.assign(document.createElement("style"), { id: "werb-comptes-style", textContent: STYLE }));
+      return new Promise((ok, ko) => {
+        const back = document.createElement("div");
+        back.className = "wc-back"; back.id = "werb-connexion";
+        back.innerHTML = `<div class="wc-box" role="dialog" aria-modal="true" aria-labelledby="wc-titre"><h2 id="wc-titre">🔐 Connexion à l'espace</h2>
+          <p>${esc(organisation || "Cet espace")} a des comptes : connectez-vous pour continuer.</p>
+          <label for="wcLogin">Identifiant</label><input id="wcLogin" autocomplete="username"><label for="wcMdp">Mot de passe</label><input id="wcMdp" type="password" autocomplete="current-password">
+          <p class="wc-e" id="wcErr"></p><p class="wc-n">Ouvert depuis le portail après connexion, le module ne vous le demande pas. Les droits sont ceux de votre compte.</p>
+          <div class="wc-a"><button type="button" data-wc="annuler">Annuler</button><button type="button" class="p" data-wc="ok" id="wcGo">Se connecter</button></div></div>`;
+        const essayer = async () => {
+          const e = back.querySelector("#wcErr"), b = back.querySelector("#wcGo");
+          b.disabled = true; e.textContent = "Vérification…";
+          const c = await connecter(back.querySelector("#wcLogin").value, back.querySelector("#wcMdp").value).catch(x => { e.textContent = x.message; return null; });
+          if (c) { back.remove(); ok(c); return; }
+          b.disabled = false; if (e.textContent === "Vérification…") e.textContent = "Identifiant ou mot de passe incorrect."; back.querySelector("#wcMdp").value = ""; back.querySelector("#wcMdp").focus();
+        };
+        back.addEventListener("click", e => { const k = e.target.dataset && e.target.dataset.wc; if (k === "annuler") { back.remove(); ko(annule()); } if (k === "ok") essayer(); });
+        back.addEventListener("keydown", e => { if (e.key === "Escape") { back.remove(); ko(annule()); } if (e.key === "Enter") essayer(); });
+        document.body.appendChild(back);
+        back.querySelector("#wcLogin").focus();
+      });
+    }
+    // Appelé par espace.adopter : rien sans comptes ; sinon session existante, ticket du portail, ou fenêtre de connexion
+    async function exiger() {
+      if (parPortail) return null;
+      let data = null;
+      try { data = await lire(); } catch (e) { throw new Error(`${FICHIER} illisible : ${e.message}`); }
+      if (!data) { session = null; return null; }
+      const gid = (espace.groupe || {}).groupeId || data.groupeId || "";
+      if (session && Date.now() < session.x && session.g === gid && data.comptes.some(x => x.login === session.login && x.actif !== false)) return session;
+      session = null;
+      const t = lien.ticket(), c = t ? await verifierTicket(t) : null;
+      if (c) return ouvrirSession(c, gid);
+      if (typeof document === "undefined") throw new Error("Connexion requise.");
+      return ouvrirSession(await fenetreConnexion((espace.groupe || {}).organisation), gid);
+    }
+    // Texte de lecture seule si le compte connecté n'est pas éditeur de la colonne (site ou GROUPE) ; « » sinon ou sans compte
+    function motifLecture(colonne) {
+      if (!valide()) return "";
+      const c = colonne || GROUPE;
+      return peut(session, c, "editeur") || (c !== GROUPE && peut(session, GROUPE, "editeur")) ? "" : `compte ${session.login} : ${LIBELLES[role(session, c)] || "aucun rôle"} sur ${c === GROUPE ? "le groupe" : c}`;
+    }
+    function exigerRole(colonne, minimum, action) {
+      if (!valide()) return;
+      const c = colonne || GROUPE;
+      if (!(peut(session, c, minimum) || (c !== GROUPE && peut(session, GROUPE, minimum))))
+        throw new Error(`Votre compte (${session.login}) n'a pas le rôle ${LIBELLES[minimum]} sur ${c === GROUPE ? "le groupe" : c} : impossible de ${action}. Un administrateur du groupe le donne dans le portail (Comptes et droits).`);
+    }
+
+    return Object.freeze({ FICHIER, FORMAT, ROLES, LIBELLES, GROUPE, MDP_MIN, TICKET_H, ITERATIONS, identifiantValide, controlerMdp, nettoyerDroits, texteDroits,
+      lire, ecrire, tracer, nouveauCompte, creerAdministrateur, connecter, changerMotDePasse, role, peut, administrateurEspace, ticket, verifierTicket, hacher,
+      exiger, motifLecture, exigerRole,
+      // Compte connecté dans le module (public : login, nom, droits), ou null
+      get session() { return valide() ? { login: session.login, nom: session.nom, droits: { ...session.droits } } : null; },
+      // Le module reprend le nom du compte connecté (journal, publications) : fn({ login, nom, droits })
+      surConnexion(fn) { if (typeof fn === "function") rappels.push(fn); },
+      gereParLePortail() { parPortail = true; },
+      fermerSession() { session = null; } });
+  })();
+
+  /* ---------- Assistant IA optionnel dans un module (socle 1.15.0, charte §5.12) ----------
+     Inerte tant que le module n'appelle pas WerbSocle.ia.activer({ contexte }) ; ensuite, rien sans déclaration dans l'espace.
+     Trois verrous, comme le portail : CSP limitée aux deux ADRESSES ; werbsmsi.ia.json à la racine de l'espace (écrit par un
+     administrateur du groupe depuis le portail) ; /sante, contrat d'API et défi signé vérifié avec la clé DÉCLARÉE.
+     Les questions partent avec un ticket du compte connecté dans le module (comptes.ticket) : sans compte, rien n'est proposé.
+     Les réponses s'affichent par textContent : jamais interprétées comme HTML. */
+  const ia = (() => {
+    const FICHIER = "werbsmsi.ia.json", FORMAT = "WERBSMSI-IA";
+    const ADRESSES = Object.freeze(["https://127.0.0.1:8443", "https://werbsmsi-ai.interne:8443"]);   // = CSP connect-src du module
+    const CONTRATS = ["1"], DOMAINE = "WERBSMSI-IA/identite/v1:";
+    const MENTION = "Réponse générée par une IA locale, à vérifier.";
+    const ETATS = { verification: "Vérification…", actif: "Assistant", indisponible: "Indisponible", refuse: "Identité refusée" };
+    const STYLE = `#werb-ia{position:fixed;right:18px;bottom:18px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px;font:14px/1.45 system-ui,"Segoe UI",Arial,sans-serif}
+#werb-ia button{font:inherit;padding:4px 10px;border:1px solid var(--line,#c4cad4);border-radius:5px;background:var(--card,#fff);color:var(--ink,#1d2330);cursor:pointer}
+#werb-ia .ia-lanceur{background:var(--navy-fond,#1f3864);border-color:var(--navy-fond,#1f3864);color:#fff;border-radius:20px;padding:7px 16px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#werb-ia .ia-lanceur.inactif{background:var(--card,#fff);color:var(--muted,#5b6474)}
+#werb-ia .ia-panneau{order:-1;width:min(460px,calc(100vw - 36px));height:min(640px,calc(100vh - 110px));background:var(--card,#fff);color:var(--ink,#1d2330);border:1px solid var(--line,#c4cad4);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;flex-direction:column}
+#werb-ia header{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line,#c4cad4)}#werb-ia header b{flex:1}
+#werb-ia .ia-fil{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+#werb-ia .ia-q{align-self:flex-end;background:var(--info-bg,#e8eef9);border-radius:10px 10px 2px 10px;padding:6px 10px;max-width:85%;white-space:pre-wrap}
+#werb-ia .ia-r{background:var(--th,#f3f5f8);border-radius:10px 10px 10px 2px;padding:7px 10px;max-width:95%}
+#werb-ia .ia-txt{white-space:pre-wrap}#werb-ia .ia-src{margin-top:6px;font-size:12px}#werb-ia .ia-src ul{margin:4px 0 0;padding-left:18px}
+#werb-ia .ia-pied{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px}#werb-ia .ia-pied span{flex:1;color:var(--muted,#5b6474)}
+#werb-ia .ia-sugg{display:flex;flex-wrap:wrap;gap:6px}#werb-ia .ia-sugg button{font-size:12px;text-align:left}#werb-ia .ia-sugg button.p{background:var(--navy-fond,#1f3864);color:#fff}
+#werb-ia .ia-err{color:#b3261e;font-size:12px;margin-top:4px}#werb-ia .ia-etape{font-size:12px;color:var(--muted,#5b6474)}
+#werb-ia footer{display:flex;gap:8px;padding:8px 12px;border-top:1px solid var(--line,#c4cad4);align-items:flex-end}
+#werb-ia textarea{flex:1;resize:none;font:inherit;background:var(--champ,#fff);color:var(--ink,#1d2330);border:1px solid var(--line,#c4cad4);border-radius:5px;padding:5px 8px}
+#werb-ia .ia-mention{margin:0;padding:0 12px 8px;font-size:12px;color:var(--muted,#5b6474)}
+@media print{#werb-ia{display:none!important}}`;
+    let fournisseur = null, racineIa = null;
+    const S = { decl: null, etat: "", detail: "", ouvert: false, conv: [], abandon: null, suggestions: null };
+    const b64u = o => btoa(String.fromCharCode(...new Uint8Array(o))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const deb64u = s => Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+    const jwkValide = j => j && j.kty === "EC" && j.crv === "P-256" && /^[A-Za-z0-9_-]{43}$/.test(j.x || "") && /^[A-Za-z0-9_-]{43}$/.test(j.y || "");
+    const delai = ms => AbortSignal.timeout(ms);
+    const ctx = () => { try { return { module: WERB.produit, ...(fournisseur.contexte() || {}) }; } catch (e) { return { module: WERB.produit }; } };
+    // Compte connecté autorisé par la déclaration (sites pilotes : droit sur l'un d'eux, ou sur le groupe)
+    function pourCompte() {
+      const c = comptes.session;
+      if (!c || !S.decl) return false;
+      const sites = Array.isArray(S.decl.sites) ? S.decl.sites : [];
+      return !sites.length || sites.some(x => comptes.peut(c, x) || comptes.peut(c, comptes.GROUPE));
+    }
+
+    function activer(options = {}) {
+      if (fournisseur) return;
+      fournisseur = { contexte: typeof options.contexte === "function" ? options.contexte : () => ({}) };
+      if (espace.ouvert) charger();
+    }
+    async function charger() {
+      if (!fournisseur || typeof document === "undefined") return;
+      if (S.abandon) S.abandon.abort();
+      Object.assign(S, { decl: null, etat: "", detail: "", ouvert: false, conv: [], abandon: null, suggestions: null });
+      let j = null;
+      if (espace.ouvert) { try { j = await espace.lire(FICHIER); } catch (e) { j = null; } }
+      const d = j && j.data;
+      if (!d || j.format !== FORMAT || !d.actif || !ADRESSES.includes(d.adresse) || !jwkValide(d.cle_publique)) { afficher(); return; }   // rien, aucune requête
+      S.decl = d;
+      if (!pourCompte()) { afficher(); return; }
+      S.etat = "verification"; afficher();
+      try {
+        const sante = await fetch(`${d.adresse}/sante`, { signal: delai(2500), cache: "no-store" });
+        const v = sante.ok ? await (await fetch(`${d.adresse}/version`, { signal: delai(2500), cache: "no-store" })).json() : null;
+        if (!v) { S.etat = "indisponible"; S.detail = "la passerelle signale un état dégradé"; }
+        else if (!CONTRATS.includes(String(v.contrat_api))) { S.etat = "indisponible"; S.detail = `contrat d'API ${v.contrat_api} non pris en charge`; }
+        else {
+          const defi = b64u(crypto.getRandomValues(new Uint8Array(32)));
+          const r = await fetch(`${d.adresse}/identite`, { method: "POST", signal: delai(2500), headers: { "Content-Type": "application/json" }, body: JSON.stringify({ defi }) });
+          const rep = r.ok ? await r.json() : {};
+          const cle = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x: d.cle_publique.x, y: d.cle_publique.y }, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+          const ok = !!rep.signature && await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, cle, deb64u(rep.signature), new TextEncoder().encode(DOMAINE + defi));
+          S.etat = ok ? "actif" : "refuse"; S.detail = ok ? "identité vérifiée" : "la passerelle ne détient pas la clé déclarée : aucune question ne lui sera envoyée";
+        }
+      } catch (e) { S.etat = "indisponible"; S.detail = "passerelle injoignable"; }
+      afficher();
+    }
+
+    function afficher() {
+      if (typeof document === "undefined" || !fournisseur) return;
+      if (!racineIa) {
+        if (!document.getElementById("werb-ia-style")) document.head.appendChild(Object.assign(document.createElement("style"), { id: "werb-ia-style", textContent: STYLE }));
+        racineIa = Object.assign(document.createElement("div"), { id: "werb-ia", hidden: true });
+        document.body.appendChild(racineIa);
+        racineIa.addEventListener("click", clic);
+        racineIa.addEventListener("keydown", e => { if (e.target.id === "iaQuestion" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); envoyer(e.target.value); } });
+      }
+      if (!S.decl || !S.etat || !pourCompte()) { racineIa.hidden = true; racineIa.innerHTML = ""; return; }
+      racineIa.hidden = false;
+      const actif = S.etat === "actif";
+      const bouton = `<button class="ia-lanceur${actif ? "" : " inactif"}" data-ia="bascule" title="${esc(actif ? "Demander à l'assistant IA local" : `Assistant IA : ${S.detail}`)}">🤖 ${esc(actif ? "Demander à l'assistant" : ETATS[S.etat] || S.etat)}</button>`;
+      if (!S.ouvert || !actif) { racineIa.innerHTML = bouton; return; }
+      const c = ctx();
+      const msgs = S.conv.map((m, i) => m.role === "user" ? `<div class="ia-q">${esc(m.texte)}</div>`
+        : `<div class="ia-r" data-ia-msg="${i}"><div class="ia-txt"></div>
+          ${m.sources && m.sources.length ? `<details class="ia-src"><summary>${m.sources.length} source(s)</summary><ul>${m.sources.map(s => `<li><b>${esc(s.etiquette)}</b>${s.version ? ` v${esc(s.version)}` : ""}</li>`).join("")}</ul></details>` : ""}
+          ${m.fin ? `<div class="ia-pied"><span>${esc(MENTION)}</span>${m.note ? "Merci." : `<button data-ia="retour" data-note="+" data-i="${i}">👍</button><button data-ia="retour" data-note="-" data-i="${i}">👎</button>`}</div>` : ""}
+          ${m.erreur ? `<div class="ia-err">${esc(m.erreur)}</div>` : ""}</div>`).join("");
+      const sugg = !S.conv.length && S.suggestions ? `<div class="ia-sugg">${S.suggestions.questions.map(q => `<button data-ia="question" data-q="${esc(q)}">${esc(q)}</button>`).join("")}${S.suggestions.skills.map(s => `<button class="p" data-ia="skill" data-skill="${esc(s.nom)}" title="${esc(s.description)}">M'accompagner : ${esc(s.nom)}</button>`).join("")}</div>` : "";
+      racineIa.innerHTML = `${bouton}<section class="ia-panneau" role="dialog" aria-label="Assistant IA">
+        <header><b>🤖 Assistant IA local</b><span class="ia-etape">${esc(c.module)} · ${esc(c.ecran || "")}</span><button data-ia="nouveau" title="Nouvelle conversation">↺</button><button data-ia="bascule" title="Fermer">✕</button></header>
+        <div class="ia-fil">${sugg}${msgs}${S.abandon ? `<div class="ia-etape">⏳ …</div>` : ""}</div>
+        <footer><textarea id="iaQuestion" rows="2" maxlength="2000" placeholder="Votre question sur ce module, la démarche ou les référentiels…"${S.abandon ? " disabled" : ""}></textarea>
+          ${S.abandon ? `<button data-ia="stop">■ Arrêter</button>` : `<button data-ia="envoyer">Envoyer</button>`}</footer>
+        <p class="ia-mention">${esc(MENTION)} Aucune donnée ne quitte l'organisation.</p></section>`;
+      S.conv.forEach((m, i) => { if (m.role === "assistant") { const n = racineIa.querySelector(`[data-ia-msg="${i}"] .ia-txt`); if (n) n.textContent = m.texte; } });
+      const fil = racineIa.querySelector(".ia-fil"); if (fil) fil.scrollTop = fil.scrollHeight;
+    }
+
+    async function entetes() {
+      const t = await comptes.ticket(comptes.session);       // ticket du compte connecté, signé avec la clé de l'espace
+      return { "Content-Type": "application/json", Authorization: `WerbTicket ${t}` };
+    }
+    async function suggestions() {
+      const c = ctx();
+      try {
+        const r = await fetch(`${S.decl.adresse}/suggestions?module=${encodeURIComponent(c.module)}&ecran=${encodeURIComponent(c.ecran || "")}`, { headers: await entetes(), signal: delai(4000) });
+        S.suggestions = r.ok ? await r.json() : { questions: [], skills: [] };
+      } catch (e) { S.suggestions = { questions: [], skills: [] }; }
+      afficher();
+    }
+    async function envoyer(question, skill = null) {
+      question = String(question || "").trim();
+      if (!question || S.abandon || S.etat !== "actif") return;
+      const historique = S.conv.filter(m => !m.erreur).slice(-6).map(m => ({ role: m.role, content: m.texte.slice(0, 4000) }));
+      S.conv.push({ role: "user", texte: question });
+      const rep = { role: "assistant", texte: "", sources: [], fin: false, question };
+      S.conv.push(rep);
+      S.abandon = new AbortController(); afficher();
+      const c = ctx();
+      try {
+        const r = await fetch(`${S.decl.adresse}/question`, { method: "POST", headers: await entetes(), signal: S.abandon.signal,
+          body: JSON.stringify({ question, historique, contexte_page: c, skill, site: /^[A-Z0-9_-]{1,40}$/.test(c.site || "") ? c.site : "", flux: true }) });
+        if (!r.ok) rep.erreur = { 401: "Session expirée : reconnectez-vous.", 429: "Trop de questions : patientez une minute.", 503: "Assistant indisponible." }[r.status] || `Erreur ${r.status}.`;
+        else {
+          const lecteur = r.body.getReader(), dec = new TextDecoder();
+          let tampon = "";
+          for (;;) {
+            const { value, done } = await lecteur.read();
+            if (done) break;
+            tampon += dec.decode(value, { stream: true });
+            let k;
+            while ((k = tampon.indexOf("\n\n")) >= 0) {
+              const ligne = tampon.slice(0, k).split("\n").find(l => l.startsWith("data: ")); tampon = tampon.slice(k + 2);
+              if (!ligne) continue;
+              const ev = JSON.parse(ligne.slice(6));
+              if (ev.type === "texte") { rep.texte += ev.texte; const n = racineIa.querySelector(`[data-ia-msg="${S.conv.indexOf(rep)}"] .ia-txt`); if (n) n.textContent = rep.texte; }
+              else if (ev.type === "sources") rep.sources = ev.sources || [];
+              else if (ev.type === "fin") { rep.fin = true; rep.trace = ev.trace; }
+              else if (ev.type === "erreur") rep.erreur = ev.message;
+            }
+          }
+        }
+      } catch (e) { rep.erreur = e.name === "AbortError" ? "Réponse arrêtée." : "Assistant injoignable."; }
+      S.abandon = null; afficher();
+    }
+    async function clic(e) {
+      const b = e.target.closest("[data-ia]"); if (!b) return;
+      const a = b.dataset.ia;
+      if (a === "bascule") { S.ouvert = !S.ouvert; afficher(); if (S.ouvert && !S.suggestions && S.etat === "actif") suggestions(); }
+      else if (a === "nouveau" && !S.abandon) { S.conv = []; afficher(); }
+      else if (a === "envoyer") { const t = racineIa.querySelector("#iaQuestion"); if (t) envoyer(t.value); }
+      else if (a === "stop" && S.abandon) S.abandon.abort();
+      else if (a === "question") envoyer(b.dataset.q);
+      else if (a === "skill") envoyer("Accompagne-moi pas à pas.", b.dataset.skill);
+      else if (a === "retour") {
+        const m = S.conv[Number(b.dataset.i)]; if (!m || !m.trace || m.note) return;
+        m.note = b.dataset.note; afficher();
+        try { await fetch(`${S.decl.adresse}/retour`, { method: "POST", headers: await entetes(), signal: delai(4000), body: JSON.stringify({ trace: m.trace, note: m.note, question: m.question.slice(0, 2000) }) }); } catch (x) { /* avis perdu */ }
+      }
+    }
+    return Object.freeze({ ADRESSES, FICHIER, activer, charger, get etat() { return { etat: S.etat, detail: S.detail, declare: !!S.decl }; } });
+  })();
+
+  /* ---------- Listes de choix du groupe (charte §5.9) ---------- */
+
+  // Le portail publie « groupe:listes » ; une base de site fusionne ces valeurs avec les siennes à l'ouverture et en garde une copie
+  // (« copies ») pour fonctionner sans espace. Valeur du groupe : non modifiable dans le site ; retirée par le groupe mais encore
+  // utilisée : conservée comme valeur du site, signalée. Les données des tables ne sont jamais modifiées ici : les renommages et
+  // harmonisations sont seulement proposés. Une liste « paires » contient des [clé, libellé] : la clé seule compte.
+  const listes = (() => {
+    const valeurCle = v => (Array.isArray(v) ? v[0] : v);
+    const cle = v => String(valeurCle(v) ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
+    const idComplet = id => `${WERB.id}.${id}`;
+
+    // Listes publiées par le groupe : { "<module>.<liste>": { valeurs, retirees, renommees, majLe } } ; null sans espace ouvert.
+    async function lireGroupe() {
+      if (!espace.ouvert) return null;
+      const p = await espace.publications("groupe");
+      const l = p.objets.listes;
+      return Object.fromEntries((Array.isArray(l) ? l : []).filter(x => x && typeof x.id === "string" && Array.isArray(x.valeurs)).map(x => [x.id, x]));
+    }
+
+    // Fusionne une liste. locale : valeurs de la base (groupe et site mêlés) ; copie : { valeurs, majLe } gardée dans la base ;
+    // publiee : entrée de groupe:listes, ou null/undefined (espace absent ou liste non publiée : la copie fait foi) ;
+    // utilisation(valeur) : nombre de lignes de la base qui l'emploient.
+    function fusionner(locale, copie, publiee, utilisation = () => 0) {
+      locale = Array.isArray(locale) ? locale : [];
+      const groupe = publiee ? publiee.valeurs : (copie && Array.isArray(copie.valeurs) ? copie.valeurs : []);
+      const avant = new Set((copie && Array.isArray(copie.valeurs) ? copie.valeurs : []).map(cle));
+      const retireesPub = new Set((publiee && Array.isArray(publiee.retirees) ? publiee.retirees : []).map(cle));
+      const renommees = publiee && publiee.renommees && typeof publiee.renommees === "object" ? publiee.renommees : {};
+      const parCle = new Map(groupe.map(v => [cle(v), v]));
+      const res = { valeurs: [], details: [], ajoutees: [], supprimees: [], retireesUtilisees: [], propositions: [] };
+      const vus = new Set();
+      for (const v of groupe) {
+        const k = cle(v);
+        if (vus.has(k)) continue;
+        vus.add(k);
+        const l = locale.find(x => cle(x) === k);
+        if (!l) res.ajoutees.push(v);
+        else if (String(valeurCle(l)) !== String(valeurCle(v)) && utilisation(l) > 0) res.propositions.push({ ancien: l, nouveau: v, n: utilisation(l), motif: "harmonisation" });
+        res.valeurs.push(v);
+        res.details.push({ valeur: v, origine: "groupe" });
+      }
+      for (const v of locale) {
+        const k = cle(v);
+        if (vus.has(k)) continue;
+        vus.add(k);
+        if (avant.has(k) || retireesPub.has(k)) {                      // retirée par le groupe
+          const n = utilisation(v);
+          if (!n) { res.supprimees.push(v); continue; }
+          const nouveau = Object.entries(renommees).find(([a]) => cle(a) === k);
+          if (nouveau && parCle.has(cle(nouveau[1]))) res.propositions.push({ ancien: v, nouveau: parCle.get(cle(nouveau[1])), n, motif: "renommage" });
+          res.retireesUtilisees.push({ valeur: v, n });
+          res.valeurs.push(v);
+          res.details.push({ valeur: v, origine: "retiree", n });
+          continue;
+        }
+        res.valeurs.push(v);
+        res.details.push({ valeur: v, origine: "site" });
+      }
+      res.copie = publiee ? { valeurs: groupe.slice(), majLe: publiee.majLe || "" } : (copie || { valeurs: [], majLe: "" });
+      res.change = res.ajoutees.length > 0 || res.supprimees.length > 0 || res.valeurs.length !== locale.length
+        || res.valeurs.some((v, i) => JSON.stringify(v) !== JSON.stringify(locale[i]))
+        || JSON.stringify(res.copie) !== JSON.stringify(copie || { valeurs: [], majLe: "" });
+      return res;
+    }
+
+    // Fusionne toutes les listes déclarées. definitions : [{ id }] (id court, comme dans module.json › listes) ;
+    // locales : { id: [valeurs] } ; copies : { id: { valeurs, majLe } } ; groupe : résultat de lireGroupe() ;
+    // utilisation(id, valeur) : nombre d'emplois. Renvoie { listes: { id: résultat }, locales, copies, change, message }.
+    function appliquer({ definitions = [], locales = {}, copies = {}, groupe = null, utilisation = () => 0 }) {
+      const out = { listes: {}, locales: {}, copies: {}, change: false };
+      for (const d of definitions) {
+        const r = fusionner(locales[d.id], copies[d.id], groupe ? groupe[idComplet(d.id)] : null, v => utilisation(d.id, v));
+        out.listes[d.id] = r;
+        out.locales[d.id] = r.valeurs;
+        out.copies[d.id] = r.copie;
+        out.change = out.change || r.change;
+      }
+      out.message = message(out.listes);
+      return out;
+    }
+
+    // Texte du bandeau d'information affiché à l'ouverture de la base ("" s'il n'y a rien à signaler).
+    function message(resultats) {
+      const t = k => Object.values(resultats).reduce((n, r) => n + r[k].length, 0);
+      const [a, s, u, p] = [t("ajoutees"), t("supprimees"), t("retireesUtilisees"), t("propositions")];
+      const pl = (n, x) => `${n} ${x}${n > 1 ? "s" : ""}`;
+      const parts = [];
+      if (a) parts.push(`${pl(a, "valeur")} ajoutée${a > 1 ? "s" : ""} par le groupe`);
+      if (s) parts.push(`${pl(s, "valeur")} retirée${s > 1 ? "s" : ""} par le groupe`);
+      if (u) parts.push(`⚠ ${pl(u, "valeur")} retirée${u > 1 ? "s" : ""} par le groupe mais encore utilisée${u > 1 ? "s" : ""}`);
+      if (p) parts.push(`${pl(p, "remplacement")} proposé${p > 1 ? "s" : ""}`);
+      return parts.length ? `Listes de choix du groupe : ${parts.join(" · ")}.` : "";
+    }
+
+    // Valeur venant du groupe (copie gardée dans la base) : non modifiable ni supprimable dans le site.
+    const duGroupe = (copie, v) => !!copie && Array.isArray(copie.valeurs) && copie.valeurs.some(x => cle(x) === cle(v));
+
+    // Contrôle une liste modifiée dans le site : les valeurs du groupe retirées ou modifiées sont remises à leur place.
+    // Renvoie { valeurs, refusees }.
+    function proteger(copie, apres) {
+      apres = Array.isArray(apres) ? apres : [];
+      const groupe = copie && Array.isArray(copie.valeurs) ? copie.valeurs : [];
+      const presentes = new Map(apres.map(v => [cle(v), v]));
+      const refusees = groupe.filter(g => !presentes.has(cle(g)) || JSON.stringify(presentes.get(cle(g))) !== JSON.stringify(g));
+      const ks = new Set(groupe.map(cle));
+      return { valeurs: groupe.concat(apres.filter(v => !ks.has(cle(v)))), refusees };
+    }
+
+    const REPERES = Object.freeze({ groupe: "🏢", site: "📍", retiree: "⚠" });
+    return Object.freeze({ cle, idComplet, lireGroupe, fusionner, appliquer, message, duGroupe, proteger, REPERES });
+  })();
+
+  /* ---------- Thème clair / sombre (charte §7.5) ---------- */
+
+  // Trois modes : « auto » (thème de Windows, par défaut), « clair », « sombre ». Le choix n'est pas mémorisé (charte §1) : le portail
+  // le transmet au module qu'il ouvre dans son lien (#werbsmsi=…, champ th). Le thème effectif est posé sur <html data-theme>.
+  // Les variables communes (--bg, --card, --ink, --navy…) prennent leurs valeurs sombres à l'écran seulement : impression en clair.
+  // --navy reste la couleur des titres et liens ; --navy-fond est celle des fonds (bandeau, bouton principal) sous un texte blanc.
+  const theme = (() => {
+    const MODES = { auto: ["🖥️", "Auto (thème de Windows)"], clair: ["☀️", "Clair"], sombre: ["🌙", "Sombre"] };
+    const ORDRE = ["auto", "clair", "sombre"];
+    const SOMBRE = {
+      "--navy": "#9dbcf0", "--navy-2": "#7aa2e6", "--navy-fond": "#20375e", "--ink": "#e3e8ef", "--muted": "#9ba6b5", "--line": "#2e3947",
+      "--bg": "#0f141b", "--card": "#17202b", "--ok": "#73cf8a", "--ok-bg": "#173822", "--warn": "#e9b850", "--warn-bg": "#3a2d0c",
+      "--ko": "#f2918a", "--ko-bg": "#401917", "--na": "#9ba6b5", "--na-bg": "#242d39", "--info-bg": "#1b2a40", "--th": "#1c2632", "--champ": "#111821",
+      "--sch": "#1b2f4d", "--sch-t": "#9cc1f5", "--comp": "#173822", "--comp-t": "#86d69a", "--post": "#3a2d0c", "--post-t": "#e8c06a",
+      "--canc": "#242d39", "--canc-t": "#a3adbb", "--focus": "#7aa2e6",
+    };
+    // Teintes du menu commun et des titres de cartes en sombre : [fond, texte] (en clair : TEINTES)
+    const TEINTES_SOMBRE = {
+      bleu: ["#1b2f4d", "#9cc1f5"], vert: ["#173822", "#86d69a"], ambre: ["#3a2d0c", "#e8c06a"], rouge: ["#401917", "#f2a19a"],
+      violet: ["#2c2246", "#c7b2f0"], cyan: ["#0f3338", "#86d3dd"], rose: ["#3c172a", "#f0a8c9"], olive: ["#2b3110", "#c9d589"],
+      orange: ["#3e2311", "#f2b48c"], ardoise: ["#252e3a", "#b9c4d2"],
+    };
+    const vars = o => Object.entries(o).map(([k, v]) => `${k}:${v}`).join(";");
+    const STYLE = `
+:where(:root){--navy-fond:var(--navy,#1f3864);--th:#fafbfc;--champ:#fff;--info-bg:#e8eef9}
+.werb-theme{font:inherit;font-size:14px;line-height:1;padding:4px 8px;border-radius:5px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;cursor:pointer}
+.werb-theme:hover{background:rgba(255,255,255,.12)}
+@media print{.werb-theme{display:none!important}}
+@media screen{
+:root[data-theme=sombre]{color-scheme:dark;${vars(SOMBRE)};${Object.entries(TEINTES_SOMBRE).map(([k, [f, t]]) => `--werb-t-${k}-f:${f};--werb-t-${k}-t:${t}`).join(";")}}
+:root[data-theme=sombre] body{background:var(--bg);color:var(--ink)}
+:root[data-theme=sombre] #topbar{background:var(--navy-fond)}
+:root[data-theme=sombre] button.primary,:root[data-theme=sombre] .btn.primary{background:var(--navy-fond);border-color:var(--navy-2);color:#fff}
+/* Champs : spécificité minimale (0,1,0), une règle du module qui vise un champ par une classe (select.etat…) l'emporte (§7.5) */
+:where(:root)[data-theme=sombre] :where(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--champ);color:var(--ink);border-color:var(--line)}
+:root[data-theme=sombre] th{background:var(--th)}
+:root[data-theme=sombre] .modal{background:var(--card);color:var(--ink)}
+:root[data-theme=sombre] .werb-verrou{background:var(--ok-bg);color:var(--ok);border-color:var(--line)}
+:root[data-theme=sombre] .werb-verrou.lecture{background:var(--warn-bg);color:var(--warn)}
+:root[data-theme=sombre] .werb-verrou.perdu{background:var(--ko-bg);color:var(--ko)}
+:root[data-theme=sombre] .wv-box{background:var(--card);color:var(--ink)}
+:root[data-theme=sombre] .wv-box h2{color:var(--navy)}
+:root[data-theme=sombre] .wv-box .wv-n{color:var(--muted)}
+:root[data-theme=sombre] .wv-box button{background:var(--card);color:var(--ink);border-color:var(--line)}
+:root[data-theme=sombre] .wv-box button.p{background:var(--navy-fond);border-color:var(--navy-2);color:#fff}
+:root[data-theme=sombre] .wmenu .wm-it:hover{background:rgba(255,255,255,.06)}
+}`;
+    let mode = "auto", rappel = null;
+    const media = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
+    const effectif = () => (mode === "auto" ? (media && media.matches ? "sombre" : "clair") : mode);
+    function appliquer() {
+      if (typeof document === "undefined") return;
+      if (!document.getElementById("werb-theme-style")) document.head.appendChild(Object.assign(document.createElement("style"), { id: "werb-theme-style", textContent: STYLE }));
+      document.documentElement.dataset.theme = effectif();
+      afficher();
+      if (rappel) try { rappel(effectif(), mode); } catch (e) { /* sans effet */ }
+    }
+    // Bouton du bandeau : dans l'élément #werb-theme s'il existe, sinon juste avant le bandeau du verrou (#werb-verrou)
+    function afficher() {
+      if (typeof document === "undefined") return;
+      let b = document.querySelector("button.werb-theme");
+      if (!b) {
+        const hote = document.getElementById("werb-theme"), verrouEl = document.getElementById("werb-verrou");
+        if (!hote && !verrouEl) return;
+        b = Object.assign(document.createElement("button"), { type: "button", className: "werb-theme" });
+        b.addEventListener("click", e => { e.stopPropagation(); suivant(); });
+        const tb = document.getElementById("topbar");
+        if (hote) hote.appendChild(b);
+        else if (tb && document.getElementById("tb-actions")) tb.appendChild(b);     // bandeau cible (1.20.0) : tout à droite
+        else verrouEl.parentNode.insertBefore(b, verrouEl);
+      }
+      const [i, l] = MODES[mode];
+      b.textContent = i;
+      b.title = `Thème : ${l}${mode === "auto" ? ` — actuellement ${effectif()}` : ""}. Cliquer pour changer.`;
+      b.dataset.mode = mode;
+    }
+    function choisir(m) { if (MODES[m]) { mode = m; appliquer(); } return mode; }
+    function suivant() { return choisir(ORDRE[(ORDRE.indexOf(mode) + 1) % ORDRE.length]); }
+    if (media) { try { media.addEventListener("change", () => { if (mode === "auto") appliquer(); }); } catch (e) { /* ancien navigateur */ } }
+    return Object.freeze({
+      MODES, SOMBRE, TEINTES_SOMBRE, choisir, suivant, appliquer, afficher,
+      get mode() { return mode; }, get effectif() { return effectif(); },
+      surChangement(fn) { rappel = typeof fn === "function" ? fn : null; },
+    });
+  })();
+
+  // Nom du fichier : préfixe « SIGLE-SITE_ » de l'espace (charte §7.8, socle 1.12.0), sauf base du module et { brut: true }
+  function telecharger(contenu, nom, type = "application/octet-stream", { brut = false } = {}) {
+    if (!brut) nom = nommage.fichier(nom);
+    if (captureAudit) { captureAudit.push({ nom, blob: contenu instanceof Blob ? contenu : new Blob([contenu], { type }) }); return; }   // export pour le dossier d'audit (1.19.0)
+    const url = URL.createObjectURL(contenu instanceof Blob ? contenu : new Blob([contenu], { type }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: nom });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+
+  /* ---------- Export pour le dossier d'audit du portail (socle 1.19.0, charte §5.6) ----------
+     Le portail (🏢 Groupe › Préparer un audit) ouvre le module sur une base avec « ?export=audit&jeton=…&famille=… ». Le module déclare
+     ses exports utiles à un audit : WerbSocle.audit.declarer([{ id, libelle, faire: async () => { …export existant… } }]). Le socle affiche
+     alors un encadré « Dossier d'audit » ; sur clic, chaque export choisi est produit par la fonction habituelle du module, mais le
+     fichier, au lieu d'être téléchargé, est capturé (WerbSocle.telecharger) puis envoyé au portail par un canal de diffusion de la page
+     (BroadcastChannel « werbsmsi-audit », même origine seulement), avec le jeton de la demande. Le portail l'ajoute aux pièces de la
+     famille. Rien n'est écrit sur le disque par le module ; sans demande du portail, rien ne s'affiche. */
+  let captureAudit = null;
+  const audit = (() => {
+    const q = typeof location !== "undefined" ? new URLSearchParams(location.search || "") : new URLSearchParams("");
+    const demande = q.get("export") === "audit" && /^[0-9a-f]{16,64}$/.test(q.get("jeton") || "")
+      ? { jeton: q.get("jeton"), famille: (q.get("famille") || "").replace(/[^a-z0-9]/gi, "").slice(0, 30) } : null;
+    let exports = [], etat = "", envoi = false;
+    // Exécute fn en capturant les fichiers qu'elle « télécharge » ; renvoie [{ nom, blob }]
+    async function capturer(fn) {
+      const avant = captureAudit, liste = []; captureAudit = liste;
+      try { await fn(); } finally { captureAudit = avant; }
+      return liste;
+    }
+    // Envoie des fichiers au portail ; renvoie la réponse du portail { n, refus } (ou lève une erreur sans réponse après 8 s)
+    async function envoyer(fichiers) {
+      if (!demande) throw new Error("Aucune demande du portail.");
+      if (typeof BroadcastChannel === "undefined") throw new Error("Ce navigateur ne permet pas l'envoi au portail.");
+      const canal = new BroadcastChannel("werbsmsi-audit");
+      const charges = [];
+      for (const f of fichiers) charges.push({ nom: f.nom, type: f.blob.type || "application/octet-stream", octets: await f.blob.arrayBuffer() });
+      try {
+        return await new Promise((resolve, reject) => {
+          const fin = setTimeout(() => reject(new Error("le portail n'a pas répondu : laissez la page « Préparer un audit » ouverte, puis recommencez.")), 8000);
+          canal.onmessage = e => { const m = e.data || {}; if (m.type === "recu" && m.jeton === demande.jeton) { clearTimeout(fin); resolve({ n: m.n || 0, refus: m.refus || [] }); } };
+          canal.postMessage({ type: "pieces", jeton: demande.jeton, famille: demande.famille, module: WERB.id, produit: WERB.produit, version: WERB.version, fichiers: charges });
+        });
+      } finally { canal.close(); }
+    }
+    function cadre() {
+      if (typeof document === "undefined" || !demande || !exports.length || !document.body) return;
+      let el = document.getElementById("werb-audit");
+      if (!el) { el = document.createElement("div"); el.id = "werb-audit"; el.className = "noprint"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "Dossier d'audit"); document.body.appendChild(el); }
+      el.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:9000;max-width:380px;background:var(--card,#fff);color:var(--ink,#1d2330);border:2px solid #2e7d32;border-radius:8px;padding:10px 12px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:13px";
+      el.innerHTML = `<b>📎 Dossier d'audit</b>${demande.famille ? ` <span style="opacity:.75">· famille ${esc(demande.famille)}</span>` : ""}
+        <div style="margin:4px 0 6px;opacity:.85">Exports à joindre au dossier préparé dans le portail (ouvrez d'abord la base) :</div>
+        ${exports.map(x => `<label style="display:block"><input type="checkbox" data-werb-audit="${esc(x.id)}" checked> ${esc(x.libelle)}</label>`).join("")}
+        <div style="margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button type="button" class="primary" data-werb-audit-envoyer${envoi ? " disabled" : ""}>Envoyer au portail</button><button type="button" data-werb-audit-fermer>Fermer</button></div>
+        <div data-werb-audit-etat style="margin-top:6px">${esc(etat)}</div>`;
+      el.querySelector("[data-werb-audit-fermer]").onclick = () => el.remove();
+      el.querySelector("[data-werb-audit-envoyer]").onclick = () => produire([...el.querySelectorAll("[data-werb-audit]:checked")].map(c => c.dataset.werbAudit));
+    }
+    async function produire(ids) {
+      if (envoi) return;
+      envoi = true; etat = "Production des exports…"; cadre();
+      const fichiers = [], erreurs = [];
+      for (const x of exports.filter(e => ids.includes(e.id))) {
+        try { const l = await capturer(x.faire); if (!l.length) erreurs.push(`${x.libelle} : rien produit (base ouverte ?)`); fichiers.push(...l); }
+        catch (e) { erreurs.push(`${x.libelle} : ${e.message}`); }
+      }
+      try {
+        if (!fichiers.length) throw new Error("aucun fichier à envoyer.");
+        const r = await envoyer(fichiers);
+        etat = `✔ ${r.n} fichier(s) reçu(s) par le portail${r.refus.length ? ` ; refusé(s) : ${r.refus.join(" ; ")}` : ""}${erreurs.length ? ` ; ${erreurs.join(" ; ")}` : ""}.`;
+      } catch (e) { etat = `Envoi impossible : ${e.message}${erreurs.length ? ` (${erreurs.join(" ; ")})` : ""}`; }
+      envoi = false; cadre();
+    }
+    return Object.freeze({
+      get demande() { return demande ? { ...demande } : null; },
+      // Exports proposés par le module : [{ id, libelle, faire }] ; l'encadré n'apparaît que sur demande du portail
+      declarer(liste) {
+        exports = (Array.isArray(liste) ? liste : []).filter(x => x && x.id && typeof x.faire === "function");
+        if (typeof document !== "undefined" && document.readyState === "loading") document.addEventListener("DOMContentLoaded", cadre); else cadre();
+      },
+      capturer, envoyer, produire,
+    });
+  })();
+
+  /* ---------- Lien vers une base de l'espace (charte §5.5) ---------- */
+
+  function lireLien() {
+    const m = typeof location !== "undefined" ? /[#&]werbsmsi=([^&]+)/.exec(location.hash || "") : null;
+    if (!m) return null;
+    try { const d = JSON.parse(decodeURIComponent(m[1])); return d && typeof d === "object" ? d : null; } catch (e) { return null; }
+  }
+  const themeDuLien = d => (d && (d.th === "clair" || d.th === "sombre") ? d.th : "");
+  // Nom de l'utilisateur (« Prénom NOM ») : texte court, sans caractère de contrôle ni de balisage. Identification déclarative (§5.5).
+  function nettoyerNom(v) {
+    return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/[<>"`\\]/g, "").replace(/\s+/g, " ").trim().slice(0, 60) : "";
+  }
+  // Nom transmis par le portail dans le lien (#werbsmsi=…, champ u), lu au chargement de la page ; « » s'il n'y en a pas
+  function nomDuLien() { const d = lireLien(); return d ? nettoyerNom(d.u) : ""; }
+  // Le portail ouvre un module avec « #werbsmsi=<JSON> » : { g: groupeId, f: chemin de la base dans l'espace, s: site, l: libellé,
+  // e: nom du dossier de l'espace, th: thème, u: nom de l'utilisateur identifié dans le portail }. Rien n'est conservé : le lien ne contient qu'un chemin relatif, le module redemande un dossier.
+  // En file://, Edge ne retient pas le dernier dossier choisi : on accepte donc le dossier de l'espace, du site ou du module.
+  const nomInitial = nomDuLien();
+  const ticketInitial = (d => (d && typeof d.t === "string" ? d.t : ""))(lireLien());
+  // Niveau de lecture des guides transmis par le portail (1.17.0, champ nv : decouverte, pratique ou expert), lu au chargement
+  const NIVEAUX_LECTURE = ["decouverte", "pratique", "expert"];
+  const niveauInitial = (d => (d && NIVEAUX_LECTURE.includes(d.nv) ? d.nv : ""))(lireLien());
+  const lien = Object.freeze({
+    // theme (facultatif) : mode choisi dans le portail (« clair » ou « sombre » ; « auto » n'est pas transmis), §7.5
+    // utilisateur (facultatif, 1.10.0) : nom saisi une fois dans le portail ; le module n'affiche pas son écran « Votre nom », §5.5
+    // sigle, organisation, siteNom (facultatifs, 1.12.0) : nommage des fichiers exportés et titres (§7.8) quand l'espace n'est pas ouvert dans le module
+    creer(url, { groupeId, fichier, site = "", libelle = "", espace: nomEspace = "", theme: th = "", utilisateur: u = "", sigle = "", organisation = "", siteNom = "", ticket: t = "", niveau: nv = "" }) {
+      const d = { g: groupeId, f: fichier, s: site, l: libelle, e: nomEspace };
+      if (NIVEAUX_LECTURE.includes(nv)) d.nv = nv;
+      if (sigle) d.gs = String(sigle); if (organisation) d.go = String(organisation); if (siteNom) d.sn = String(siteNom);
+      if (th === "clair" || th === "sombre") d.th = th;
+      if (nettoyerNom(u)) d.u = nettoyerNom(u);
+      if (t) d.t = String(t);
+      return `${url}#werbsmsi=${encodeURIComponent(JSON.stringify(d))}`;
+    },
+    lire() {
+      const d = lireLien();
+      return d && typeof d.f === "string" && typeof d.g === "string"
+        ? { groupeId: d.g, fichier: d.f, site: String(d.s || ""), libelle: String(d.l || ""), espace: String(d.e || ""), theme: themeDuLien(d) } : null;
+    },
+    // Lien vers un module sans base : seulement le thème choisi dans le portail (rien si « auto »)
+    avecTheme(url, th) { return lien.avecContexte(url, { theme: th }); },
+    // Lien vers un module sans base : thème et nom de l'utilisateur identifié dans le portail (1.10.0) ; url seule s'il n'y a rien à transmettre
+    avecContexte(url, { theme: th = "", utilisateur: u = "", sigle = "", organisation = "", ticket: t = "", niveau: nv = "" } = {}) {
+      const d = {};
+      if (NIVEAUX_LECTURE.includes(nv)) d.nv = nv;
+      if (sigle) d.gs = String(sigle); if (organisation) d.go = String(organisation);
+      if (th === "clair" || th === "sombre") d.th = th;
+      if (nettoyerNom(u)) d.u = nettoyerNom(u);
+      if (t) d.t = String(t);
+      return Object.keys(d).length ? `${url}#werbsmsi=${encodeURIComponent(JSON.stringify(d))}` : url;
+    },
+    // Thème seul transmis par le portail (lien sans base, ou avant que le module ne lise la demande)
+    theme() { return themeDuLien(lireLien()); },
+    // Nom de l'utilisateur transmis par le portail (1.10.0), lu au chargement de la page : il reste disponible après lien.effacer().
+    // Le module l'utilise à la place de son écran « Votre nom » ; le verrou (§5.7) le connaît déjà. « » s'il n'y en a pas.
+    utilisateur() { return nomInitial; },
+    // Ticket du compte connecté dans le portail (1.13.0, §5.10), lu au chargement : à vérifier par comptes.verifierTicket() une fois l'espace ouvert
+    ticket() { return ticketInitial; },
+    // Niveau de lecture des guides transmis par le portail (1.17.0), lu au chargement ; « » s'il n'y en a pas
+    niveau() { return niveauInitial; },
+    nettoyerNom,
+    effacer() { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* sans effet */ } },
+    // Dossiers que l'utilisateur peut choisir pour atteindre la base : espace, puis chaque dossier du chemin (site, module).
+    dossiersPossibles(demande) {
+      const parts = demande.fichier.split("/").slice(0, -1);
+      return [demande.espace || "SMSI_<SIGLE>", ...parts.filter(x => x !== "sites" && x !== "groupe")];
+    },
+    // Consigne affichée avant le sélecteur de dossier (texte brut, à échapper).
+    consigne(demande) {
+      const l = lien.dossiersPossibles(demande);
+      return `Portail ouvert sur l'espace : il suffit d'autoriser l'accès si Edge le demande. Sinon, dans la fenêtre qui s'ouvre, choisissez le dossier ${l.map(x => `« ${x} »`).join(", ").replace(/, ([^,]*)$/, " ou $1")} puis « Sélectionner un dossier » : inutile d'aller jusqu'au fichier.`;
+    },
+    // Ouverture sans clic (1.11.0, §5.5) : la base demandée par le lien s'ouvre sans le bouton « Ouvrir cette base » quand le module
+    // est prêt (utilisateur connu) et que l'espace est déjà accessible sans aucune fenêtre : espace ouvert dans la page, ou raccourci du
+    // portail qu'Edge autorise déjà. ouvrir : action du module qui ouvre la base (charge, prend le verrou, efface le lien).
+    // { demander: true } : après un geste de l'utilisateur (« Continuer »), Edge peut demander l'autorisation ; jamais de sélecteur.
+    // Renvoie true si la base a été demandée au module ; sinon le module garde son bouton.
+    async ouvrirSansClic(pret, ouvrir, { demander = false } = {}) {
+      const d = lien.lire();
+      if (!pret || !d || typeof ouvrir !== "function") return false;
+      const accessible = (espace.ouvert && espace.groupe && espace.groupe.groupeId === d.groupeId) || await espace.depuisRaccourci(d.groupeId, { demander });
+      if (!accessible || !lien.lire()) return false;
+      await ouvrir();
+      return true;
+    },
+    // Ouvre la base demandée et en prend le verrou (§5.7, sauf { verrou: false }). Renvoie { poignee, nom, texte, modifie, lecture }. Si le dossier choisi est l'espace, il est aussi ouvert
+    // (publications, rattachement) ; sinon la base est cherchée sous le dossier choisi, par la fin de son chemin.
+    async ouvrir(demande, { verrou: prendreVerrou = true } = {}) {
+      const r = await lien.ouvrirBrut(demande);
+      const motif = comptes.motifLecture(demande.site || comptes.GROUPE);   // 1.14.0
+      return prendreVerrou ? verrou.prendre(r, { droits: motif }) : motif ? { ...r, lecture: true } : r;
+    },
+    async ouvrirBrut(demande) {
+      if (espace.ouvert && espace.groupe.groupeId === demande.groupeId) return espace.ouvrirFichier(demande.fichier);
+      if (await espace.depuisRaccourci(demande.groupeId)) return espace.ouvrirFichier(demande.fichier);   // raccourci du portail
+      if (!espace.disponible) throw new Error("Ce navigateur ne permet pas d'ouvrir un dossier : utilisez Microsoft Edge.");
+      const d = await showDirectoryPicker({ mode: "readwrite", id: "werbsmsi-espace" });
+      let estEspace = false;
+      try { await d.getFileHandle("werbsmsi.groupe.json"); estEspace = true; } catch (e) { /* pas la racine d'un espace */ }
+      if (estEspace) {
+        await espace.adopter(d);
+        if (espace.groupe.groupeId !== demande.groupeId) {
+          throw new Error(`Le dossier « ${d.name} » est l'espace « ${espace.groupe.organisation} », pas celui de la base demandée : choisissez l'espace d'origine${demande.espace ? ` (« ${demande.espace} »)` : ""}.`);
+        }
+        return espace.ouvrirFichier(demande.fichier);
+      }
+      const parts = demande.fichier.split("/");
+      for (let k = 1; k < parts.length; k++) {
+        try {
+          let h = d;
+          for (const p of parts.slice(k, -1)) h = await h.getDirectoryHandle(p);
+          const poignee = await h.getFileHandle(parts[parts.length - 1]);
+          const f = await poignee.getFile();
+          if (f.size > TAILLE_MAX) throw new Error(`${demande.fichier} : fichier trop volumineux.`);
+          return { poignee, nom: f.name, texte: await f.text(), modifie: f.lastModified };
+        } catch (e) { if (e.message && e.message.includes("trop volumineux")) throw e; }
+      }
+      throw new Error(`Le dossier « ${d.name} » ne mène pas à ${demande.fichier}. ${lien.consigne(demande)}`);
+    },
+  });
+
+  /* ---------- Nommage des fichiers exportés et titres des documents (charte §7.8, socle 1.12.0) ---------- */
+
+  // Fichier exporté (rapport, classeur, document, CSV, PDF…) : « SIGLE-SITE_<nom>.ext » pour une base de site, « SIGLE_<nom>.ext » au
+  // niveau du groupe ; les codes déjà présents dans le nom sont retirés (pas de doublon). Sans sigle connu (module seul, hors espace),
+  // le nom est inchangé. Les fichiers de base du module (WERB.extension) gardent leur nom. Titres : nom du site et de l'organisation,
+  // plutôt que leurs codes (nomSite, nomGroupe). Sigle, organisation et sites : espace ouvert dans le module, sinon lien du portail.
+  const nommage = (() => {
+    let contexte = null;
+    const init = lireLien() || {};
+    const texte = v => (typeof v === "string" ? v.trim() : "");
+    const code = v => texte(v).toUpperCase().replace(/[^A-Z0-9_-]+/g, "");
+    const ctx = () => { try { return (contexte && contexte()) || {}; } catch (e) { return {}; } };
+    const grp = () => (espace.ouvert && espace.groupe ? espace.groupe : null);
+    // Code du site de la base ouverte (« » au niveau du groupe) : contexte déclaré par le module, sinon site du lien du portail
+    const site = () => code(contexte ? ctx().site : init.s);
+    const sigle = () => code(grp() ? grp().sigle : init.gs);
+    function prefixe() { const g = sigle(), s = site(); return g ? (s && s !== g ? `${g}-${s}` : g) : ""; }
+    function nomSite(c) {
+      c = code(c === undefined ? site() : c);
+      if (!c) return "";
+      const s = grp() && (grp().sites || []).find(x => code(x.code) === c);
+      if (s && texte(s.nom)) return texte(s.nom);
+      const k = ctx();
+      if (code(k.site) === c && texte(k.siteNom)) return texte(k.siteNom);
+      if (code(init.s) === c && texte(init.sn)) return texte(init.sn);
+      return c;
+    }
+    const nomGroupe = () => texte(grp() ? grp().organisation : init.go) || sigle();
+    // Titre : nom du site s'il est connu, sinon « Site CODE » ; « » sans site
+    function libelleSite(c) { const k = code(c === undefined ? site() : c); if (!k) return ""; const n = nomSite(k); return n === k ? `Site ${k}` : n; }
+    const echapper = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    function fichier(nom) {
+      nom = String(nom || "");
+      const p = prefixe(), ext = String((typeof WERB !== "undefined" && WERB.extension) || "");
+      if (!p || !nom || (ext && nom.toLowerCase().endsWith(ext.toLowerCase())) || nom.toUpperCase().startsWith(p + "_")) return nom;
+      const i = nom.lastIndexOf("."), base = i > 0 ? nom.slice(0, i) : nom, suffixe = i > 0 ? nom.slice(i) : "";
+      let reste = base;
+      for (const c of [p, sigle(), site(), "SITE"].filter(Boolean).sort((a, b) => b.length - a.length)) {
+        reste = reste.replace(new RegExp(`(^|[_ ])${echapper(c)}(?=[_ ]|$)`, "g"), "$1");   // codes en majuscules : « Site », « Fiche_site » restent
+      }
+      reste = reste.replace(/[_ ]{2,}/g, "_").replace(/^[_ -]+|[_ -]+$/g, "");
+      return `${p}_${reste || (typeof WERB !== "undefined" ? WERB.produit : "export")}${suffixe}`;
+    }
+    // PDF : « Enregistrer au format PDF » propose le titre de la page comme nom de fichier ; le titre est préfixé le temps de l'impression
+    let titreAvant = null;
+    if (typeof window !== "undefined" && typeof document !== "undefined") {
+      window.addEventListener("beforeprint", () => { if (!prefixe()) return; titreAvant = document.title; document.title = fichier(document.title.replace(/ – /g, "_").replace(/\s+/g, "_")); });
+      window.addEventListener("afterprint", () => { if (titreAvant !== null) { document.title = titreAvant; titreAvant = null; } });
+    }
+    return Object.freeze({
+      // fn : () => ({ site: code du site de la base ouverte, « » au groupe ; siteNom : nom du site si le module le connaît })
+      contexte(fn) { contexte = typeof fn === "function" ? fn : null; },
+      prefixe, fichier, nomSite, libelleSite, nomGroupe,
+      get sigle() { return sigle(); }, get site() { return site(); },
+    });
+  })();
+
+  /* ---------- Menu latéral commun (charte §7.1) ---------- */
+
+  // Teintes des catégories : [fond, texte]. Texte foncé sur fond clair, contraste supérieur à 7:1.
+  const TEINTES = {
+    bleu: ["#e3edfa", "#1b4b8a"], vert: ["#e1f3e5", "#1d6631"], ambre: ["#fcefd2", "#7f5300"], rouge: ["#fbe3e1", "#962a20"],
+    violet: ["#eee6fa", "#56338e"], cyan: ["#dcf2f5", "#0f5e6a"], rose: ["#fbe5ef", "#8a2958"], olive: ["#edf1d9", "#4f5d12"],
+    orange: ["#fde8da", "#93410f"], ardoise: ["#e7ebf0", "#384657"],
+  };
+  const ORDRE_TEINTES = Object.keys(TEINTES);
+  // Teinte suivant le thème (§7.5) : [fond, texte] en variables CSS, la valeur claire servant de repli
+  const teinteCss = k => { const c = TEINTES[k] ? k : "bleu", [f, t] = TEINTES[c]; return [`var(--werb-t-${c}-f,${f})`, `var(--werb-t-${c}-t,${t})`]; };
+  const STYLE_MENU = `
+.wmenu{display:flex;flex-direction:column;padding:6px 8px 10px}
+.wmenu .wm-grp{margin-top:6px}
+.wmenu .wm-cat{display:flex;align-items:center;gap:7px;width:100%;margin:0;padding:6px 10px;border:none;border-radius:6px;background:var(--wm-f);color:var(--wm-t);font:inherit;font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;text-align:left;cursor:pointer;user-select:none}
+.wmenu .wm-cat:hover{filter:brightness(.96)}
+.wmenu .wm-cat:focus-visible,.wmenu .wm-it:focus-visible{outline:2px solid var(--wm-t);outline-offset:1px}
+.wmenu .wm-i{font-size:14px;line-height:1}
+.wmenu .wm-chev{margin-left:auto;transition:transform .15s}
+.wmenu .wm-grp.ferme .wm-chev{transform:rotate(-90deg)}
+.wmenu .wm-grp.ferme .wm-items{display:none}
+.wmenu .wm-items{padding-top:2px}
+.wmenu .wm-it{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;margin:1px 0;padding:6px 10px 6px 31px;border:none;border-left:3px solid transparent;border-radius:0 5px 5px 0;background:none;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.wmenu .wm-it:hover{background:rgba(16,24,40,.05);border-color:transparent}
+.wmenu .wm-it.act{border-left-color:var(--wm-t);background:var(--wm-f);color:var(--wm-t)}
+.wmenu .wm-n{font-size:11px;font-weight:400;opacity:.75}
+@media print{.wmenu{display:none!important}}`;
+
+  // Menu à catégories repliables. def : [{ g: "pilot", i: "📊", l: "Pilotage", c: "bleu", t: [["dash", "Tableau de bord"], …] }]
+  // (c facultatif : teinte de TEINTES, sinon dans l'ordre). surNav(id) est appelé au clic sur une entrée.
+  // Les catégories repliées sont gardées en mémoire le temps de l'onglet seulement (rien dans le navigateur).
+  function menu(conteneur, def, { surNav = () => {} } = {}) {
+    if (!document.getElementById("werb-menu-style")) {
+      document.head.appendChild(Object.assign(document.createElement("style"), { id: "werb-menu-style", textContent: STYLE_MENU }));
+    }
+    const fermees = new Set();
+    let actif = null, compteurs = {}, pied = "", vide = false;
+    conteneur.classList.add("wmenu");
+    conteneur.addEventListener("click", e => {
+      const c = e.target.closest("[data-wcat]");
+      if (c && conteneur.contains(c)) {
+        const g = c.dataset.wcat;
+        if (fermees.has(g)) fermees.delete(g); else fermees.add(g);
+        c.parentElement.classList.toggle("ferme", fermees.has(g));
+        c.setAttribute("aria-expanded", String(!fermees.has(g)));
+        return;
+      }
+      const b = e.target.closest("[data-wnav]");
+      if (b && conteneur.contains(b)) { surNav(b.dataset.wnav); try { espace.veille.verifier(); } catch (x) { /* sans espace */ } }   // veille des publications (1.21.0)
+    });
+    const teinte = (m, n) => teinteCss(TEINTES[m.c] ? m.c : ORDRE_TEINTES[n % ORDRE_TEINTES.length]);
+    // opts : { actif, compteurs: {id: n}, pied: HTML déjà échappé, vide: true pour n'afficher que le pied }
+    function rendre(opts = {}) {
+      if ("actif" in opts) actif = opts.actif;
+      if (opts.compteurs) compteurs = opts.compteurs;
+      if ("pied" in opts) pied = opts.pied;
+      if ("vide" in opts) vide = !!opts.vide;
+      conteneur.innerHTML = (vide ? "" : def.map((m, n) => {
+        const [f, t] = teinte(m, n), ouvert = !fermees.has(m.g);
+        return `<div class="wm-grp${ouvert ? "" : " ferme"}" data-wgrp="${esc(m.g)}" style="--wm-f:${f};--wm-t:${t}">`
+          + `<button type="button" class="wm-cat" data-wcat="${esc(m.g)}" aria-expanded="${ouvert}" title="Replier / déplier"><span class="wm-i">${esc(m.i)}</span><span>${esc(m.l)}</span><span class="wm-chev">▾</span></button>`
+          + `<div class="wm-items">${m.t.map(([id, l]) => `<button type="button" class="wm-it${id === actif ? " act" : ""}" data-wnav="${esc(id)}">`
+            + `<span>${esc(l)}</span>${compteurs[id] !== undefined ? `<span class="wm-n">${esc(compteurs[id])}</span>` : ""}</button>`).join("")}</div></div>`;
+      }).join("")) + pied;
+    }
+    return Object.freeze({ rendre, get actif() { return actif; }, deplier(g) { fermees.delete(g); rendre(); } });
+  }
+
+  /* ---------- Bandeau commun (charte §7.6, socle 1.8.0) ---------- */
+
+  // Boutons d'action du bandeau avec leur icône, identiques dans tous les modules. Le module place le HTML dans sa zone d'actions
+  // (#tb-actions) et traite les data-act comme avant ; 🖨 PDF est traité par le socle (impression du navigateur, en clair).
+  // Le bouton ☰ (afficher / masquer le menu latéral) est posé par le socle à droite du logo dès qu'un #sidebar existe.
+  /* ---------- Versions de la base et page Journal (socle 1.20.0) ---------- */
+
+  // Une base est en version vN ou vN.x. Chaque ligne du journal porte la version de l'enregistrement qui l'a gardée (« version ») ;
+  // les lignes sans version sont « en cours » (pas encore enregistrées). Une base d'avant 1.20.0 démarre en v1 : son journal est rattaché à v1.
+  const versions = (() => {
+    let suivi = null, demande = "", ext = false;     // journal de la base ouverte ; « demander » (bouton) ou « revision » (Ctrl+S) ; ext : versions tenues par le module
+    // Version d'une ligne : « version » (socle), sinon « v » (versions propres à un module, ex. WerbExploitation)
+    const vl = j => j ? (j.version !== undefined && j.version !== null && j.version !== "" ? j.version : j.v) : undefined;
+    const lire = v => { const m = String(v ?? "").trim().replace(/^v/i, "").match(/^(\d+)(?:\.(\d+))?$/); return m ? [+m[1], +(m[2] || 0)] : null; };
+    const libelle = ([n, x]) => x ? `${n}.${x}` : `${n}`;
+    const cmp = (a, b) => a[0] - b[0] || a[1] - b[1];
+    const SAUVE = new Set(["Enregistrement", "Version"]);
+    function courante(journal = suivi) {
+      let max = null;
+      (journal || []).forEach(j => { const v = lire(vl(j)); if (v && v[0] > 0 && (!max || cmp(v, max) > 0)) max = v; });   // v0 : antérieur au suivi des versions
+      return max ? libelle(max) : "";
+    }
+    function suivantes(journal = suivi) {
+      const c = lire(courante(journal));
+      return c ? { revision: libelle([c[0], c[1] + 1]), nouvelle: `${c[0] + 1}` } : { revision: "1", nouvelle: "1", premiere: true };
+    }
+    const enCours = (journal = suivi) => (journal || []).filter(j => j && !lire(vl(j)) && !SAUVE.has(j.action) && j.action !== "Ouverture");
+    function suivre(journal) { if (Array.isArray(journal)) suivi = journal; return journal; }
+    // À l'ouverture, toute ligne est déjà enregistrée : une ligne sans version (base d'avant 1.20.0) prend celle de l'enregistrement qui l'a
+    // gardée (la ligne numérotée suivante), sinon la dernière ; une base sans aucune version démarre en v1.
+    function ouvrir(journal) {
+      if (!ext && Array.isArray(journal) && journal.length) {
+        let suivante = courante(journal) || "1";
+        for (let i = journal.length - 1; i >= 0; i--) {
+          const j = journal[i]; if (!j || typeof j !== "object") continue;
+          const v = lire(vl(j));
+          if (v) suivante = libelle(v); else j.version = suivante;
+        }
+      }
+      return suivre(journal);
+    }
+    // Choix à l'enregistrement : renvoie { version, commentaire } ou null (annulé)
+    function dialogue(s, journal = suivi, n = enCours(journal).length) {
+      if (typeof document === "undefined") return Promise.resolve({ version: s.revision, commentaire: "" });
+      style();
+      return new Promise(res => {
+        const back = document.createElement("div");
+        back.className = "wver-back";
+        back.innerHTML = `<div class="wver-box" role="dialog" aria-modal="true" aria-labelledby="wverT"><h2 id="wverT">💾 Enregistrer la base</h2>
+          ${s.premiere ? `<p>Premier enregistrement : la base passe en <b>v1</b>.</p>` : `<p class="wver-n">Version actuelle : <b>v${esc(courante(journal))}</b>${n ? ` · ${n} modification${n > 1 ? "s" : ""} en cours` : ""}</p>
+          <label class="wver-c"><input type="radio" name="wverChoix" value="revision" checked> <span><b>Révision v${esc(s.revision)}</b><small>même version, modifications faites à un autre moment</small></span></label>
+          <label class="wver-c"><input type="radio" name="wverChoix" value="nouvelle"> <span><b>Nouvelle version v${esc(s.nouvelle)}</b><small>étape marquante : revue, validation, campagne…</small></span></label>`}
+          <label class="wver-l" for="wverCom">Commentaire (facultatif)</label><input id="wverCom" type="text" maxlength="200" placeholder="ce qui a changé, pourquoi…">
+          <p class="wver-n">Ctrl+S enregistre directement une révision, sans cette fenêtre.</p>
+          <div class="wver-a"><button type="button" data-wver="non">Annuler</button><button type="button" data-wver="oui" class="p">💾 Enregistrer</button></div></div>`;
+        const fin = ok => {
+          const choix = (back.querySelector("input[name=wverChoix]:checked") || {}).value || "revision";
+          const com = (back.querySelector("#wverCom").value || "").trim();
+          back.remove(); res(ok ? { version: choix === "nouvelle" ? s.nouvelle : s.revision, commentaire: com } : null);
+        };
+        back.addEventListener("click", e => { const k = e.target.dataset && e.target.dataset.wver; if (k) fin(k === "oui"); });
+        back.addEventListener("keydown", e => { if (e.key === "Escape") fin(false); if (e.key === "Enter" && e.target.tagName !== "BUTTON") { e.preventDefault(); fin(true); } });
+        document.body.appendChild(back);
+        back.querySelector("#wverCom").focus();
+      });
+    }
+    // Choix de la version du prochain enregistrement : fenêtre si le bouton 💾 a été cliqué, révision directe sinon (Ctrl+S, automatique).
+    // Renvoie { version, commentaire } ou null (annulé). Utilisé par le socle et par les modules qui tiennent leurs versions (externe).
+    // opts.demander : forcer (true) ou éviter (false) la fenêtre ; opts.enCours : nombre de modifications en cours (si le journal ne les porte pas)
+    async function choisir(journal = suivi, { demander, enCours: n } = {}) {
+      const s = suivantes(journal), mode = demande; demande = "";
+      return (demander !== undefined ? demander : mode === "demander") ? dialogue(s, journal, n !== undefined ? n : enCours(journal).length) : { version: s.revision, commentaire: "" };
+    }
+    // Lignes « Enregistrement » (ou « Version ») : une par version enregistrée, de la plus récente à la plus ancienne
+    function liste(journal = suivi) {
+      const parV = new Map();
+      (journal || []).forEach(x => { const v = lire(vl(x)); if (!v) return; const k = libelle(v); if (!parV.has(k)) parV.set(k, { v: k, n: v, lignes: [] }); parV.get(k).lignes.push(x); });
+      return [...parV.values()].sort((a, b) => cmp(b.n, a.n)).map(({ v, lignes }) => {
+        const enr = lignes.filter(x => SAUVE.has(x.action)).pop(), der = enr || lignes[lignes.length - 1] || {};
+        const com = enr ? (enr.commentaire !== undefined ? enr.commentaire : enr.action === "Version" ? enr.apres || "" : ((/^v?[\d.]+ – (.*)$/.exec(enr.apres || "") || [])[1] || "")) : "";
+        return { v, date: der.date || der.t || "", par: der.par || der.u || "", commentaire: com, changements: lignes.filter(x => !SAUVE.has(x.action) && x.action !== "Ouverture").length, lignes };
+      });
+    }
+    // Marque les lignes « en cours » de l'enveloppe avec la version choisie ; renvoie { version, annuler() } ; refus = AbortError
+    async function marquer(objet) {
+      const j = objet.journal; suivre(j);
+      const choix = await choisir(j);
+      if (!choix) throw annule();
+      const v = choix.version, touchees = [];
+      j.forEach(x => { if (x && typeof x === "object" && !lire(vl(x))) { x.version = v; touchees.push(x); } });
+      // Ligne « Enregistrement » posée par le module juste avant (sinon ajoutée ici) : elle porte la version et le commentaire
+      let enr = j.length && j[j.length - 1] && j[j.length - 1].action === "Enregistrement" && touchees.includes(j[j.length - 1]) ? j[j.length - 1] : null, ajoutee = false;
+      if (!enr) { enr = { date: maintenant(), par: objet.meta && objet.meta.modifiePar || verrou.utilisateur || "", action: "Enregistrement", objet: "Base", element: "", champ: "", avant: "", apres: "", version: v }; j.push(enr); ajoutee = true; }
+      const sauve = { champ: enr.champ, apres: enr.apres, commentaire: enr.commentaire };
+      enr.champ = "Version"; enr.apres = `v${v}${choix.commentaire ? ` – ${choix.commentaire}` : ""}`;
+      if (choix.commentaire) enr.commentaire = choix.commentaire; else delete enr.commentaire;
+      if (objet.meta) objet.meta.version = v;
+      return { version: v, annuler() {
+        touchees.forEach(x => { delete x.version; });
+        if (ajoutee) { const i = j.indexOf(enr); if (i >= 0) j.splice(i, 1); }
+        else { enr.champ = sauve.champ; enr.apres = sauve.apres; if (sauve.commentaire === undefined) delete enr.commentaire; else enr.commentaire = sauve.commentaire; }
+        if (objet.meta) objet.meta.version = courante(j) || undefined;
+      } };
+    }
+    // Le bouton 💾 demande la version, Ctrl+S fait une révision : repéré avant le traitement du module (phase de capture)
+    if (typeof window !== "undefined" && window.addEventListener) {
+      window.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-act=enregistrer],[data-act=enregistrerSous]"); if (b) demande = "demander"; }, true);
+      window.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && String(e.key).toLowerCase() === "s") demande = "revision"; }, true);
+    }
+    const STYLE = `
+.wver-back{position:fixed;inset:0;z-index:10000;background:rgba(16,24,40,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.wver-box{background:#fff;color:#1d2330;max-width:500px;width:100%;border-radius:10px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.3);font:14px/1.45 system-ui,"Segoe UI",Arial,sans-serif;display:flex;flex-direction:column;gap:8px}
+.wver-box h2{margin:0;font-size:17px;color:#1f3864}.wver-box p{margin:0}.wver-n{font-size:12.5px;color:#5b6474}
+.wver-c{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid #d5dae3;border-radius:8px;cursor:pointer}
+.wver-c:has(input:checked){border-color:#1f3864;background:#eef3fb}.wver-c small{display:block;color:#5b6474;font-size:12px}.wver-c input{margin-top:3px}
+.wver-l{font-size:12.5px;color:#5b6474;margin-top:4px}.wver-box input[type=text]{font:inherit;padding:6px 8px;border:1px solid #c4cad4;border-radius:6px}
+.wver-a{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.wver-box button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #c4cad4;background:#fff;color:#1d2330;cursor:pointer}.wver-box button.p{background:#1f3864;border-color:#1f3864;color:#fff}
+/* Page Journal */
+.wj{display:flex;flex-direction:column;gap:10px}
+.wj-filtres{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}
+.wj-filtres label{opacity:.75}.wj-filtres select,.wj-filtres input{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line,#d5dae3);border-radius:5px;background:var(--card,#fff);color:inherit}
+#werb-journal .wj-filtres label{display:inline;margin:0;font-size:13px;font-weight:400}#werb-journal .wj-filtres select,#werb-journal .wj-filtres input{width:auto;display:inline-block;margin:0;max-width:none}
+#werb-journal .wj-filtres input{min-width:260px}.wj-esp{flex:1}#werb-journal .wj-filtres button,#werb-journal .wj-pied button{width:auto;margin:0}
+.wj h2{font-size:15px;margin:8px 0 0}.wj h2 small{font-weight:400;opacity:.7;font-size:12px}
+.wj-defile{overflow:auto;border:1px solid var(--line,#d5dae3);border-radius:6px}.wj-det{max-height:560px}
+.wj-t{font-size:12.5px;border-collapse:collapse;width:100%}
+.wj-t th{position:sticky;top:0;background:var(--card,#fff);z-index:1;font-size:12px;padding:4px 7px;border-bottom:1px solid var(--line,#d5dae3);white-space:nowrap;text-align:left}
+.wj-t td{padding:0 7px;height:24px;border-bottom:1px solid var(--line,#e6e9ef);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px;vertical-align:middle}
+.wj-t .n{text-align:right;font-variant-numeric:tabular-nums}.wj-t td.d{font-variant-numeric:tabular-nums;opacity:.75}
+.wj-v tbody tr{cursor:pointer}.wj-v tbody tr:hover td{background:rgba(37,125,224,.08)}.wj-v tbody tr.sel td{background:rgba(37,125,224,.16);font-weight:600}
+.wj-v tbody tr.encours td:first-child{color:#c27a00;font-weight:700}
+.wj-rep{display:inline-flex;gap:4px}.wj-rep span{font-size:11px;padding:0 6px;border-radius:999px;border:1px solid var(--line,#d5dae3)}
+.wj-t td.val{font-family:Consolas,"Cascadia Mono",monospace;font-size:12px}.wj-t td.vx{font-weight:600}.wj-t td.vx.encours{color:#c27a00}
+.wj-pied{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.wj-pied button,.wj-filtres button{font:inherit;font-size:13px;padding:4px 10px;border-radius:5px;border:1px solid var(--line,#c4cad4);background:var(--card,#fff);color:inherit;cursor:pointer}
+@media print{.wj-filtres,.wj-pied{display:none!important}.wj-det{max-height:none}}`;
+    function style() {
+      if (typeof document !== "undefined" && !document.getElementById("werb-versions-style"))
+        document.head.appendChild(Object.assign(document.createElement("style"), { id: "werb-versions-style", textContent: STYLE }));
+    }
+    return Object.freeze({ lire, courante, suivantes, enCours, suivre, ouvrir, marquer, choisir, liste, style, SAUVE, get journal() { return suivi; },
+      get externe() { return ext; }, tenuParLeModule(oui = true) { ext = !!oui; } });
+  })();
+
+  // Page « Journal » commune (socle 1.20.0) : filtres, versions condensées (une ligne par version, clic = filtre), puis modifications détaillées
+  // (50 lignes, « Afficher 50 lignes de plus »). journal.vue(journal, { titre, intro }) renvoie le HTML ; le socle gère ensuite ses filtres.
+  const journal = (() => {
+    const E = { v: "", act: "", q: "", max: 50 };
+    let src = [];
+    const EN_COURS = "en cours";
+    const ver = x => { const v = versions.lire(x ? (x.version !== undefined && x.version !== null && x.version !== "" ? x.version : x.v) : undefined); return v ? (v[1] ? `${v[0]}.${v[1]}` : `${v[0]}`) : EN_COURS; };
+    const p2 = n => String(n).padStart(2, "0");
+    const fr = iso => { const d = new Date(iso); return isNaN(d) ? esc(iso || "") : `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+    // Lignes { date, par, action, objet, element, champ, avant, apres } ; { t, u, detail } acceptés (WerbIEC62443)
+    const D = x => x.date || x.t || "", P = x => x.par || x.u || "", EL = x => x.element !== undefined ? x.element : x.detail || "";
+    const texte = x => [P(x), x.action, x.objet, EL(x), x.champ, x.avant, x.apres, x.commentaire].join(" ").toLowerCase();
+    const garde = x => (!E.act || x.action === E.act) && (!E.q || texte(x).includes(E.q));
+    function liste() {
+      const enc = src.filter(x => ver(x) === EN_COURS && x.action !== "Ouverture");
+      return (enc.length ? [{ v: EN_COURS, date: "", par: "", commentaire: "", lignes: enc }] : []).concat(versions.liste(src));
+    }
+    function corps() {
+      const L = liste(), det = src.filter(x => (!E.v || ver(x) === E.v) && garde(x)).slice().reverse();
+      const lignesV = L.map(V => {
+        const v = V.v, m = V.lignes.filter(x => !versions.SAUVE.has(x.action) && x.action !== "Ouverture" && garde(x));
+        const rep = Object.entries(m.reduce((a, x) => (a[x.objet || "—"] = (a[x.objet || "—"] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]).slice(0, 4);
+        const enc = v === EN_COURS, com = V.commentaire || "";
+        return `<tr data-wj-v="${esc(v)}" class="${E.v === v ? "sel " : ""}${enc ? "encours" : ""}" title="${enc ? "Modifications pas encore enregistrées" : "Cliquer pour ne voir que cette version"}"><td>${enc ? "● Non enregistré" : `v${esc(v)}`}</td><td class="d">${enc ? "—" : fr(V.date)}</td><td>${esc(enc ? "" : V.par)}</td><td title="${esc(com)}">${esc(com || "—")}</td><td class="n">${m.length}</td><td><span class="wj-rep">${rep.map(([o, n]) => `<span>${esc(o)} ${n}</span>`).join("")}</span></td></tr>`;
+      }).join("");
+      const lignesD = det.slice(0, E.max).map(x => { const v = ver(x), enc = v === EN_COURS;
+        return `<tr><td class="d">${fr(D(x))}</td><td class="vx${enc ? " encours" : ""}">${enc ? EN_COURS : `v${esc(v)}`}</td><td title="${esc(P(x))}">${esc(P(x))}</td><td>${esc(x.action)}</td><td title="${esc(x.objet)}">${esc(x.objet)}</td><td title="${esc(EL(x))}">${esc(EL(x))}</td><td title="${esc(x.champ)}">${esc(x.champ)}</td><td class="val" title="${esc(x.avant)}">${esc(x.avant)}</td><td class="val" title="${esc(x.apres)}">${esc(x.apres)}</td></tr>`; }).join("");
+      return `<h2>Versions</h2><div class="wj-defile"><table class="wj-t wj-v" aria-label="Versions"><thead><tr><th>Version</th><th>Enregistrée le</th><th>Par</th><th>Commentaire</th><th class="n">Modif.</th><th>Répartition</th></tr></thead><tbody>${lignesV || `<tr><td colspan="6">Aucune modification.</td></tr>`}</tbody></table></div>
+        <h2>Modifications détaillées <small>— ${Math.min(E.max, det.length)} sur ${det.length}${E.v ? ` (${E.v === EN_COURS ? EN_COURS : "v" + esc(E.v)})` : ""}</small></h2>
+        <div class="wj-defile wj-det"><table class="wj-t wj-d" aria-label="Modifications détaillées"><thead><tr><th>Date</th><th>Version</th><th>Par</th><th>Action</th><th>Objet</th><th>Élément</th><th>Champ</th><th>Avant</th><th>Après</th></tr></thead><tbody>${lignesD || `<tr><td colspan="9">Aucune ligne.</td></tr>`}</tbody></table></div>
+        <div class="wj-pied">${det.length > E.max ? `<button type="button" data-wj="plus">Afficher 50 lignes de plus</button>` : ""}</div>`;
+    }
+    function filtres() {
+      const acts = [...new Set(src.map(x => x.action).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+      const vs = liste().map(V => V.v);
+      if (E.v && !vs.includes(E.v)) E.v = "";
+      if (E.act && !acts.includes(E.act)) E.act = "";
+      return `<div class="wj-filtres"><label for="wjVer">Version</label><select id="wjVer" data-wj="v"><option value="">Toutes</option>${vs.map(v => `<option value="${esc(v)}"${E.v === v ? " selected" : ""}>${v === EN_COURS ? "en cours" : "v" + esc(v)}</option>`).join("")}</select>
+        <label for="wjAct">Action</label><select id="wjAct" data-wj="act"><option value="">Toutes</option>${acts.map(a => `<option${E.act === a ? " selected" : ""}>${esc(a)}</option>`).join("")}</select>
+        <label for="wjQ">Rechercher</label><input id="wjQ" type="search" data-wj="q" placeholder="objet, élément, valeur, utilisateur…" value="${esc(E.q)}">
+        <span class="wj-esp"></span><button type="button" data-wj="raz">Tout afficher</button></div>`;
+    }
+    function maj(complet) {
+      const r = typeof document !== "undefined" && document.getElementById("werb-journal"); if (!r) return;
+      if (complet) r.querySelector(".wj-filtres").outerHTML = filtres();
+      r.querySelector(".wj-corps").innerHTML = corps();
+    }
+    if (typeof document !== "undefined") {
+      document.addEventListener("click", e => {
+        const t = e.target.closest && e.target.closest("#werb-journal [data-wj-v], #werb-journal button[data-wj]"); if (!t) return;
+        if (t.dataset.wjV !== undefined) { E.v = E.v === t.dataset.wjV ? "" : t.dataset.wjV; E.max = 50; maj(true); }
+        else if (t.dataset.wj === "plus") { E.max += 50; maj(false); }
+        else if (t.dataset.wj === "raz") { Object.assign(E, { v: "", act: "", q: "", max: 50 }); maj(true); }
+      });
+      const change = e => {
+        const t = e.target; if (!t.closest || !t.closest("#werb-journal") || !t.dataset.wj) return;
+        e.stopImmediatePropagation();     // filtres de la page : pas des données du module
+        if (t.dataset.wj === "v") { E.v = t.value; E.max = 50; maj(false); }
+        else if (t.dataset.wj === "act") { E.act = t.value; E.max = 50; maj(false); }
+        else if (t.dataset.wj === "q" && e.type === "input") { E.q = t.value.trim().toLowerCase(); E.max = 50; maj(false); }
+      };
+      document.addEventListener("change", change);
+      document.addEventListener("input", change);
+    }
+    function vue(j, { titre = "Journal", intro = "" } = {}) {
+      versions.style();
+      src = Array.isArray(j) ? j : [];
+      const nv = versions.liste(src).length;
+      return `<div class="wj" id="werb-journal"><h1>🧾 ${esc(titre)}</h1><p class="sub">${src.length} ligne${src.length > 1 ? "s" : ""} · ${nv} version${nv > 1 ? "s" : ""} enregistrée${nv > 1 ? "s" : ""}${versions.courante(src) ? ` · version actuelle v${esc(versions.courante(src))}` : ""}${intro ? ` · ${intro}` : ""}</p>
+        ${filtres()}<div class="wj-corps">${corps()}</div></div>`;
+    }
+    return Object.freeze({ vue, EN_COURS });
+  })();
+
+  const bandeau = (() => {
+    const ACTIONS = {
+      nouveau: ["✨", "Nouveau", "Créer une nouvelle base"],
+      ouvrir: ["📂", "Ouvrir", "Ouvrir une autre base"],
+      enregistrer: ["💾", "Enregistrer", "Enregistrer la base (Ctrl+S)"],
+      enregistrerSous: ["📑", "Enregistrer sous…", "Enregistrer dans un autre fichier : la base ouverte devient ce fichier"],
+      importExcel: ["📥", "Import Excel", "Importer un classeur Excel"],
+      exportExcel: ["📊", "Export Excel", "Exporter toute la base dans un classeur Excel"],
+      pdf: ["🖨", "PDF", "Imprimer la page affichée ou l'enregistrer en PDF"],
+      fermer: ["⏏", "Fermer", "Fermer la base"],
+    };
+    const STYLE = `
+.werb-menu-bt{font:inherit;font-size:16px;line-height:1;padding:4px 9px;border-radius:5px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;cursor:pointer;flex:none}
+.werb-menu-bt:hover,.werb-menu-bt[aria-pressed=true]{background:rgba(255,255,255,.14)}
+body.werb-sans-menu #sidebar{display:none!important}
+body.werb-sans-menu #app{grid-template-columns:1fr!important}
+.werb-bt-i{margin-right:5px}
+/* Nom du site ouvert : bien lisible dans le bandeau, qui reste bleu nuit en thème clair comme en thème sombre (puce sombre cerclée, texte jaune vif gras 15 px, contraste > 8:1) ; #tb-base pour la plupart des modules, .werb-site pour WerbMap */
+#tb-base,.werb-site{display:inline-block!important;opacity:1!important;margin-top:0;padding:2px 12px;border-radius:12px;background:rgba(0,0,0,.32);box-shadow:inset 0 0 0 1px rgba(255,213,74,.55);color:#ffd54a!important;font-size:17px!important;font-weight:700;line-height:1.35;letter-spacing:.2px;max-width:min(56vw,680px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
+#tb-base:empty,.werb-site:empty,.werb-site[hidden]{display:none!important}
+#tb-base.werb-vide{background:none!important;padding:0!important;font-size:12px!important;font-weight:400!important;opacity:.85!important}
+/* Bandeau standard (socle 1.18.0, modèle WerbMap) : une seule ligne — logo, ☰, icône et nom du module, puce du site, ligne d'information grise
+   (📁 fichier · version · 👤 utilisateur · ● non enregistré), verrou, boutons 13 px */
+#topbar,body>header{flex-wrap:nowrap!important;align-items:center!important;gap:10px!important;min-height:62px;padding-top:6px!important;padding-bottom:6px!important;background:var(--navy-fond,#1f3864)!important;color:#fff}
+#topbar .brand{min-width:0;flex:0 1 auto}
+#topbar .brand>div{display:flex!important;flex-direction:row;align-items:center;gap:10px;min-width:0}
+#topbar .brand strong,body>header h1{font-size:18px!important;font-weight:700!important;line-height:1.2!important;margin:0}
+#topbar .brand small:not(#tb-base),body>header h1 small{display:block!important;font-size:12px!important;font-weight:400!important;opacity:.85!important;margin:0}
+#topbar .brand strong{white-space:nowrap}
+.werb-info{font-size:12px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;color:#fff}
+.werb-info b{color:#ffd54a}
+.werb-info .werb-alerte{color:#ffb4a8;font-weight:700}
+#tb-base,.werb-site{max-width:none!important;overflow:visible!important;text-overflow:clip!important}
+.werb-site{flex:none}
+/* Bandeau cible (socle 1.20.0) : logo · ☰ · titre 18 px · puce du site 17 px entière · … · verrou au-dessus de l'utilisateur · 💾 PDF ⏏ · thème */
+#topbar[data-werb-bandeau] .brand strong{font-size:18px!important}
+#topbar[data-werb-bandeau] #tb-base{font-size:17px!important;padding:3px 14px}
+#topbar[data-werb-bandeau] .brand{flex:none}
+#topbar[data-werb-bandeau] .tb-status{flex:1 1 auto!important;min-width:0;overflow:hidden}
+.werb-etat{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;min-width:0;flex:0 1 auto;color:#fff}
+.werb-etat .werb-verrou{font-size:11.5px;padding:1px 9px}
+.werb-user{font-size:12.5px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.werb-user:empty{display:none}
+.werb-bt.werb-chaud{background:var(--hot,#c27a00)!important;border-color:var(--hot-b,#e09a20)!important;color:#fff!important;font-weight:700}
+.werb-bt .werb-nb{display:inline-block;margin-left:5px;padding:0 6px;border-radius:999px;background:rgba(0,0,0,.25);font-size:11px;font-weight:700}
+#topbar[data-werb-bandeau]>button.werb-theme{flex:none}
+@media (max-width:1700px){body>header h1 small,#topbar .brand small:not(#tb-base){display:none!important}}
+#topbar .tb-status{flex:1 1 auto!important;min-width:0;justify-content:flex-start!important;flex-wrap:nowrap!important;overflow:hidden}
+#topbar .tb-actions{flex-wrap:nowrap!important;flex:none}
+#topbar button,body>header button{font-size:13px!important;padding:4px 8px!important;white-space:nowrap}
+body>header #binfo{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+@media (max-width:1400px){.werb-bt .werb-bt-l{display:none}.werb-bt .werb-bt-i{margin-right:0}}
+/* Page « Fichier et échanges » */
+.werb-fichier{display:flex;flex-direction:column;gap:14px;max-width:900px}
+.werb-fichier dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;font-size:13.5px}.werb-fichier dt{opacity:.7}.werb-fichier dd{margin:0;word-break:break-all}
+.werb-fichier .werb-fic-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.werb-fichier .werb-fic-b{display:flex;gap:10px;align-items:flex-start;text-align:left;font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line,#d5dae3);background:var(--card,#fff);color:inherit;cursor:pointer}
+.werb-fichier .werb-fic-b:hover:not(:disabled){border-color:var(--accent,#257de0)}.werb-fichier .werb-fic-b:disabled{opacity:.5;cursor:not-allowed}
+.werb-fichier .werb-fic-b span:first-child{font-size:20px;line-height:1}.werb-fichier .werb-fic-b b{display:block}.werb-fichier .werb-fic-b small{display:block;opacity:.75;font-size:12px}
+@media print{.werb-menu-bt{display:none!important}}`;
+    function style() {
+      if (typeof document !== "undefined" && !document.getElementById("werb-bandeau-style"))
+        document.head.appendChild(Object.assign(document.createElement("style"), { id: "werb-bandeau-style", textContent: STYLE }));
+    }
+    // HTML des boutons : noms d'ACTIONS ou [action, icône, libellé, infobulle] ; opts.desactives : actions désactivées (lecture seule…)
+    // Bandeau cible (1.20.0) : seuls 💾 Enregistrer, 🖨 PDF et ⏏ Fermer restent dans le bandeau ; les autres (Ouvrir, Enregistrer sous,
+    // Import / Export Excel, actions propres au module) vont sur la page « Fichier et échanges » (pageFichier). opts.tous : tout afficher.
+    const DANS_BANDEAU = ["enregistrer", "pdf", "fermer"];
+    let reste = [], resteDesactives = [], nonEnr = false;
+    const def = x => Array.isArray(x) ? x : [x, ...(ACTIONS[x] || ["", x, x])];
+    function boutons(liste, { desactives = [], tous = false } = {}) {
+      style();
+      const garder = tous ? liste : liste.filter(x => DANS_BANDEAU.includes(def(x)[0]));
+      if (!tous) { reste = liste.filter(x => !DANS_BANDEAU.includes(def(x)[0])); resteDesactives = desactives.slice(); }
+      return garder.map(x => {
+        const [act, i, l, tt] = def(x);
+        const attr = act === "pdf" ? `data-werb="pdf"` : `data-act="${esc(act)}"`;
+        const chaud = act === "enregistrer" && nonEnr && !desactives.includes(act);
+        const nb = chaud && typeof nonEnr === "number" ? `<span class="werb-nb">${nonEnr}</span>` : "";
+        return `<button type="button" class="werb-bt${chaud ? " werb-chaud" : ""}" ${attr} title="${esc(chaud ? `${tt || l} — modifications non enregistrées${typeof nonEnr === "number" ? ` (${nonEnr})` : ""}` : (tt || l))}"${desactives.includes(act) ? " disabled" : ""}>`
+          + `<span class="werb-bt-i" aria-hidden="true">${esc(i)}</span><span class="werb-bt-l">${esc(l)}</span>${nb}</button>`;
+      }).join("");
+    }
+    // Page « Fichier et échanges » (menu Administration, juste sous « Intégration WerbSMSI ») : informations sur la base et actions sorties du bandeau.
+    // o : { fichier, emplacement, titre, actions (sinon celles retirées du bandeau), desactives, intro, extra (HTML déjà échappé) }
+    const AIDES = { nouveau: "Repartir d'une base vide", ouvrir: "Choisir une autre base dans l'espace ou sur le disque", enregistrerSous: "Copier la base dans un autre fichier : la base ouverte devient ce fichier",
+      importExcel: "Reprendre des données depuis un classeur Excel", exportExcel: "Toute la base dans un classeur Excel (une feuille par objet)" };
+    function pageFichier(o = {}) {
+      style();
+      const liste = o.actions || reste, des = o.desactives || resteDesactives;
+      const v = o.version !== undefined ? o.version : versions.courante(), n = o.enCours !== undefined ? o.enCours : versions.enCours().length;
+      const info = [["Fichier", o.fichier || "pas encore enregistré"], o.emplacement ? ["Emplacement", o.emplacement] : null, o.titre ? ["Base", o.titre] : null,
+        ["Version", v ? `v${v}` : "aucune (premier enregistrement = v1)"], ["Modifications en cours", n ? `${n} — enregistrer pour les garder` : "aucune"]].filter(Boolean);
+      const bts = liste.filter(x => !DANS_BANDEAU.includes(def(x)[0])).map(x => {
+        const [act, i, l, tt] = def(x);
+        return `<button type="button" class="werb-fic-b" data-act="${esc(act)}"${des.includes(act) ? " disabled" : ""}><span aria-hidden="true">${esc(i)}</span><span><b>${esc(l)}</b><small>${esc(AIDES[act] || tt || "")}</small></span></button>`;
+      }).join("");
+      return `<div class="werb-fichier"><h1>🗂️ Fichier et échanges</h1>${o.intro ? `<p class="sub">${o.intro}</p>` : ""}
+        <dl>${info.map(([k, x]) => `<dt>${esc(k)}</dt><dd>${esc(x)}</dd>`).join("")}</dl>
+        ${bts ? `<h2>Actions</h2><div class="werb-fic-g">${bts}</div>` : ""}${o.extra || ""}
+        <p class="sub">💾 Enregistrer, 🖨 PDF et ⏏ Fermer restent dans le bandeau. Le choix « révision vN.x » ou « nouvelle version vN+1 » se fait à l'enregistrement ; l'historique est dans <b>Journal</b>.</p></div>`;
+    }
+    // ☰ : à droite du logo ; l'état (menu masqué) ne vaut que pour l'onglet ouvert, rien n'est conservé (§1)
+    function menuBouton() {
+      if (typeof document === "undefined" || !document.getElementById("sidebar") || document.querySelector(".werb-menu-bt")) return;
+      style();
+      const b = Object.assign(document.createElement("button"), { type: "button", className: "werb-menu-bt", textContent: "☰", title: "Afficher / masquer le menu" });
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", e => { e.stopPropagation(); b.setAttribute("aria-pressed", String(document.body.classList.toggle("werb-sans-menu"))); });
+      const logo = document.querySelector(".werb-logo");
+      if (logo) logo.after(b); else { const tb = document.getElementById("topbar"); if (tb) tb.prepend(b); }
+    }
+    if (typeof document !== "undefined") document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-werb=pdf]")) window.print(); });
+    // Icône du module devant son nom (1.18.0), comme « 🗺️ WerbMap »
+    const ICONES = { WerbGouvernance: "🏛️", WerbReferentiels: "📚", WerbMap: "🗺️", WerbAssets: "📦", WerbCartoSI: "🧭", WerbEBIOS: "🎯", WerbNIS2: "🛡️",
+      WerbIEC62443: "⚙️", WerbRGPD: "🔐", WerbPresta: "🤝", WerbExploitation: "🛠️", WerbPCR: "🚨", WerbVeille: "📡", WerbAcademie: "🎓", WerbRecette: "✅",
+      WerbPentest: "🕵️", WerbExploitAD: "🗝️", WerbCyberArcade: "🎮" };
+    function icone() {
+      if (typeof document === "undefined") return;
+      const t = document.querySelector("#topbar .brand strong"); if (!t || t.dataset.icone) return;
+      const nom = t.textContent.trim(), i = ICONES[nom]; t.dataset.icone = "1";
+      if (i) t.textContent = `${i} ${nom}`;
+    }
+    /* État de la base dans le bandeau (1.18.0, modèle WerbMap) : puce jaune du site (#tb-base : « 🏭 LYON », « 🏢 Groupe ») et ligne
+       d'information grise (#tb-status : « 📁 fichier · v3 · 👤 utilisateur (rôle) · ● Non enregistré »). Sans base ouverte : rien.
+       etat({ ouvert, site, groupe, fichier, titre (nom de la base, en infobulle), version, alerteVersion, utilisateur, role, nonEnregistre, detailNonEnregistre, enregistre, extra }) ;
+       nonEnregistre : booléen ou nombre de modifications ; extra : HTML ajouté en fin de ligne (déjà échappé par le module). */
+    // Bandeau cible (1.20.0) : la colonne de droite (verrou au-dessus de l'utilisateur) est posée avant les boutons, le thème tout à droite ;
+    // la ligne d'information grise disparaît (fichier et version passent dans l'infobulle de la puce du site).
+    function structure() {
+      if (typeof document === "undefined") return;
+      const tb = document.getElementById("topbar"), act = document.getElementById("tb-actions");
+      if (!tb || !act) return;
+      if (!tb.dataset.werbBandeau) {
+        tb.dataset.werbBandeau = "1";
+        const col = Object.assign(document.createElement("div"), { className: "werb-etat" });
+        const v = document.getElementById("werb-verrou");
+        if (v) col.appendChild(v);
+        col.appendChild(Object.assign(document.createElement("span"), { className: "werb-user", id: "werb-user" }));
+        act.before(col);
+      }
+      const th = document.querySelector("button.werb-theme");
+      if (th && !document.getElementById("werb-theme") && th.parentNode === tb && tb.lastElementChild !== th) tb.appendChild(th);
+    }
+    function etat(o = {}) {
+      if (typeof document === "undefined") return;
+      style(); icone(); structure();
+      const puce = document.getElementById("tb-base"), info = document.getElementById("tb-status"), us = document.getElementById("werb-user");
+      const site = o.ouvert ? (o.site ? `🏭 ${o.site}` : o.groupe ? "🏢 Groupe" : "") : "";
+      const n = o.ouvert ? o.nonEnregistre : false;
+      nonEnr = n ? (typeof n === "number" ? n : true) : false;
+      const version = o.version || (o.ouvert ? versions.courante() : "");
+      const bulle = o.ouvert ? [site ? (o.site ? `Site ${o.site}` : "Base du groupe") : "", o.titre || "", o.fichier ? `📁 ${o.fichier}` : "📁 pas encore enregistré",
+        version ? `Version v${version}${o.alerteVersion ? ` ⚠ ${o.alerteVersion}` : ""}` : "", n ? `● Non enregistré${typeof n === "number" ? ` (${n})` : ""}` : (o.enregistre !== false ? "✓ Enregistré" : "")].filter(Boolean).join("\n") : "";
+      if (puce) { puce.textContent = site || (o.ouvert && o.titre ? `📁 ${o.titre}` : ""); puce.title = bulle; puce.classList.remove("werb-vide"); puce.dataset.werbEtat = "1"; }
+      if (us) { us.textContent = o.utilisateur ? `👤 ${o.utilisateur}${o.role ? ` (${o.role})` : ""}` : ""; us.title = o.utilisateur ? "Utilisateur connecté : il signe le journal" : ""; }
+      if (info) info.innerHTML = o.extra ? `<span class="werb-info">${o.extra}</span>` : "";
+    }
+    return Object.freeze({ ACTIONS, DANS_BANDEAU, boutons, menuBouton, icone, etat, structure, pageFichier, style });
+  })();
+
+  /* ---------- Tables d'inventaire (charte §7.7, socle 1.9.0) ---------- */
+
+  // Trois aides communes aux tables d'inventaire (pas aux pages formulaire) :
+  // - redimensionner(table, largeurs, surChange) : poignée au bord droit de chaque en-tête (th[data-col]) ; glisser = largeur en px,
+  //   double-clic = largeur automatique (null). Le module garde les largeurs dans sa base (rien dans le navigateur, §1).
+  //   Depuis 1.16.0, la largeur réglée s'applique aussi au contenu : les cellules en lecture seule passent sur plusieurs lignes et les
+  //   zones de texte (<textarea>) se calent sur la largeur de la colonne, en direct pendant le glissement.
+  // - hauteur(racine) : ajuste la hauteur des <textarea class="wt-auto"> à leur contenu (appelé par redimensionner ; à rappeler après un rendu
+  //   sans largeur réglée). Classes : wt-auto = zone qui s'agrandit avec son texte ; wt-ligne = Entrée valide la saisie (Maj+Entrée : retour à la ligne).
+  // - barre(n, opts) : barre d'actions de la sélection multiple (archiver, désarchiver, supprimer) ; data-act traités par le module.
+  // - remplacer({ titre, colonnes, lignes, lire, nomLigne, surAppliquer }) : fenêtre chercher / remplacer sur une colonne choisie,
+  //   aperçu des cellules qui changent avant d'appliquer ; surAppliquer([{ ligne, col, avant, apres }]) fait les modifications.
+  const tables = (() => {
+    const STYLE = `
+.wt-th{position:relative}
+textarea.wt-auto{resize:none;overflow:hidden;line-height:1.25;white-space:pre-wrap;overflow-wrap:anywhere;min-height:0;box-sizing:border-box}
+.wt-poignee{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;z-index:2;user-select:none}
+.wt-poignee:hover,.wt-poignee.actif{background:var(--navy-2,#2e5090);opacity:.45}
+body.wt-glisse{cursor:col-resize!important;user-select:none!important}
+.wt-barre{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;margin:0 0 8px;border-radius:6px;background:var(--info-bg,#e8eef9);color:var(--ink,#1d2330)}
+.wt-barre b{margin-right:4px}
+.wt-voile{position:fixed;inset:0;background:rgba(10,20,40,.5);display:grid;place-items:center;z-index:60}
+.wt-fen{background:var(--card,#fff);color:var(--ink,#1d2330);border-radius:8px;padding:16px 18px;width:min(860px,94vw);max-height:88vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.wt-fen h2{margin:0 0 10px;font-size:17px;color:var(--navy,#1f3864)}
+.wt-fen .wt-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:8px}
+.wt-fen label{display:block;font-size:12px;color:var(--muted,#5d6676);margin-bottom:2px}
+.wt-fen input[type=text],.wt-fen select{width:100%;font:inherit;padding:5px 7px;border:1px solid var(--line,#dfe3ea);border-radius:4px;background:var(--champ,#fff);color:var(--ink,#1d2330)}
+.wt-fen .wt-ch{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink,#1d2330)}
+.wt-fen table{width:100%;border-collapse:collapse;font-size:13px}
+.wt-fen th,.wt-fen td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line,#dfe3ea);vertical-align:top}
+.wt-fen td.av{color:var(--ko,#b3261e);text-decoration:line-through}
+.wt-fen td.ap{color:var(--ok,#2e7d32)}
+.wt-fen .wt-act{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.wt-fen button{font:inherit;padding:5px 12px;border:1px solid var(--line,#dfe3ea);border-radius:5px;background:var(--card,#fff);color:var(--ink,#1d2330);cursor:pointer}
+.wt-fen button.p{background:var(--navy-fond,#1f3864);border-color:var(--navy-fond,#1f3864);color:#fff}
+.wt-fen button:disabled{opacity:.5;cursor:default}
+@media print{.wt-poignee,.wt-barre{display:none!important}}`;
+    // Hauteur des zones de texte extensibles
+    function hauteur(racine) {
+      // par lots (écritures, une seule lecture, écritures) : une lecture de scrollHeight après chaque écriture recalculerait la mise en page de toute la table à chaque zone
+      const l = Array.from((racine || document).querySelectorAll("textarea.wt-auto"));
+      l.forEach(a => { a.style.height = "auto"; });
+      const h = l.map(a => a.scrollHeight);
+      l.forEach((a, i) => { if (h[i]) a.style.height = h[i] + "px"; });
+    }
+    // Champ de texte d'une ligne → zone de texte extensible (mêmes attributs data-*, même valeur) : le texte d'une colonne réglée en largeur passe sur
+    // plusieurs lignes sans que le module ait à changer son rendu. Les champs à liste de suggestions (list) restent des champs d'une ligne.
+    const CHAMP_LIGNE = "input:not([type]),input[type=text],input[type=search]";
+    function enZone(inp) {
+      if (inp.hasAttribute("list")) return inp;
+      const a = document.createElement("textarea");
+      Array.from(inp.attributes).forEach(at => { if (!["type", "value", "size", "maxlength", "autocomplete"].includes(at.name)) a.setAttribute(at.name, at.value); });
+      a.className = ((inp.className || "") + " wt-auto wt-ligne").trim(); a.rows = 1; a.value = inp.value;
+      inp.replaceWith(a); return a;
+    }
+    // Largeur w (px) d'une colonne (index ix) appliquée au contenu des cellules ; w nul : retour à l'automatique
+    function ajusterColonne(table, ix, w, sansHauteur) {
+      const nb = table.tHead && table.tHead.rows[0] ? table.tHead.rows[0].children.length : 0;
+      table.querySelectorAll("tbody tr").forEach(tr => {
+        if (tr.children.length !== nb) return;   // ligne de groupe (colspan) ou de message
+        const td = tr.children[ix]; if (!td) return;
+        if (w) td.querySelectorAll(CHAMP_LIGNE).forEach(enZone);
+        const zones = td.querySelectorAll("textarea");
+        if (zones.length) zones.forEach(a => { a.style.minWidth = w ? "0" : ""; a.style.maxWidth = w ? "none" : ""; a.style.width = w ? "100%" : ""; a.style.boxSizing = w ? "border-box" : ""; });
+        else if (!td.querySelector("input,select,button")) {
+          td.style.whiteSpace = w ? "normal" : ""; td.style.overflowWrap = w ? "anywhere" : ""; td.style.maxWidth = w ? w + "px" : ""; td.style.minWidth = w ? "0" : "";
+        }
+      });
+      if (!sansHauteur) hauteur(table);
+    }
+    function style() {
+      if (typeof document === "undefined" || document.getElementById("werb-tables-style")) return;
+      document.head.appendChild(Object.assign(document.createElement("style"), { id: "werb-tables-style", textContent: STYLE }));
+      document.addEventListener("input", e => {
+        const z = e.target; if (!z.matches || !z.matches("textarea.wt-auto")) return;
+        if (z.classList.contains("wt-ligne") && /[\r\n]/.test(z.value)) z.value = z.value.replace(/\s*[\r\n]+\s*/g, " ");   // collage multi-lignes : une seule ligne
+        hauteur(z.parentNode);
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Enter" && !e.shiftKey && e.target.matches && e.target.matches("textarea.wt-ligne")) { e.preventDefault(); e.target.blur(); }
+      });
+    }
+    function redimensionner(table, largeurs = {}, surChange = () => {}) {
+      if (!table) return;
+      style();
+      let reglees = false;
+      table.querySelectorAll("thead th[data-col]").forEach(th => {
+        const col = th.dataset.col, w = largeurs[col], ix = Array.prototype.indexOf.call(th.parentNode.children, th);
+        th.classList.add("wt-th");
+        if (w) { th.style.width = th.style.minWidth = th.style.maxWidth = w + "px"; th.style.overflow = "hidden"; ajusterColonne(table, ix, w, true); reglees = true; }
+        if (th.querySelector(".wt-poignee")) return;
+        const h = Object.assign(document.createElement("span"), { className: "wt-poignee", title: "Glisser pour régler la largeur · double-clic : largeur automatique" });
+        h.addEventListener("click", e => e.stopPropagation());   // pas de tri sur la poignée
+        h.addEventListener("dblclick", e => { e.stopPropagation(); e.preventDefault(); th.style.width = th.style.minWidth = th.style.maxWidth = ""; ajusterColonne(table, ix, null); surChange(col, null); });
+        h.addEventListener("pointerdown", e => {
+          e.preventDefault(); e.stopPropagation();
+          const x0 = e.clientX, w0 = th.getBoundingClientRect().width;
+          let w = w0;
+          h.classList.add("actif"); document.body.classList.add("wt-glisse"); h.setPointerCapture(e.pointerId);
+          const bouge = ev => { w = Math.max(40, Math.round(w0 + ev.clientX - x0)); th.style.width = th.style.minWidth = th.style.maxWidth = w + "px"; th.style.overflow = "hidden"; ajusterColonne(table, ix, w); };
+          const fin = () => { h.removeEventListener("pointermove", bouge); h.removeEventListener("pointerup", fin); h.classList.remove("actif"); document.body.classList.remove("wt-glisse");
+            if (Math.abs(w - w0) >= 2) surChange(col, w); };
+          h.addEventListener("pointermove", bouge); h.addEventListener("pointerup", fin);
+        });
+        th.appendChild(h);
+      });
+      if (reglees) hauteur(table);   // une seule passe pour toutes les colonnes réglées
+    }
+    // opts : { archivees (nombre de lignes archivées parmi la sélection), lectureSeule }
+    function barre(n, { archivees = 0, lectureSeule = false } = {}) {
+      if (!n) return "";
+      style();
+      const d = lectureSeule ? " disabled" : "";
+      return `<div class="wt-barre noprint" role="toolbar" aria-label="Actions sur la sélection"><b>${n} ligne(s) sélectionnée(s)</b>`
+        + `<button type="button" data-act="selArchiver"${d || (archivees === n ? " disabled" : "")} title="Masquer en gardant : hors publications et contrôles, désarchivable">🗄 Archiver</button>`
+        + `<button type="button" data-act="selDesarchiver"${d || (!archivees ? " disabled" : "")}>♻ Désarchiver</button>`
+        + `<button type="button" data-act="selSupprimer" class="danger"${d} title="Suppression définitive">🗑 Supprimer</button>`
+        + `<button type="button" data-act="selVider">✕ Désélectionner</button></div>`;
+    }
+    function remplacer({ titre = "Chercher / remplacer", colonnes = [], lignes = [], lire, nomLigne = () => "", surAppliquer = () => {} }) {
+      style();
+      const v = Object.assign(document.createElement("div"), { className: "wt-voile" });
+      v.innerHTML = `<div class="wt-fen" role="dialog" aria-modal="true"><h2>🔁 ${esc(titre)}</h2>
+        <div class="wt-g"><div><label>Colonne</label><select data-wt="col"><option value="*">Toutes les colonnes texte</option>${colonnes.map(c => `<option value="${esc(c.id)}">${esc(c.libelle)}</option>`).join("")}</select></div>
+        <div><label>Chercher</label><input type="text" data-wt="q" autocomplete="off"></div><div><label>Remplacer par</label><input type="text" data-wt="r" autocomplete="off"></div></div>
+        <div class="wt-g"><label class="wt-ch"><input type="checkbox" data-wt="casse"> Respecter la casse</label><label class="wt-ch"><input type="checkbox" data-wt="entier"> Cellule entière seulement</label></div>
+        <div data-wt="apercu" class="wt-ap"></div>
+        <div class="wt-act"><button type="button" data-wt="non">Annuler</button><button type="button" class="p" data-wt="oui" disabled>Appliquer</button></div></div>`;
+      const $w = k => v.querySelector(`[data-wt=${k}]`);
+      let changements = [];
+      const calculer = () => {
+        const q = $w("q").value, r = $w("r").value, casse = $w("casse").checked, entier = $w("entier").checked, c = $w("col").value;
+        changements = [];
+        if (q) {
+          const cols = c === "*" ? colonnes : colonnes.filter(x => x.id === c);
+          const motif = q.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&");   // texte cherché pris tel quel, pas comme une expression
+          const re = new RegExp(entier ? "^" + motif + "$" : motif, casse ? "g" : "gi");
+          lignes.forEach(l => cols.forEach(col => {
+            const avant = String(lire(l, col.id) ?? "");
+            re.lastIndex = 0;
+            if (!re.test(avant)) return;
+            const apres = avant.replace(re, () => r).trim();
+            if (apres !== avant) changements.push({ ligne: l, col: col.id, libelle: col.libelle, avant, apres });
+          }));
+        }
+        $w("oui").disabled = !changements.length;
+        $w("oui").textContent = changements.length ? `Appliquer (${changements.length})` : "Appliquer";
+        $w("apercu").innerHTML = !q ? `<p class="muted small">Saisissez le texte à chercher : l'aperçu des cellules qui changent s'affiche ici.</p>`
+          : !changements.length ? `<p class="muted small">Aucune cellule ne change.</p>`
+          : `<table><thead><tr><th>Ligne</th><th>Colonne</th><th>Avant</th><th>Après</th></tr></thead><tbody>${changements.slice(0, 300).map(x => `<tr><td>${esc(nomLigne(x.ligne))}</td><td>${esc(x.libelle)}</td><td class="av">${esc(x.avant)}</td><td class="ap">${esc(x.apres) || "<i>(vide)</i>"}</td></tr>`).join("")}</tbody></table>${changements.length > 300 ? `<p class="small">… et ${changements.length - 300} autre(s)</p>` : ""}`;
+      };
+      v.addEventListener("input", calculer);
+      v.addEventListener("change", calculer);
+      v.addEventListener("click", e => {
+        const k = e.target.dataset && e.target.dataset.wt;
+        if (k === "non" || e.target === v) v.remove();
+        if (k === "oui" && changements.length) { const l = changements; v.remove(); surAppliquer(l.map(({ ligne, col, avant, apres }) => ({ ligne, col, avant, apres }))); }
+      });
+      v.addEventListener("keydown", e => { if (e.key === "Escape") v.remove(); });
+      document.body.appendChild(v);
+      calculer();
+      $w("q").focus();
+      return v;
+    }
+    return Object.freeze({ redimensionner, hauteur, barre, remplacer, get reperes() { return reperes; } });
+  })();
+
+  /* ---------- Repères dans les tables (socle 1.25.0, maquette docs_build/conception/maquette_tables_reperes.html validée) ----------
+     Appliqué d'office à toute table de liste « .werb-tab », « table.grid » ou « table.dt » de la page (pas aux tables clé / valeur « .kv »), sans code dans les modules (une table peut s'en exclure : data-werb-reperes="0") :
+     - ligne courante : teinte sur toute la largeur et liseré à gauche ; posée au clic ou à la saisie dans une ligne, retrouvée après chaque
+       rendu par la clé de la ligne (premier attribut data-* du <tr>, sinon texte de la première cellule) ; lignes cochées teintées plus
+       légèrement, survol très légèrement ;
+     - flèches ↑ ↓ (hors saisie dans un champ) : ligne précédente ou suivante, la zone de défilement suit ;
+     - en-tête toujours visible au défilement vertical (plusieurs lignes d'en-tête empilées) ;
+     - colonnes figées à gauche au défilement horizontal : d'office la case à cocher et la colonne d'identification (si elles tiennent dans
+       45 % de la largeur visible) ; 📌 au survol d'un en-tête : figer jusqu'à cette colonne (préférence d'affichage de la session).
+     Rien n'est écrit dans les bases ; à l'impression, aucune teinte ni colonne figée. */
+  const reperes = (() => {
+    if (typeof document === "undefined") return Object.freeze({ actualiser() {} });
+    const STYLE = `
+:root{--werb-sel:rgba(37,110,230,.16);--werb-sel-bord:#2e5090;--werb-coche:rgba(37,110,230,.08);--werb-survol:rgba(37,110,230,.05)}
+:root[data-theme=sombre]{--werb-sel:rgba(110,162,238,.24);--werb-sel-bord:#6ea2ee;--werb-coche:rgba(110,162,238,.12);--werb-survol:rgba(110,162,238,.07)}
+.werb-tab thead th{position:sticky;top:0;z-index:3}:where(.werb-tab thead th){background-color:var(--th,var(--card,#fff))}
+:where(.werb-tab) :where(td.werb-fige,th.werb-fige){position:sticky;background-color:var(--card,#fff)}
+.werb-tab td.werb-fige{z-index:1}.werb-tab thead th.werb-fige{z-index:4}
+.werb-tab .werb-fige-der{box-shadow:4px 0 4px -2px rgba(0,0,0,.18)}
+/* voile transparent : la couleur d'état d'une ligne (port actif, alerte…) reste visible dessous */
+.werb-tab tbody tr:hover>td{box-shadow:inset 0 0 0 100vmax var(--werb-survol)}
+.werb-tab tbody tr.werb-coche>td{box-shadow:inset 0 0 0 100vmax var(--werb-coche)}
+.werb-tab tbody tr.werb-courante>td{box-shadow:inset 0 0 0 100vmax var(--werb-sel)}
+.werb-tab tbody tr.werb-courante>td:first-child{box-shadow:inset 4px 0 0 var(--werb-sel-bord),inset 0 0 0 100vmax var(--werb-sel)}
+.werb-tab tbody tr.werb-courante>td.werb-fige-der:first-child{box-shadow:inset 4px 0 0 var(--werb-sel-bord),inset 0 0 0 100vmax var(--werb-sel),4px 0 4px -2px rgba(0,0,0,.18)}
+.werb-tab tbody tr.werb-courante>td.werb-fige-der:not(:first-child){box-shadow:inset 0 0 0 100vmax var(--werb-sel),4px 0 4px -2px rgba(0,0,0,.18)}
+#werb-epingle{position:fixed;z-index:70;border:1px solid var(--line,#dfe3ea);border-radius:5px;background:var(--card,#fff);padding:0 4px;font-size:12px;line-height:18px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+#werb-epingle.on{background:var(--werb-sel);border-color:var(--werb-sel-bord)}
+@media print{#werb-epingle{display:none!important}.werb-tab tbody tr>td,.werb-tab tbody tr.werb-courante>td{box-shadow:none!important}
+:where(.werb-tab) :where(td.werb-fige,th.werb-fige),.werb-tab thead th{position:static!important}}`;
+    let courante = null, attente = false;   // { table, ligne } : clés de la table et de la ligne courante
+    const SEL = "table.t:not(.kv), table.grid:not(.kv), table.dt:not(.kv)";
+    const actives = () => [...document.querySelectorAll(SEL)].filter(t => t.dataset.werbReperes !== "0");
+    const cleTable = t => t.dataset.table || (t.closest("[data-table]") || {}).dataset?.table || `${(document.querySelector("#main") || {}).dataset?.vue || ""}#${actives().indexOf(t)}`;
+    const lignes = t => [...(t.tBodies || [])].flatMap(b => [...b.rows]);
+    // Attribut d'identification d'une table : le premier data-* des lignes dont la valeur diffère d'une ligne à l'autre
+    // (data-act="ouvrirFiche", commun à toutes les lignes, n'identifie rien) ; à défaut, le texte de la première cellule non vide
+    function nomCle(t) {
+      const L = lignes(t).filter(r => r.cells.length > 1), noms = L.length ? [...L[0].attributes].map(a => a.name).filter(n => n.startsWith("data-") && !n.startsWith("data-werb")) : [];
+      return noms.find(n => { const v = L.map(r => r.getAttribute(n)).filter(Boolean); return v.length === L.length && new Set(v).size === v.length; }) || "";
+    }
+    function cleLigne(tr, nom = nomCle(tr.closest("table"))) {
+      if (nom && tr.getAttribute(nom)) return `${nom}=${tr.getAttribute(nom)}`;
+      const c = [...tr.cells].find(td => td.textContent.trim());
+      return c ? "txt=" + c.textContent.trim().slice(0, 120) : "";
+    }
+    const coche = tr => { const c = tr.cells[0]; const x = c && c.querySelector("input[type=checkbox]"); return !!(x && x.checked); };
+    const conteneur = t => { let e = t.parentElement; while (e && e !== document.body) { const s = getComputedStyle(e); if (/(auto|scroll)/.test(s.overflowX + s.overflowY)) return e; e = e.parentElement; } return null; };
+    // Colonnes : position de départ de chaque cellule (colspan compris)
+    const debuts = tr => { let x = 0; return [...tr.cells].map(c => { const d = x; x += c.colSpan || 1; return [c, d, c.colSpan || 1]; }); };
+    function nFige(t, ths, w) {
+      const pref = preference.lire("fige:" + cleTable(t), null);
+      if (Number.isInteger(pref) && pref >= 0) return Math.min(pref, ths.length - 1);
+      let n = 0; const b = lignes(t).find(r => r.cells.length === ths.length);
+      if ((ths[0] && ths[0].querySelector("input[type=checkbox]")) || (b && b.cells[0] && b.cells[0].querySelector("input[type=checkbox]") && !b.cells[0].textContent.trim())) n = 1;
+      n++;
+      while (n > 0 && ths.slice(0, n).reduce((a, th) => a + th.getBoundingClientRect().width, 0) > .45 * w) n--;
+      return n;
+    }
+    function figer(t) {
+      const tete = t.tHead ? [...t.tHead.rows] : [], ref = tete.slice().sort((a, b) => b.cells.length - a.cells.length)[0];
+      let h = 0; tete.forEach(r => { [...r.cells].forEach(c => { c.style.top = h ? h + "px" : ""; }); h += r.getBoundingClientRect().height; });   // en-têtes empilés
+      const box = conteneur(t), deborde = box && box.scrollWidth > box.clientWidth + 1;
+      const ths = ref ? [...ref.cells] : [], n = deborde && ths.length > 2 ? nFige(t, ths, box.clientWidth) : 0;
+      const lefts = []; let x = 0; ths.forEach(th => { lefts.push(x); x += th.getBoundingClientRect().width; });
+      [...tete, ...lignes(t)].forEach(tr => debuts(tr).forEach(([c, d, s]) => {
+        const f = n > 0 && d + s <= n;
+        c.classList.toggle("werb-fige", f); c.classList.toggle("werb-fige-der", f && d + s === n);
+        c.style.left = f ? (lefts[d] || 0) + "px" : "";
+      }));
+      t.dataset.werbFige = String(n);
+    }
+    function marquer() {
+      for (const t of actives()) {
+        t.classList.add("werb-tab");
+        t.classList.add("werb-tab");
+        const k = cleTable(t), nom = nomCle(t);
+        for (const tr of lignes(t)) {
+          tr.classList.toggle("werb-courante", !!courante && courante.table === k && cleLigne(tr, nom) === courante.ligne);
+          tr.classList.toggle("werb-coche", coche(tr));
+        }
+        figer(t);
+      }
+    }
+    function actualiser() { if (attente) return; attente = true; requestAnimationFrame(() => { attente = false; try { marquer(); } catch (e) { /* table en cours de rendu */ } }); }
+    function choisir(tr) {
+      const t = tr.closest("table"); if (!t || !t.matches(SEL) || t.dataset.werbReperes === "0" || !tr.parentElement || tr.parentElement.tagName !== "TBODY") return;
+      courante = { table: cleTable(t), ligne: cleLigne(tr) };
+      lignes(t).forEach(r => r.classList.toggle("werb-courante", r === tr));
+    }
+    const saisie = el => el && (el.isContentEditable || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || (el.tagName === "INPUT" && !["checkbox", "radio", "button", "submit"].includes(el.type)));
+    function visible(tr) {
+      const box = conteneur(tr.closest("table")); if (!box) { tr.scrollIntoView({ block: "nearest" }); return; }
+      const t = tr.closest("table"), h = t.tHead ? t.tHead.getBoundingClientRect().height : 0, rb = box.getBoundingClientRect(), r = tr.getBoundingClientRect();
+      if (r.top < rb.top + h) box.scrollTop -= rb.top + h - r.top; else if (r.bottom > rb.bottom) box.scrollTop += r.bottom - rb.bottom;
+    }
+    document.addEventListener("pointerdown", e => { const tr = e.target.closest && e.target.closest("table tbody tr"); if (tr) choisir(tr); }, true);
+    document.addEventListener("focusin", e => { const tr = e.target.closest && e.target.closest("table tbody tr"); if (tr) choisir(tr); }, true);
+    document.addEventListener("keydown", e => {
+      if (!["ArrowUp", "ArrowDown"].includes(e.key) || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || saisie(document.activeElement) || !courante) return;
+      if (document.querySelector(".modal-back, .wd-voile, .wt-voile, [role=dialog]:not([hidden])")) return;
+      const tr = document.querySelector(".werb-tab tbody tr.werb-courante"); if (!tr) return;
+      const a = document.activeElement; if (a && a !== document.body && !tr.closest("table").contains(a) && !(conteneur(tr.closest("table")) || document.body).contains(a)) return;
+      let s = tr; do { s = e.key === "ArrowDown" ? s.nextElementSibling : s.previousElementSibling; } while (s && !s.offsetParent);
+      if (!s) return;
+      e.preventDefault(); choisir(s); visible(s);
+    });
+    // 📌 au survol prolongé (½ s) d'un en-tête d'une table qui déborde : figer jusqu'à cette colonne (un second clic revient au réglage
+    // d'office). Jamais sur un en-tête qui contient une commande (case, bouton, liste) ni sur une colonne étroite : rien n'est masqué.
+    let ep = null, cible = null, minuterie = 0;
+    const cacher = () => { clearTimeout(minuterie); if (ep) ep.hidden = true; };
+    function montrer(th) {
+      const t = th.closest("table"), r = th.getBoundingClientRect(), i = debuts(th.parentElement).find(([c]) => c === th)[1] + (th.colSpan || 1) - 1;
+      if (!ep) { ep = Object.assign(document.createElement("button"), { id: "werb-epingle", type: "button", textContent: "📌" }); ep.setAttribute("data-werb-epingle", "");
+        ep.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (!cible) return; const [t2, i2] = cible, k = "fige:" + cleTable(t2);
+          preference.ecrire(k, preference.lire(k, null) === i2 + 1 ? null : i2 + 1); ep.hidden = true; figer(t2); });
+        document.body.appendChild(ep); }
+      cible = [t, i]; ep.classList.toggle("on", Number(t.dataset.werbFige) === i + 1 && preference.lire("fige:" + cleTable(t), null) === i + 1);
+      ep.title = "Figer les colonnes jusqu'à celle-ci" + (ep.classList.contains("on") ? " (cliquer pour revenir au réglage d'office)" : "");
+      ep.style.top = (r.top + 2) + "px"; ep.style.left = Math.max(0, r.right - 26) + "px"; ep.hidden = false;
+    }
+    document.addEventListener("mouseover", e => {
+      if (e.target === ep) { clearTimeout(minuterie); return; }
+      const th = e.target.closest && e.target.closest("table thead th");
+      if (!th) { cacher(); return; }
+      const t = th.closest("table"), box = conteneur(t);
+      if (!t.matches(SEL) || t.dataset.werbReperes === "0" || !box || box.scrollWidth <= box.clientWidth + 1 || th.getBoundingClientRect().width < 60
+        || th.querySelector("input, button, select, textarea, a") || (!th.cellIndex && th.parentElement.cells.length < 3)) { cacher(); return; }
+      clearTimeout(minuterie); if (ep && !ep.hidden && cible && cible[0] === t) { montrer(th); return; }
+      minuterie = setTimeout(() => montrer(th), 500);
+    });
+    document.addEventListener("pointerdown", e => { if (e.target !== ep) cacher(); }, true);
+    addEventListener("scroll", cacher, true);
+    const poser = () => {
+      if (!document.getElementById("werb-reperes-style")) document.head.appendChild(Object.assign(document.createElement("style"), { id: "werb-reperes-style", textContent: STYLE }));
+      new MutationObserver(actualiser).observe(document.body, { childList: true, subtree: true });
+      addEventListener("resize", actualiser); document.addEventListener("pointerup", actualiser, true);
+      actualiser();
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", poser); else poser();
+    return Object.freeze({ actualiser, get courante() { return courante ? { ...courante } : null; } });
+  })();
+
+  /* ---------- Documents du SMSI (WerbCyberDoc, socle 1.21.0) ----------
+     Un module ne crée plus de document : il cite un document du registre WerbCyberDoc par son identifiant (DOC-<niveau>-<nnnn>).
+     Le registre arrive par l'objet groupe:documents ; le module en garde une copie dans sa base (pour fonctionner sans espace) et ne garde
+     que les documents de son site. Aides communes :
+     - normaliser(x) : élément lu dans groupe:documents, réduit aux champs utiles (null s'il est invalide) ;
+     - pourSite(liste, site) : documents dont le site est porteur ou qu'il concerne (« * » = tous les sites) ; site vide = tous ;
+     - lire(site) : groupe:documents de l'espace ouvert, normalisés et filtrés (null sans espace) ;
+     - pastilles(ids, docs) : pastilles « DOC-… libellé · version · statut », lien https ouvert dans un onglet ; identifiant absent du registre signalé ;
+     - choisir({ docs, selection, niveaux, titre }) : fenêtre de choix (recherche, niveau, cases) ; résout la liste d'identifiants, ou null si annulé. */
+  const documents = (() => {
+    const RE = /^DOC-[1-4]-\d{4,}$/, NIV = { 1: "Politique", 2: "Politiques thématiques", 3: "Procédures", 4: "Documents techniques" };
+    const ST = { revue: ["en revue", "#1b4b8a", "#e8eef9"], valide: ["validé", "#2e7d32", "#e3f3e5"], obsolete: ["obsolète", "#9a6a00", "#fff4d6"] };
+    const STYLE = `.wd-p{display:inline-flex;align-items:center;gap:4px;margin:2px 4px 2px 0;padding:2px 8px;border-radius:999px;border:1px solid var(--line,#dfe3ea);background:var(--card,#fff);color:var(--ink,#1d2330);font-size:12px;max-width:100%}
+.wd-p b{font-family:Consolas,monospace;font-size:11px}.wd-p .wd-s{font-size:11px;border-radius:8px;padding:0 6px}.wd-p.wd-ko{border-color:var(--ko,#b3261e);color:var(--ko,#b3261e)}
+.wd-p a{color:inherit}.wd-voile{position:fixed;inset:0;background:rgba(10,20,40,.5);display:grid;place-items:center;z-index:60}
+.wd-fen{background:var(--card,#fff);color:var(--ink,#1d2330);border-radius:8px;padding:16px 18px;width:min(860px,94vw);max-height:88vh;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.wd-fen h2{margin:0;font-size:17px;color:var(--navy,#1f3864)}.wd-fen .wd-l{overflow:auto;border:1px solid var(--line,#dfe3ea);border-radius:6px;max-height:55vh}
+.wd-fen label.wd-d{display:flex;gap:8px;align-items:flex-start;padding:5px 8px;border-bottom:1px solid var(--line,#dfe3ea);cursor:pointer}.wd-fen label.wd-d:hover{background:var(--info-bg,#e8eef9)}
+.wd-fen .wd-f{display:flex;gap:8px;flex-wrap:wrap}.wd-fen .wd-f input{flex:1;min-width:200px}.wd-fen .wd-a{display:flex;justify-content:flex-end;gap:8px}
+.wd-fen button.p{background:var(--navy-fond,#1f3864);color:#fff;border-color:var(--navy-fond,#1f3864)}.wd-fen .wd-m{color:var(--muted,#5d6676);font-size:12px}`;
+    const style = () => { if (typeof document !== "undefined" && !document.getElementById("werb-documents-style")) document.head.appendChild(Object.assign(document.createElement("style"), { id: "werb-documents-style", textContent: STYLE })); };
+    const t = (v, n = 300) => (v === null || v === undefined ? "" : String(v)).slice(0, n);
+    function normaliser(x) {
+      if (!x || typeof x !== "object" || !RE.test(t(x.id, 20)) || !ST[x.statut]) return null;
+      return { id: x.id, niveau: [1, 2, 3, 4].includes(+x.niveau) ? +x.niveau : +x.id[4], type: t(x.type, 80), nom: t(x.nom, 120), libelle: t(x.libelle, 300), version: t(x.version, 20), statut: x.statut,
+        porteur: t(x.porteur, 31) || "groupe", sites: Array.isArray(x.sites) ? x.sites.map(c => t(c, 31)).slice(0, 200) : ["*"], emplacement: t(x.emplacement, 10), lien: t(x.lien, 1000),
+        prochaineRevue: t(x.prochaineRevue, 10), ...(x.parent ? { parent: t(x.parent, 20) } : {}) };
+    }
+    const pourSite = (liste, site) => (Array.isArray(liste) ? liste : []).filter(d => d && (!site || d.porteur === site || (d.porteur === "groupe" && (d.sites || []).some(c => c === "*" || c === site))));
+    async function lire(site = "") {
+      if (!espace.ouvert) return null;
+      let g; try { g = await espace.publications("groupe"); } catch (e) { return null; }
+      const l = g && g.objets && Array.isArray(g.objets.documents) ? g.objets.documents : null;
+      return l ? pourSite(l.map(normaliser).filter(Boolean), site) : null;
+    }
+    const https = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || ""));
+    // Ouverture d'un document cité (1.22.0) : fiche Markdown rendue comme un guide, PDF ou texte dans un onglet, autre fichier téléchargé, lien https ouvert
+    const connus = new Map();
+    const ouvrable = d => https(d.lien) || (d.lien && (d.emplacement === "fiche" || d.emplacement === "espace"));
+    async function ouvrir(d) {
+      if (!d || !d.lien) return;
+      if (https(d.lien)) { window.open(d.lien, "_blank", "noopener,noreferrer"); return; }
+      const fen = contenu => { style(); const v = document.createElement("div"); v.className = "wd-voile";
+        v.innerHTML = `<div class="wd-fen" role="dialog" data-wd-lecture style="width:min(980px,96vw)"><h2>${esc(d.id)} · ${esc(d.libelle || d.nom)} <span class="wd-m">v${esc(d.version || "—")}</span></h2><div class="wd-l" style="max-height:72vh;padding:0 4px">${contenu}</div><div class="wd-a"><button type="button" class="p" data-wd="fermer">Fermer</button></div></div>`;
+        v.addEventListener("click", e => { if (e.target === v || (e.target.dataset && e.target.dataset.wd === "fermer")) v.remove(); });
+        v.addEventListener("keydown", e => { if (e.key === "Escape") v.remove(); });
+        document.body.appendChild(v); v.querySelector("[data-wd=fermer]").focus(); };
+      if (!espace.ouvert) { fen(`<p class="wd-m" style="padding:10px">Ouvrez l'espace WerbSMSI (Intégration WerbSMSI) pour lire ce document : <code>${esc(d.lien)}</code>.</p>`); return; }
+      let f = null; try { f = await espace.fichier(d.lien); } catch (e) { f = null; }
+      if (!f) { fen(`<p class="wd-m" style="padding:10px">Fichier introuvable dans l'espace : <code>${esc(d.lien)}</code>.</p>`); return; }
+      const ext = (d.lien.split(".").pop() || "").toLowerCase();
+      if (ext === "md") { const t = await f.text(); fen(typeof WerbGuides !== "undefined" && WerbGuides.rendre ? `<div class="wg"><div class="wg-doc" style="border:0;max-width:none">${WerbGuides.rendre(t).html}</div></div>` : `<pre style="white-space:pre-wrap">${esc(t)}</pre>`); return; }
+      if (ext === "pdf" || ext === "txt") { const u = URL.createObjectURL(new Blob([await f.arrayBuffer()], { type: ext === "pdf" ? "application/pdf" : "text/plain;charset=utf-8" })); window.open(u, "_blank", "noopener"); setTimeout(() => URL.revokeObjectURL(u), 60000); return; }
+      telecharger(f, d.lien.split("/").pop(), "application/octet-stream", { brut: true });
+    }
+    if (typeof document !== "undefined") document.addEventListener("click", e => {
+      const b = e.target.closest && e.target.closest("[data-doc-ouvrir]"); if (!b) return;
+      e.preventDefault(); e.stopPropagation(); ouvrir(connus.get(b.dataset.docOuvrir));
+    }, true);
+    function pastilles(ids, docs) {
+      style();
+      const par = new Map((docs || []).map(d => [d.id, d]));
+      (docs || []).forEach(d => connus.set(d.id, d));
+      return (Array.isArray(ids) ? ids : []).map(id => {
+        const d = par.get(id);
+        if (!d) return `<span class="wd-p wd-ko" data-doc="${esc(id)}" title="Absent du registre WerbCyberDoc reçu : document retiré, ou registre à relire">⚠ <b>${esc(id)}</b> introuvable</span>`;
+        const s = ST[d.statut], lib = esc(d.libelle || d.nom || d.id);
+        return `<span class="wd-p" data-doc="${esc(d.id)}" title="${esc(`${NIV[d.niveau]} · ${d.type}${d.lien ? " · " + d.lien : ""}`)}"><b>${esc(d.id)}</b> ${ouvrable(d) ? `<a href="#" data-doc-ouvrir="${esc(d.id)}" title="${d.emplacement === "fiche" ? "Lire la fiche" : "Ouvrir le document"}">${d.emplacement === "fiche" ? "📝 " : ""}${lib}</a>` : lib}${d.version ? ` · v${esc(d.version)}` : ""} <span class="wd-s" style="color:${s[1]};background:${s[2]}">${s[0]}</span></span>`;
+      }).join("");
+    }
+    function choisir({ docs = [], selection = [], niveaux = [1, 2, 3, 4], titre = "Choisir des documents (WerbCyberDoc)" } = {}) {
+      style();
+      return new Promise(res => {
+        const choisis = new Set(selection), v = document.createElement("div"); v.className = "wd-voile";
+        const base = docs.filter(d => niveaux.includes(d.niveau) && d.statut !== "obsolete" || choisis.has(d.id));
+        v.innerHTML = `<div class="wd-fen" role="dialog" aria-label="${esc(titre)}" data-wd-choix><h2>${esc(titre)}</h2>
+          <div class="wd-f"><input type="search" data-wd="q" placeholder="Rechercher (identifiant, libellé, type)"><select data-wd="n"><option value="">Tous les niveaux</option>${niveaux.map(n => `<option value="${n}">${n}. ${NIV[n]}</option>`).join("")}</select></div>
+          <div class="wd-l" data-wd="l"></div><p class="wd-m">${docs.length ? "Documents du registre WerbCyberDoc qui concernent ce site (reçus avec les publications du groupe)." : "Aucun document reçu : ouvrez l'espace WerbSMSI et relisez les publications du groupe (WerbCyberDoc publie groupe:documents)."}</p>
+          <div class="wd-a"><button type="button" data-wd="non">Annuler</button><button type="button" class="p" data-wd="oui">Valider</button></div></div>`;
+        const $w = k => v.querySelector(`[data-wd=${k}]`);
+        const peindre = () => {
+          const q = $w("q").value.toLowerCase(), n = $w("n").value;
+          const l = base.filter(d => (!n || String(d.niveau) === n) && (!q || `${d.id} ${d.libelle} ${d.nom} ${d.type}`.toLowerCase().includes(q)));
+          $w("l").innerHTML = l.map(d => `<label class="wd-d"><input type="checkbox" data-wd-id="${esc(d.id)}"${choisis.has(d.id) ? " checked" : ""}><span><b>${esc(d.id)}</b> ${esc(d.libelle || d.nom)}<br><span class="wd-m">${d.niveau}. ${esc(NIV[d.niveau])} · ${esc(d.type)} · v${esc(d.version || "—")} · ${ST[d.statut][0]}${d.porteur !== "groupe" ? " · " + esc(d.porteur) : ""}</span></span></label>`).join("")
+            || `<p class="wd-m" style="padding:8px">Aucun document.</p>`;
+        };
+        v.addEventListener("input", e => { if (e.target.dataset.wd === "q") peindre(); });
+        v.addEventListener("change", e => { const id = e.target.dataset.wdId; if (id) { if (e.target.checked) choisis.add(id); else choisis.delete(id); } if (e.target.dataset.wd === "n") peindre(); });
+        v.addEventListener("click", e => { const k = e.target.dataset && e.target.dataset.wd; if (k === "non" || e.target === v) { v.remove(); res(null); } if (k === "oui") { v.remove(); res([...choisis]); } });
+        v.addEventListener("keydown", e => { if (e.key === "Escape") { v.remove(); res(null); } });
+        document.body.appendChild(v); peindre(); $w("q").focus();
+      });
+    }
+    return Object.freeze({ normaliser, pourSite, lire, pastilles, choisir, ouvrir, NIVEAUX: NIV });
+  })();
+
+  /* ---------- Fiches Markdown : éditeur brut avec aperçu, rendu et export PDF (socle 1.24.0) ; images en Base64 et jetons (1.25.0) ----------
+     - rendre(texte) : HTML du rendu (moteur des guides) ; apercu(texte) : même rendu dans un conteneur .wg (titres lisibles).
+     - editeur({ texte, lectureSeule, id, idApercu, aide }) : HTML de l'éditeur (texte brut à gauche, aperçu à droite) ; l'aperçu suit la frappe.
+       Images (analyse docs_build/conception/Analyse_images_markdown.md, décisions du 2026-12-24) : bouton 🖼 Image, coller une capture,
+       glisser un fichier ; image réduite à 1 600 px de large et recompressée (PNG pour les captures et schémas, JPEG pour les photos),
+       2 Mo par image et 10 Mo par fiche au plus ; écrite dans le texte en Base64. Dans la zone de saisie, la donnée Base64 est remplacée par
+       un jeton court « «ab12cd» » ; ⟷ Base64 complet montre les données réelles.
+     - texte(id) : texte complet de l'éditeur (jetons remplacés) — les modules le lisent au lieu de textarea.value.
+     - pourPdf(html) : rendu ramené aux éléments de WerbPdf ; pdf({ titre, entete, droite, pied, tete, texte, nom }) : PDF téléchargé (module avec WerbPdf). */
+  const markdown = (() => {
+    const STYLE = `.wm-ed{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}.wm-col{display:flex;flex-direction:column;gap:4px;min-width:0}
+.wm-texte{font:13px/1.5 Consolas,monospace;min-height:62vh;resize:vertical;width:100%;box-sizing:border-box}.wm-texte.wm-survol{outline:2px dashed var(--navy-2,#2e5090)}
+.wm-apercu{min-height:62vh;max-height:75vh;overflow:auto;padding:14px 18px!important;font-size:14px!important}
+.wm-aide{font-size:12px;color:var(--muted,#5d6676)}.wm-barre{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.wm-barre button{font-size:12px;padding:2px 8px}
+.wm-barre button[aria-pressed=true]{background:var(--info-bg,#e8eef9);border-color:var(--navy-2,#2e5090)}.wm-msg{font-size:12px;color:var(--muted,#5d6676)}
+@media (max-width:1100px){.wm-ed{grid-template-columns:1fr}}`;
+    const style = () => { if (typeof document !== "undefined" && !document.getElementById("werb-markdown-style")) document.head.appendChild(Object.assign(document.createElement("style"), { id: "werb-markdown-style", textContent: STYLE })); };
+    const LARGEUR_MAX = 1600, IMAGE_MAX = 2 * 1024 * 1024, FICHE_MAX = 10 * 1024 * 1024;
+    const RE_B64 = /(data:image\/[\w.+-]+;base64,)([A-Za-z0-9+/=]{200,})/g, RE_JETON = /(data:image\/[\w.+-]+;base64,)«([a-z0-9]{4,12})»/g;
+    const JETONS = new Map(), PAR_DONNEE = new Map(), COMPLET = new Set();   // jeton → donnée Base64 ; donnée → jeton (même image, même jeton) ; éditeurs en Base64 complet
+    const reduire = t => String(t ?? "").replace(RE_B64, (m, pre, d) => {
+      let id = PAR_DONNEE.get(d);
+      if (!id) { do { id = Math.random().toString(36).slice(2, 8); } while (JETONS.has(id)); JETONS.set(id, d); PAR_DONNEE.set(d, id); }
+      return `${pre}«${id}»`;
+    });
+    const etendre = t => String(t ?? "").replace(RE_JETON, (m, pre, id) => (JETONS.has(id) ? pre + JETONS.get(id) : m));
+    const rendre = t => typeof WerbGuides !== "undefined" && WerbGuides.rendre ? WerbGuides.rendre(etendre(t)).html : `<pre style="white-space:pre-wrap">${esc(t)}</pre>`;
+    const apercu = t => `<div class="wg"><div class="wg-doc" style="border:0;max-width:none">${rendre(t)}</div></div>`;
+    const AIDE = "Texte brut (Markdown) — <code># Titre</code>, <code>## Section</code>, <code>- liste</code>, <code>1. étape</code>, <code>**gras**</code>, <code>| tableau |</code>, <code>[lien](https://…)</code>, <code>![image](…)</code>";
+    function editeur({ texte = "", lectureSeule = false, id = "mdTexte", idApercu = "mdApercu", aide = AIDE, charge = true } = {}) {
+      style();
+      const ro = lectureSeule || !charge ? " disabled" : "", plein = COMPLET.has(id);
+      return `<div class="wm-ed md-ed" data-werb-md="${esc(idApercu)}" data-editeur><div class="wm-col md-col"><div class="wm-aide small muted">${aide}</div>
+        <div class="wm-barre noprint"><button type="button" data-wm-image="${esc(id)}"${ro} title="Insérer une image (aussi : coller une capture, glisser un fichier dans le texte). Réduite à 1 600 px, 2 Mo au plus, écrite en Base64 dans la fiche">🖼 Image</button>
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" multiple hidden data-wm-fichier="${esc(id)}">
+          <button type="button" data-wm-complet="${esc(id)}" aria-pressed="${plein}" title="Afficher les données Base64 réelles des images à la place des jetons courts">⟷ Base64 complet</button><span class="wm-msg" data-wm-msg="${esc(id)}"></span></div>
+        <textarea id="${esc(id)}" class="wm-texte" spellcheck="true"${lectureSeule || !charge ? " readonly" : ""}>${esc(plein ? texte : reduire(texte))}</textarea></div>
+        <div class="wm-col md-col"><div class="wm-aide small muted">Aperçu</div><div class="wg"><div id="${esc(idApercu)}" class="wg-doc wm-apercu md-apercu">${charge ? rendre(texte) : "Chargement…"}</div></div></div></div>`;
+    }
+    const zone = id => (typeof document !== "undefined" ? document.getElementById(id) : null);
+    const texte = id => { const el = zone(id); return el ? etendre(el.value) : ""; };
+    const message = (id, t) => { const m = document.querySelector(`[data-wm-msg="${CSS.escape(id)}"]`); if (m) m.textContent = t; };
+    const taille = d => Math.floor(d.length * 3 / 4);   // octets d'une donnée Base64
+    const lireUrl = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(f); });
+    // Réduction : 1 600 px de large au plus ; PNG pour les captures et schémas (PNG, GIF), JPEG 85 % pour les photos ; SVG gardé tel quel
+    async function preparer(f) {
+      const url = await lireUrl(f);
+      if (f.type === "image/svg+xml") return url;
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("image illisible")); i.src = url; });
+      const k = Math.min(1, LARGEUR_MAX / (img.naturalWidth || LARGEUR_MAX)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      const g = c.getContext("2d"), photo = f.type === "image/jpeg" || f.type === "image/webp";
+      if (photo) { g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); }
+      g.drawImage(img, 0, 0, c.width, c.height);
+      let r = c.toDataURL(photo ? "image/jpeg" : "image/png", .85);
+      if (!photo && taille(r.split(",")[1]) > IMAGE_MAX) { g.globalCompositeOperation = "destination-over"; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); r = c.toDataURL("image/jpeg", .85); }   // grande capture : JPEG
+      return r;
+    }
+    async function inserer(id, fichiers) {
+      const el = zone(id); if (!el || el.readOnly) return;
+      const l = [...fichiers].filter(f => /^image\/(png|jpeg|webp|gif|svg\+xml)$/.test(f.type));
+      if (!l.length) { message(id, "Aucune image reconnue (PNG, JPEG, WebP, GIF, SVG)."); return; }
+      let n = 0, refus = [];
+      for (const f of l) {
+        let url; try { url = await preparer(f); } catch (e) { refus.push(`${f.name || "image"} : ${e.message}`); continue; }
+        const d = url.split(",")[1] || "";
+        if (taille(d) > IMAGE_MAX) { refus.push(`${f.name || "image"} : plus de 2 Mo même réduite`); continue; }
+        if (etendre(el.value).length + url.length > FICHE_MAX) { refus.push(`${f.name || "image"} : la fiche dépasserait 10 Mo`); continue; }
+        const alt = (f.name || "image").replace(/\.[^.]+$/, "").replace(/[[\]]/g, "") || "image", brut = `![${alt}](${url})`;
+        el.setRangeText(`${el.selectionStart > 0 && el.value[el.selectionStart - 1] !== "\n" ? "\n" : ""}${COMPLET.has(id) ? brut : reduire(brut)}\n`, el.selectionStart, el.selectionEnd, "end");
+        n++;
+      }
+      if (n) el.dispatchEvent(new Event("input", { bubbles: true }));
+      message(id, `${n ? `${n} image(s) insérée(s) en Base64.` : ""}${refus.length ? ` Refusée(s) : ${refus.join(" ; ")}.` : ""}`.trim());
+    }
+    if (typeof document !== "undefined") {
+      document.addEventListener("input", e => {
+        const t = e.target, ed = t && t.closest && t.closest("[data-werb-md]"); if (!ed || t.tagName !== "TEXTAREA") return;
+        const a = document.getElementById(ed.dataset.werbMd); if (a) a.innerHTML = rendre(t.value);
+      }, true);
+      document.addEventListener("click", e => {
+        const b = e.target.closest && e.target.closest("[data-wm-image], [data-wm-complet]"); if (!b) return;
+        e.preventDefault();
+        if (b.dataset.wmImage !== undefined) { const i = document.querySelector(`[data-wm-fichier="${CSS.escape(b.dataset.wmImage)}"]`); if (i) i.click(); return; }
+        const id = b.dataset.wmComplet, el = zone(id); if (!el) return;
+        const plein = !COMPLET.has(id), v = etendre(el.value);
+        if (plein) COMPLET.add(id); else COMPLET.delete(id);
+        el.value = plein ? v : reduire(v); b.setAttribute("aria-pressed", String(plein));
+        message(id, plein ? "Données Base64 affichées en entier (saisie plus lente avec de grosses images)." : "");
+      });
+      document.addEventListener("change", e => { const i = e.target; if (i.dataset && i.dataset.wmFichier !== undefined) { e.stopImmediatePropagation(); inserer(i.dataset.wmFichier, i.files); i.value = ""; } }, true);
+      document.addEventListener("paste", e => {
+        const t = e.target; if (!t.classList || !t.classList.contains("wm-texte") || t.readOnly) return;
+        const f = [...(e.clipboardData ? e.clipboardData.files : [])].filter(x => x.type.startsWith("image/"));
+        if (f.length) { e.preventDefault(); inserer(t.id, f); }
+      });
+      document.addEventListener("dragover", e => { const t = e.target; if (t.classList && t.classList.contains("wm-texte") && !t.readOnly) { e.preventDefault(); t.classList.add("wm-survol"); } });
+      document.addEventListener("dragleave", e => { const t = e.target; if (t.classList && t.classList.contains("wm-texte")) t.classList.remove("wm-survol"); });
+      document.addEventListener("drop", e => {
+        const t = e.target; if (!t.classList || !t.classList.contains("wm-texte") || t.readOnly) return;
+        t.classList.remove("wm-survol");
+        const f = [...(e.dataTransfer ? e.dataTransfer.files : [])].filter(x => x.type.startsWith("image/"));
+        if (f.length) { e.preventDefault(); inserer(t.id, f); }
+      });
+    }
+    function pourPdf(html) {
+      const r = new DOMParser().parseFromString(`<div>${html}</div>`, "text/html").body.firstElementChild, out = [], t = x => esc(x.textContent.replace(/\s+/g, " ").trim());
+      const bloc = el => {
+        const g = el.tagName;
+        if (["H1", "H2"].includes(g)) out.push(`<${g.toLowerCase()}>${t(el)}</${g.toLowerCase()}>`);
+        else if (/^H[3-6]$/.test(g)) out.push(`<h2>${t(el)}</h2>`);
+        else if (g === "UL" || g === "OL") [...el.children].forEach((li, i) => out.push(`<p>${g === "OL" ? `${i + 1}.` : "•"} ${t(li)}</p>`));
+        else if (g === "PRE") el.textContent.split("\n").filter(l => l.trim()).forEach(l => out.push(`<p>${esc(l)}</p>`));
+        else if (g === "BLOCKQUOTE") out.push(`<div class="alerte">${t(el)}</div>`);
+        else if (g === "TABLE") { const rows = [...el.querySelectorAll("tr")]; if (rows.every(tr => tr.cells.length === 2)) out.push(`<table>${rows.map(tr => `<tr><td>${t(tr.cells[0])}</td><td>${t(tr.cells[1])}</td></tr>`).join("")}</table>`); else rows.forEach(tr => out.push(`<p>${[...tr.cells].map(t).join(" · ")}</p>`)); }
+        else if (g === "FIGURE") { const im = el.querySelector("img"); if (im && /^data:image\//.test(im.getAttribute("src") || "")) out.push(`<img src="${im.getAttribute("src")}" alt="${esc(im.alt)}">`); const c = el.querySelector("figcaption"); if (c) out.push(`<p><i>${t(c)}</i></p>`); }
+        else if (["DIV", "SECTION", "DETAILS"].includes(g)) [...el.children].forEach(bloc);
+        else if (g === "HR" || g === "SUMMARY") return;
+        else if (g === "IMG") { if (/^data:image\//.test(el.getAttribute("src") || "")) out.push(`<img src="${el.getAttribute("src")}" alt="${esc(el.alt)}">`); }
+        else if (t(el)) out.push(`<p>${t(el)}</p>`);
+      };
+      [...r.children].forEach(bloc);
+      return out.join("");
+    }
+    // Images PNG, WebP, GIF et SVG en Base64 d'un texte (Markdown ou HTML) converties en JPEG sur fond blanc, pour les PDF (WerbPdf n'intègre que du JPEG)
+    async function enJpeg(t) {
+      const RE = /data:image\/(?:png|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+/g, l = [...new Set(String(t ?? "").match(RE) || [])], conv = new Map();
+      for (const u of l) {
+        try {
+          const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("image illisible")); i.src = u; });
+          const c = document.createElement("canvas"); c.width = Math.max(1, img.naturalWidth || 800); c.height = Math.max(1, img.naturalHeight || 600);
+          const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+          conv.set(u, c.toDataURL("image/jpeg", .9));
+        } catch (e) { /* image laissée telle quelle : le PDF affiche sa légende */ }
+      }
+      return String(t ?? "").replace(RE, u => conv.get(u) || u);
+    }
+    async function pdf({ titre = "", entete = "", droite = "", pied = "", tete = "", texte: tx = "", nom = "fiche.pdf" } = {}) {
+      if (typeof WerbPdf === "undefined") throw new Error("Générateur PDF indisponible dans ce module.");
+      const d = WerbPdf.creer({ titre, entete, droite, pied });
+      d.page(); d.html(tete + pourPdf(rendre(await enJpeg(etendre(tx)))));
+      telecharger(d.blob(), nom, "application/pdf");
+    }
+    return Object.freeze({ rendre, apercu, editeur, texte, etendre, reduire, pourPdf, pdf, enJpeg, AIDE, LARGEUR_MAX, IMAGE_MAX, FICHE_MAX });
+  })();
+
+  /* ---------- Saisie d'une date au clavier (socle 1.16.0) ---------- */
+  // Un champ date (<input type="date">) émet « change » dès que la date est valide, même au milieu de la frappe (année 0002 après le premier chiffre) :
+  // les modules qui réaffichent la page à chaque changement faisaient perdre le focus et l'on retombait en l'an 2. Pendant la frappe au clavier, le
+  // changement est donc retenu puis transmis à la sortie du champ (ou à Entrée) si l'année est complète ; un choix dans le calendrier, un « fill » ou une
+  // valeur posée par programme passent aussitôt.
+  (() => {
+    if (typeof document === "undefined") return;
+    const frappe = el => el.__werbFrappe && Date.now() - el.__werbFrappe < 2000;
+    const annee = el => parseInt(String(el.value || "").slice(0, 4), 10);
+    function valider(el) {
+      if (!el.__werbEnAttente) return;
+      el.__werbEnAttente = false; el.__werbFrappe = 0;
+      if (el.value && !(annee(el) >= 1000)) return;   // année incomplète : rien n'est enregistré
+      el.__werbLibre = true;
+      try { el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); } finally { el.__werbLibre = false; }
+    }
+    const retenir = e => {
+      const el = e.target;
+      if (!el || el.type !== "date" || el.__werbLibre || !frappe(el)) return;
+      e.stopImmediatePropagation(); el.__werbEnAttente = true;
+    };
+    document.addEventListener("keydown", e => {
+      const el = e.target;
+      if (!el || el.type !== "date") return;
+      if (e.key === "Enter") { valider(el); return; }
+      if (/^[0-9]$/.test(e.key) || ["Backspace", "Delete", "ArrowUp", "ArrowDown"].includes(e.key)) el.__werbFrappe = Date.now();
+    }, true);
+    document.addEventListener("change", retenir, true);
+    document.addEventListener("input", retenir, true);
+    // « focusout » part aussi quand le focus passe d'un segment (jour, mois, année) à l'autre à l'intérieur du champ : on ne valide qu'une fois le champ réellement quitté
+    document.addEventListener("focusout", e => {
+      const el = e.target;
+      if (!el || el.type !== "date" || e.relatedTarget === el) return;
+      setTimeout(() => { if (!el.matches(":focus-within")) valider(el); }, 0);
+    }, true);
+  })();
+
+  /* ---------- Logo @WerbHat (bandeau des pages, charte §7.3) ---------- */
+
+  // Toute page place un élément « werb-logo » en haut à gauche de son bandeau : le socle y met le logo (image intégrée, hors ligne).
+  const LOGO = "data:image/png;base64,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";
+  function afficherLogo(racine = document) {
+    if (!document.getElementById("werb-logo-style")) {
+      document.head.appendChild(Object.assign(document.createElement("style"), { id: "werb-logo-style",
+        textContent: ".werb-logo{display:inline-flex;align-items:center;justify-content:center;flex:none;height:50px;padding:2px 4px;background:#fff;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.15)}.werb-logo img{display:block;height:46px;width:auto}" }));
+    }
+    racine.querySelectorAll(".werb-logo:not([data-logo])").forEach(el => {
+      el.dataset.logo = "1"; el.title = el.title || "Développé par @WerbHat";
+      el.appendChild(Object.assign(document.createElement("img"), { src: LOGO, alt: "@WerbHat" }));
+    });
+  }
+  if (typeof document !== "undefined" && document.head) afficherLogo();
+  // Thème : celui transmis par le portail, sinon celui de Windows ; bouton posé dès que le bandeau existe
+  if (typeof document !== "undefined" && document.head) {
+    theme.choisir(lien.theme() || "auto");
+    const poser = () => {
+      theme.afficher(); bandeau.menuBouton(); bandeau.icone();
+      const puce = document.getElementById("tb-base");   // nom du site tronqué : texte complet en infobulle
+      if (puce && typeof MutationObserver !== "undefined") { const maj = () => { if (!puce.dataset.werbEtat) puce.title = puce.textContent; puce.classList.toggle("werb-vide", /^aucun/i.test(puce.textContent.trim())); }; maj(); new MutationObserver(maj).observe(puce, { childList: true, characterData: true, subtree: true }); }
+      bandeau.structure();
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", poser); else { bandeau.menuBouton(); bandeau.icone(); }
+  }
+
+  return Object.freeze({ VERSION, FAMILLE, LOGO, afficherLogo, purger, preference, activerPurgeAutomatique, esc, enveloppe, lireEnveloppe, qualifier, decomposer, sha256, accesDirect, ouvrir, enregistrer, telecharger, espace, lien, nommage, menu, bandeau, tables, TEINTES, teinteCss, verrou, listes, theme, comptes, ia, audit, versions, journal, documents, markdown });
+})());
+window.WerbSocle = WerbSocle;
