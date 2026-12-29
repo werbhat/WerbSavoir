@@ -1,6 +1,6 @@
 ---
 id: SAV-14-002
-titre: Durcir un automate : méthode commune
+titre: Durcir un automate - méthode commune
 domaine: 14_Actifs_industriels
 sous_domaine: Vue_d_ensemble
 niveau: Renforcé

@@ -1,6 +1,6 @@
 ---
 id: SAV-13-005
-titre: "nslookup, dig et Resolve-DnsName : guide et aide-mémoire"
+titre: "nslookup, dig et Resolve-DnsName - guide et aide-mémoire"
 domaine: 13_Guides_outils
 sous_domaine: Decouverte_et_diagnostic
 niveau: Essentiel
@@ -579,6 +579,7 @@ www.labo.test.		300	IN	A	192.0.2.80
 - [[Fondamentaux_Active_Directory]]
 - [[Bases_de_PowerShell]]
 - [[SPF_autoriser_les_serveurs]]
+- [[Guide_curl]]
 
 ## Sources
 - [S1] *BIND 9 - Manual Pages (dig, nslookup, host, delv)*, ISC, version page consultée, 2026-12-26 — https://bind9.readthedocs.io/en/latest/manpages.html

@@ -58,6 +58,7 @@ cat revue.csv
 ## Fiches liées
 - [[Comptes_a_privileges]]
 - [[Moindre_privilege_et_separation_des_taches]]
+- [[Catalogue_Comptes_et_sessions]]
 
 ## Sources
 - [S1] *Guide d'hygiène informatique*, ANSSI, version 2.0, 2017-09 — https://messervices.cyber.gouv.fr/documents-guides/guide_hygiene_informatique_anssi.pdf

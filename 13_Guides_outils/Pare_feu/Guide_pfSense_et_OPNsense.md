@@ -1,6 +1,6 @@
 ---
 id: SAV-13-019
-titre: "pfSense et OPNsense : guide et aide-mémoire"
+titre: "pfSense et OPNsense - guide et aide-mémoire"
 domaine: 13_Guides_outils
 sous_domaine: Pare_feu
 niveau: Renforcé

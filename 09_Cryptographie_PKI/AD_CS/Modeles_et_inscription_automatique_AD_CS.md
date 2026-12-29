@@ -1,6 +1,6 @@
 ---
 id: SAV-09-024
-titre: AD CS : modèles et inscription automatique
+titre: AD CS - modèles et inscription automatique
 domaine: 09_Cryptographie_PKI
 sous_domaine: AD_CS
 niveau: Renforcé

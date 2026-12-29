@@ -381,6 +381,7 @@ Question : une image est signée, vérifiée, et déployée par empreinte. Quels
 - [[Gestion_des_secrets_dans_le_code]]
 - [[Kubernetes_durcissement_du_cluster]]
 - [[Kubernetes_RBAC_et_comptes_de_service]]
+- [[Guide_Trivy]]
 
 ## Sources
 - [S1] *Images*, Kubernetes (projet), version documentation v1.38, 2026-12-27 — https://kubernetes.io/docs/concepts/containers/images/

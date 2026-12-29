@@ -53,7 +53,7 @@ def main() -> int:
             if vus != sorted(vus): pb.append(("ERREUR", "sections dans le désordre"))
             src = t[t.find("## Sources"):] if "## Sources" in t else ""
             if src and not re.search(r"https://\S+", src): pb.append(("ERREUR", "sources sans URL https"))
-        for lien in re.findall(r"\[\[([^\]|#]+)", t):
+        for lien in re.findall(r"\[\[([^\]|#\n]+)(?:#[^\]|]*)?(?:\|[^\]\n]*)?\]\]", t):
             if Path(lien.strip()).name.lower() not in noms: pb.append(("AVERT", f"lien vers une fiche absente : [[{lien.strip()}]]"))
         if re.search(r"!\[[^\]]*\]\((?!data:image/)", t): pb.append(("ERREUR", "image distante (seulement Base64)"))
         n = t.count("À VÉRIFIER")

@@ -1,6 +1,6 @@
 ---
 id: SAV-15-004
-titre: Agents et outils connectés : droits et garde-fous
+titre: Agents et outils connectés - droits et garde-fous
 domaine: 15_Intelligence_artificielle
 sous_domaine: Applications_et_agents
 niveau: Renforcé

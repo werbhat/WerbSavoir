@@ -1,6 +1,6 @@
 ---
 id: SAV-05-001
-titre: OWASP Top 10 : vue d'ensemble
+titre: OWASP Top 10 - vue d'ensemble
 domaine: 05_Securite_web_API
 sous_domaine: Web
 niveau: Essentiel
@@ -62,6 +62,7 @@ sources:
 - [[XSS_et_CSP]]
 - [[Sessions_et_cookies]]
 - [[OWASP_API_Security_Top_10]]
+- [[Catalogue_Pentest_web_et_vulnerabilites]]
 
 ## Sources
 - [S1] *OWASP Top 10:2025*, OWASP, version 2025, 2026-12-26 — https://owasp.org/Top10/2025/

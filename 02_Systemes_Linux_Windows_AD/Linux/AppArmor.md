@@ -1,6 +1,6 @@
 ---
 id: SAV-02-014
-titre: AppArmor : lire et écrire un profil
+titre: AppArmor - lire et écrire un profil
 domaine: 02_Systemes_Linux_Windows_AD
 sous_domaine: Linux
 niveau: Renforcé

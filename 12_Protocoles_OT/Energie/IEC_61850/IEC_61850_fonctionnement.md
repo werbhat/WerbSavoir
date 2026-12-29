@@ -1,6 +1,6 @@
 ---
 id: SAV-12-022
-titre: IEC 61850 : fonctionnement
+titre: IEC 61850 - fonctionnement
 domaine: 12_Protocoles_OT
 sous_domaine: Energie/IEC_61850
 niveau: Renforcé

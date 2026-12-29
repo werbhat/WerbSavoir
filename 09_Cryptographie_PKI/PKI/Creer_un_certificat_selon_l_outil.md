@@ -1,6 +1,6 @@
 ---
 id: SAV-09-037
-titre: Créer un certificat selon l'outil : certreq, PowerShell, keytool, mkcert, Vault
+titre: Créer un certificat selon l'outil - certreq, PowerShell, keytool, mkcert, Vault
 domaine: 09_Cryptographie_PKI
 sous_domaine: PKI
 niveau: Renforcé

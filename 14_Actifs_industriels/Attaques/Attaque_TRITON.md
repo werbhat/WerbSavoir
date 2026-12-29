@@ -1,6 +1,6 @@
 ---
 id: SAV-14-061
-titre: TRITON, 2017 : l'attaque contre la dernière barrière de sécurité
+titre: TRITON, 2017 - l'attaque contre la dernière barrière de sécurité
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Essentiel

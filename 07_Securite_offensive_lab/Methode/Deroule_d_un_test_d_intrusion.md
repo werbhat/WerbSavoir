@@ -61,6 +61,7 @@ Question : dans quelle phase situe-t-on l'élévation de privilèges, et pourquo
 - [[Cadre_legal_et_autorisations]]
 - [[Reconnaissance_et_cartographie]]
 - [[Rediger_un_rapport_de_test]]
+- [[Catalogue_Pentest_reconnaissance]]
 
 ## Sources
 - [S1] *Technical Guide to Information Security Testing and Assessment (SP 800-115)*, NIST, version originale, 2008-09 — https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf

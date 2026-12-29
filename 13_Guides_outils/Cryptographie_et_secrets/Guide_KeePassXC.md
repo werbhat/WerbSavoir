@@ -1,6 +1,6 @@
 ---
 id: SAV-13-027
-titre: "KeePassXC : guide et aide-mémoire"
+titre: "KeePassXC - guide et aide-mémoire"
 domaine: 13_Guides_outils
 sous_domaine: Cryptographie_et_secrets
 niveau: Essentiel
@@ -236,6 +236,7 @@ La phrase est écrite dans le script **parce que c'est un lab**. Pour un vrai co
 - [[Gestionnaire_de_mots_de_passe]]
 - [[Mots_de_passe_et_phrases_de_passe]]
 - [[Guide_OpenSSH]]
+- [[Guide_Vault]]
 
 ## Sources
 - [S1] *KeePassXC: User Guide*, KeePassXC, version page consultée, 2026-12-26 — https://keepassxc.org/docs/KeePassXC_UserGuide

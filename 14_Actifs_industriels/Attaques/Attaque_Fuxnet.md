@@ -1,6 +1,6 @@
 ---
 id: SAV-14-074
-titre: Fuxnet, Moscou 2024 : détruire des passerelles de capteurs, et bien lire une revendication
+titre: Fuxnet, Moscou 2024 - détruire des passerelles de capteurs, et bien lire une revendication
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Renforcé

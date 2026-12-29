@@ -1,6 +1,6 @@
 ---
 id: SAV-11-016
-titre: SSH : fonctionnement
+titre: SSH - fonctionnement
 domaine: 11_Protocoles_IT
 sous_domaine: Administration_distante/SSH
 niveau: Essentiel

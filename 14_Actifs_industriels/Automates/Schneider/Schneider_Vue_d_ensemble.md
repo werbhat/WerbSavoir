@@ -1,6 +1,6 @@
 ---
 id: SAV-14-052
-titre: Schneider Modicon : vue d'ensemble de la gamme
+titre: Schneider Modicon - vue d'ensemble de la gamme
 domaine: 14_Actifs_industriels
 sous_domaine: Automates/Schneider
 niveau: Essentiel
@@ -174,6 +174,21 @@ sources:
     version: "page consultée"
     date: 2019-01-01
     url: https://powerline.net.in/2019/01/01/schneider-electric-celebrates-50-years-modicon/
+  - titre: "Schneider unveils a new generation of controls"
+    organisme: Drives & Controls
+    version: "article"
+    date: 2014-01-13
+    url: https://drivesncontrols.com/news/fullstory.php/aid/4253/Schneider_unveils_a_new_generation_of_controls.html
+  - titre: "Schneider Electric Launches New Modicon M262 IIoT-ready Controller"
+    organisme: Schneider Electric (PR Newswire)
+    version: "communiqué, Boston"
+    date: 2019-08-12
+    url: https://www.prnewswire.com/news-releases/schneider-electric-launches-new-modicon-m262-iiot-ready-controller-for-logic-and-motion-applications-300897549.html
+  - titre: "Smart Relays"
+    organisme: PLCTalk
+    version: "message de forum, source faible"
+    date: 2026-12-27
+    url: https://www.plctalk.net/threads/smart-relays.92599/
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Schneider Modicon : vue d'ensemble de la gamme
@@ -282,13 +297,13 @@ Des notes affirment qu'« il n'existe aucune version sécurisée de Modbus TCP �
 | **Quantum** | 1994 [S32] | Aucune | Aucun | Terminés | **Critique** |
 | **Momentum** | 1998 [S32] ; 1997 d'après des notes | Aucune | Aucun | SV2.90 | **Critique** |
 | **MC80** | 2010 : « À VÉRIFIER » | Aucune, adresses filtrées | Aucun | Partiels | **Critique** |
-| **M221** | 2013 : « À VÉRIFIER » | Aucune | Propriétaire, cassé | Partiels | Moyen |
-| **M241, M251** | 2013 : « À VÉRIFIER » | Aucune ; pare-feu intégré | HTTPS, OPC UA | Oui | Moyen |
+| **M221** | Présenté dans la presse en **janvier 2014** [S34] ; 2013 d'après des notes | Aucune | Propriétaire, cassé | Partiels | Moyen |
+| **M241, M251** | Présentés dans la presse en **janvier 2014** [S34] ; 2013 d'après des notes | Aucune ; pare-feu intégré | HTTPS, OPC UA | Oui | Moyen |
 | **M258, LMC058** | 2010 : « À VÉRIFIER » | Aucune ; pare-feu intégré | Aucun décrit en 2020 | V5.0.4.19 | Élevé |
-| **M262** | 2019 : « À VÉRIFIER » | Aucune ; pare-feu intégré | HTTPS, OPC UA, MQTT | Oui | Moyen |
+| **M262** | 2019 [S35] | Aucune ; pare-feu intégré | HTTPS, OPC UA, MQTT | Oui | Moyen |
 | **M340** | 2007 [S33] ; 2006 d'après des notes | Aucune, adresses filtrées | Aucun | SV3.70 | Élevé |
 | **M580** | 2015 [S33] ; 2013 d'après des notes | TLS dès 4.60 | HTTPS, TLS, IPsec | Oui | Élevé |
-| **Zelio** | 1997 : « À VÉRIFIER » | Sans objet, sauf module | Aucun | Logiciel : 5.4.2.2 | Moyen |
+| **Zelio** | 1997 d'après des notes, 2000 d'après un forum [S36] : « À VÉRIFIER » | Sans objet, sauf module | Aucun | Logiciel : 5.4.2.2 | Moyen |
 
 Des notes datent le M258 de 2015 ; un guide de programmation d'**octobre 2010** existe déjà.
 
@@ -468,3 +483,6 @@ Données **fictives**.
 - [S31] *BMKC8020301, contrôleur Modicon MC80, fiche produit*, Schneider Electric, version page consultée, 2026-12-27 — https://www.se.com/au/en/product/BMKC8020301/modicon-mc80-controller-8-di-12-do-4-ai/
 - [S32] *Timeline of CPUs and Programming, Modicon PLC Series*, MRO Electric (distributeur), version page consultée, 2026-12-27 — https://www.mroelectric.com/blog/timeline-cpus-programming-modicon-plc-series/
 - [S33] *Schneider Electric celebrates 50 years of Modicon*, Power Line, communiqué, version page consultée, 2019-01-01 — https://powerline.net.in/2019/01/01/schneider-electric-celebrates-50-years-modicon/
+- [S34] *Schneider unveils a new generation of controls*, Drives & Controls, version article, 2014-01-13 — https://drivesncontrols.com/news/fullstory.php/aid/4253/Schneider_unveils_a_new_generation_of_controls.html
+- [S35] *Schneider Electric Launches New Modicon M262 IIoT-ready Controller*, Schneider Electric (PR Newswire), version communiqué, Boston, 2019-08-12 — https://www.prnewswire.com/news-releases/schneider-electric-launches-new-modicon-m262-iiot-ready-controller-for-logic-and-motion-applications-300897549.html
+- [S36] *Smart Relays*, PLCTalk, version message de forum, source faible, 2026-12-27 — https://www.plctalk.net/threads/smart-relays.92599/

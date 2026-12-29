@@ -1,6 +1,6 @@
 ---
 id: SAV-06-004
-titre: Gestion d'un incident : les étapes
+titre: Gestion d'un incident - les étapes
 domaine: 06_Defense_detection_forensique
 sous_domaine: Reponse
 niveau: Essentiel
@@ -83,6 +83,7 @@ Scénario : un utilisateur signale que ses fichiers ont une extension inconnue.
 - [[Premiers_reflexes_rancongiciel]]
 - [[Preservation_des_preuves]]
 - [[Regle_3_2_1_et_sauvegardes_hors_ligne]]
+- [[Guide_Velociraptor]]
 
 ## Sources
 - [S1] *SP 800-61 Rev. 3 - Incident Response Recommendations and Considerations*, NIST, version Rev. 3, 2025-04 — https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf

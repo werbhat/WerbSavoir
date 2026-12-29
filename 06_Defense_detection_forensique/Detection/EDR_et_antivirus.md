@@ -75,6 +75,7 @@ Partie ClamAV exécutée le 2026-12-26 ; aucun EDR n'a été testé.
 - [[Journalisation_et_centralisation]]
 - [[Premiers_reflexes_rancongiciel]]
 - [[Durcissement_d_un_poste_Windows]]
+- [[Guide_YARA]]
 
 ## Sources
 - [S1] *Attaques par rançongiciels, tous concernés*, ANSSI, version 1.0, 2020 — https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-attaques_par_rancongiciels_tous_concernes-v1.0.pdf

@@ -1,6 +1,6 @@
 ---
 id: SAV-13-023
-titre: "Volatility 3 : guide et aide-mémoire"
+titre: "Volatility 3 - guide et aide-mémoire"
 domaine: 13_Guides_outils
 sous_domaine: Forensique
 niveau: Renforcé
@@ -282,6 +282,9 @@ mem.elf: OK
 - [[Guide_Autopsy]]
 - [[Guide_Sysinternals]]
 - [[Guide_Wazuh]]
+- [[Guide_YARA]]
+- [[Guide_KAPE]]
+- [[Guide_Velociraptor]]
 
 ## Sources
 - [S1] *Volatility 3 - README*, Volatility Foundation, version page consultée, 2026-12-26 — https://github.com/volatilityfoundation/volatility3

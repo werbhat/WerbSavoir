@@ -1,6 +1,6 @@
 ---
 id: SAV-14-073
-titre: FrostyGoop, janvier 2024 : 600 immeubles sans chauffage, par Modbus
+titre: FrostyGoop, janvier 2024 - 600 immeubles sans chauffage, par Modbus
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Essentiel

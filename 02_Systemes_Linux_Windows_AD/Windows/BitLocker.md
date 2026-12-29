@@ -1,6 +1,6 @@
 ---
 id: SAV-02-017
-titre: BitLocker : chiffrer et récupérer un poste Windows
+titre: BitLocker - chiffrer et récupérer un poste Windows
 domaine: 02_Systemes_Linux_Windows_AD
 sous_domaine: Windows
 niveau: Renforcé

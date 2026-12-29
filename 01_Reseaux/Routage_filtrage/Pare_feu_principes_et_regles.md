@@ -1,6 +1,6 @@
 ---
 id: SAV-01-008
-titre: Pare-feu : principes et règles
+titre: Pare-feu - principes et règles
 domaine: 01_Reseaux
 sous_domaine: Routage_filtrage
 niveau: Essentiel

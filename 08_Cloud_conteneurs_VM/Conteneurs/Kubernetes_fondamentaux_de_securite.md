@@ -1,6 +1,6 @@
 ---
 id: SAV-08-005
-titre: Kubernetes : fondamentaux de sécurité
+titre: Kubernetes - fondamentaux de sécurité
 domaine: 08_Cloud_conteneurs_VM
 sous_domaine: Conteneurs
 niveau: Élevé

@@ -1,6 +1,6 @@
 ---
 id: SAV-13-028
-titre: "Windows Server Core : guide et administration à distance"
+titre: "Windows Server Core - guide et administration à distance"
 domaine: 13_Guides_outils
 sous_domaine: Administration
 niveau: Essentiel
@@ -134,6 +134,11 @@ sources:
     version: "page consultée"
     date: 2026-12-27
     url: https://www.rfc-editor.org/rfc/rfc6762.txt
+  - titre: "Benefits of Server Core"
+    organisme: Microsoft Learn
+    version: "page archivée"
+    date: 2026-12-27
+    url: https://learn.microsoft.com/en-us/previous-versions/windows/desktop/legacy/ee391628(v=vs.85)
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Windows Server Core : guide et administration à distance
@@ -167,7 +172,7 @@ Server Core est l'option d'installation de Windows Server **sans bureau graphiqu
 | Interface | Console (PowerShell, SConfig) | Bureau complet |
 | Ressources consommées | Faibles | Plus élevées |
 | Surface d'attaque | Réduite [S1] | Plus large |
-| Correctifs et redémarrages | En général moins nombreux (**À VÉRIFIER** : non trouvé dans les pages ouvertes) | Plus nombreux |
+| Maintenance | **Réduite** : seuls les composants nécessaires sont installés [S26]. Page ancienne, sans aucun chiffre ; rien trouvé sur le nombre de redémarrages | Plus de composants à maintenir |
 | Administration | Principalement à distance | Locale ou distante |
 
 > **Important :** on ne peut pas passer de Core à l'Expérience de bureau (ni l'inverse) après l'installation. Il faut réinstaller [S1].
@@ -605,6 +610,8 @@ foreach ($g in 29252, 29502, 33252, 34501, 30002, 28502, 28752) {
 - [[Modele_d_administration_en_niveaux]]
 - [[Fondamentaux_Active_Directory]]
 - [[Journaux_d_evenements_Windows]]
+- [[Guide_RSAT]]
+- [[Guide_Pare_feu_Windows]]
 
 ## Sources
 - [S1] *Server Core vs Server with Desktop Experience install options*, Microsoft Learn, version page consultée, 2026-12-27 — https://learn.microsoft.com/en-us/windows-server/get-started/install-options-server-core-desktop-experience
@@ -632,3 +639,4 @@ foreach ($g in 29252, 29502, 33252, 34501, 30002, 28502, 28752) {
 - [S23] *Making the second hop in PowerShell Remoting*, Microsoft Learn, version page consultée, 2026-12-27 — https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/ps-remoting-second-hop
 - [S24] *Windows Admin Center overview*, Microsoft Learn, version page consultée, 2026-12-27 — https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/overview
 - [S25] *RFC 6762 - Multicast DNS*, IETF, version page consultée, 2026-12-27 — https://www.rfc-editor.org/rfc/rfc6762.txt
+- [S26] *Benefits of Server Core*, Microsoft Learn, version page archivée, 2026-12-27 — https://learn.microsoft.com/en-us/previous-versions/windows/desktop/legacy/ee391628(v=vs.85)

@@ -1,6 +1,6 @@
 ---
 id: SAV-11-012
-titre: LDAP : fonctionnement
+titre: LDAP - fonctionnement
 domaine: 11_Protocoles_IT
 sous_domaine: Annuaire_authentification/LDAP
 niveau: Renforcé

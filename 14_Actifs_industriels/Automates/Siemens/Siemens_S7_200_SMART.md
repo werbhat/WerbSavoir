@@ -74,6 +74,16 @@ sources:
     version: "1.4"
     date: 2011-02-11
     url: https://docs.broadcom.com/doc/security-response-w32-stuxnet-dossier-11-en
+  - titre: "西门子在华推出新款Simatic PLC (Siemens lance en Chine le S7-200 SMART)"
+    organisme: Siemens Chine (gkong.com)
+    version: "communiqué, Nankin"
+    date: 2012-07-30
+    url: http://www.gkong.com/Company/SiemensIndustry/NewsDetail.ashx?id=67974
+  - titre: "Siemens SIMATIC S7-200 SMART G2"
+    organisme: Siemens Ltd., China (TCT Asia)
+    version: "fiche d'exposant 2026"
+    date: 2026-12-27
+    url: https://online.tctasia.cn/en/showroom-2026/products/c0ebfha
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Siemens SIMATIC S7-200 SMART
@@ -96,7 +106,7 @@ sources:
 | **Références** | 6ES7288-1CR40-0AA0, 6ES7288-1SR20-0AA0, 6ES7288-1SR20-0AA1… [S4] |
 | **Logiciel** | STEP 7-Micro/WIN SMART |
 | **Micrologiciel** | V2.5.1 au moins ; branches V2.8 et V3.0 citées ailleurs : dernière version « À VÉRIFIER » |
-| **Statut** | Vendu surtout en Asie : « À VÉRIFIER » |
+| **Statut** | Lancé en Chine le **30 juillet 2012** [S14]. Une deuxième génération, **G2**, est présentée en 2026 [S15]. Les autres pays de vente ne sont pas donnés par ces pages |
 | **Remplacement** | S7-1200 hors d'Asie (avis) |
 | **Emplois** | Machines compactes, textile, emballage |
 
@@ -363,3 +373,5 @@ Données **fictives**.
 - [S11] *ISA/IEC 62443 Series of Standards*, ISA, version page consultée, 2026-12-26 — https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards
 - [S12] *Guide to Operational Technology (OT) Security (SP 800-82 Rev. 3)*, NIST, version Rev. 3, 2023-09-28 — https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-82r3.pdf
 - [S13] *W32.Stuxnet Dossier*, Symantec, version 1.4, 2011-02-11 — https://docs.broadcom.com/doc/security-response-w32-stuxnet-dossier-11-en
+- [S14] *西门子在华推出新款Simatic PLC (Siemens lance en Chine le S7-200 SMART)*, Siemens Chine (gkong.com), version communiqué, Nankin, 2012-07-30 — http://www.gkong.com/Company/SiemensIndustry/NewsDetail.ashx?id=67974
+- [S15] *Siemens SIMATIC S7-200 SMART G2*, Siemens Ltd., China (TCT Asia), version fiche d'exposant 2026, 2026-12-27 — https://online.tctasia.cn/en/showroom-2026/products/c0ebfha

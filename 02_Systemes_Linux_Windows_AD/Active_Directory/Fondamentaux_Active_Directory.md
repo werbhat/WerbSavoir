@@ -92,6 +92,7 @@ Exercice exécuté le 2026-12-26 avec Samba. Sous Windows, les équivalents sont
 - [[GPO_de_securite]]
 - [[Attaques_courantes_Active_Directory]]
 - [[Kerberos_et_NTLM]]
+- [[Guide_RSAT]]
 
 ## Sources
 - [S1] *Active Directory Domain Services overview*, Microsoft, version consultée le 2026-12-26, 2026-12-26 — https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview

@@ -1,6 +1,6 @@
 ---
 id: SAV-14-072
-titre: Volt Typhoon : s'installer aujourd'hui pour couper demain
+titre: Volt Typhoon - s'installer aujourd'hui pour couper demain
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Renforcé

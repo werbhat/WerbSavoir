@@ -1,6 +1,6 @@
 ---
 id: SAV-13-025
-titre: "Burp Suite : guide et aide-mémoire"
+titre: "Burp Suite - guide et aide-mémoire"
 domaine: 13_Guides_outils
 sous_domaine: Web_et_tests_en_lab
 niveau: Renforcé
@@ -205,6 +205,7 @@ Pour progresser légalement : la *Web Security Academy* de PortSwigger, gratuite
 - [[OWASP_Top_10]]
 - [[OWASP_API_Security_Top_10]]
 - [[Guide_OWASP_ZAP]]
+- [[Catalogue_Pentest_web_et_vulnerabilites]]
 
 ## Sources
 - [S1] *Burp Suite - Intercepting HTTP traffic with Burp Proxy*, PortSwigger, version page consultée, 2026-12-26 — https://portswigger.net/burp/documentation/desktop/getting-started/intercepting-http-traffic

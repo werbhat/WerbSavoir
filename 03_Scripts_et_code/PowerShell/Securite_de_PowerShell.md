@@ -67,6 +67,9 @@ $ExecutionContext.SessionState.LanguageMode     # FullLanguage sans contrôle d'
 - [[Bases_de_PowerShell]]
 - [[Journaux_d_evenements_Windows]]
 - [[EDR_et_antivirus]]
+- [[PowerShell_pipeline_et_objets]]
+- [[PowerShell_variables_boucles_fonctions]]
+- [[PowerShell_erreurs_et_debogage]]
 
 ## Sources
 - [S1] *about_Logging_Windows*, Microsoft, version consultée le 2026-12-26, 2026-12-26 — https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows

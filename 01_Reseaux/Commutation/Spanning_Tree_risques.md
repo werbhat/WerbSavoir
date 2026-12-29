@@ -1,6 +1,6 @@
 ---
 id: SAV-01-007
-titre: Spanning Tree : risques
+titre: Spanning Tree - risques
 domaine: 01_Reseaux
 sous_domaine: Commutation
 niveau: Renforcé

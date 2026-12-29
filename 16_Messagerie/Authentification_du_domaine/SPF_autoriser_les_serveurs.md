@@ -1,6 +1,6 @@
 ---
 id: SAV-16-001
-titre: SPF : autoriser les serveurs d'envoi
+titre: SPF - autoriser les serveurs d'envoi
 domaine: 16_Messagerie
 sous_domaine: Authentification_du_domaine
 niveau: Essentiel

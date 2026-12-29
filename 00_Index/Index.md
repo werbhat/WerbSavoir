@@ -26,46 +26,74 @@ date_verification: 2026-12-26
 | Cryptographie et PKI | 41 | 30 | 11 |
 | Gouvernance et risques | 9 | 8 | 1 |
 | Protocoles IT | 33 | 33 | 0 |
-| Protocoles OT | 25 | 24 | 1 |
-| Guides outils | 28 | 19 | 9 |
-| Actifs industriels | 74 | 40 | 34 |
+| Protocoles OT | 25 | 25 | 0 |
+| Guides outils | 85 | 46 | 39 |
+| Actifs industriels | 74 | 41 | 33 |
 | Intelligence artificielle | 5 | 5 | 0 |
 | Messagerie | 5 | 5 | 0 |
 | Mobiles | 5 | 5 | 0 |
 | Sécurité physique | 5 | 5 | 0 |
 
-**Total : 323 fiches de contenu** (hors Index, Niveaux_et_statuts et Plan_du_recueil), dont 267 vérifiées et 56 à vérifier.
+**Total : 380 fiches de contenu** (hors Index, Niveaux_et_statuts et Plan_du_recueil), dont 296 vérifiées et 84 à vérifier.
 
 ## Points « À VÉRIFIER »
 | Fiches | Ce qui manque |
 |---|---|
-| [[Directive_NIS2]] | Texte de la loi du 23/12/2026 non lu sur Légifrance |
+| [[Directive_NIS2]] | Loi française lue dans le texte définitif du Sénat ; version du Journal officiel non comparée ; décrets attendus |
 | Les 7 fiches du sous-dossier `AD_CS` | Affirmations recoupées avec les sources ; commandes et écrans non essayés sur un Windows Server |
 | [[LDAPS_sur_Active_Directory]] | En plus : prise en compte immédiate d'un nouveau certificat du magasin *Personnel* (la page de Microsoft se contredit) |
 | [[Modeles_par_defaut_et_OID_AD_CS]] | En plus : liste des modèles publiés par défaut, sans source officielle retrouvée |
 | [[Signer_des_scripts_PowerShell]] | Partie AD CS, GPO et statut `Valid` non essayés |
 | [[Cycle_de_vie_des_certificats]], [[Renouveler_une_autorite_de_certification]], [[Revocation_CRL_et_OCSP]] | Commandes AD CS non essayées |
-| [[Guide_Windows_Server_Core]] | Exercice 1 non exécuté (aucun Windows Server disponible) ; nombre de correctifs et de redémarrages comparé à l'Expérience de bureau |
+| [[Guide_Windows_Server_Core]] | Exercice 1 non exécuté (aucun Windows Server disponible) |
 | [[Guide_Sysinternals]] | Exercice 1 non exécuté (licence à accepter, service à installer) ; blocage par Sysmon (événements 27 et 28 : deux pages de Microsoft divergent) ; liste des droits d'accès à `lsass` ; colonnes d'un vrai fichier `autorunsc -c` |
 | [[Guide_OpenVAS_Greenbone]], [[Guide_Burp_Suite]] | Exercices non exécutés (volume du flux ; conditions de l'éditeur à accepter soi-même) |
-| [[Guide_PingCastle]] | Exercice non exécuté (pas de domaine de test) ; échelle et calcul de la note globale non retrouvés dans une source |
+| [[Guide_PingCastle]] | Exercice non exécuté (pas de domaine de test) |
 | [[Guide_Autopsy]] | Partie graphique non exécutée (les commandes Sleuth Kit l'ont été) |
 | [[Guide_pfSense_et_OPNsense]], [[Guide_Nessus]] | Exercices non exécutés (pare-feu virtuel à installer, licence nominative) |
-| [[Autres_protocoles_constructeurs]] | Ports de CODESYS (autres que UDP 1740) et de GE-SRTP : documentation des fabricants non ouverte |
 | [[Guide_Splunk]] | Requêtes et exercice non exécutés (licence commerciale à accepter) |
+| [[Guide_Microsoft_Sentinel]] | Requêtes et exercice non exécutés (abonnement Azure nécessaire) |
+| [[Guide_RSAT]] | Commandes et exercice non exécutés (domaine Active Directory nécessaire) |
+| [[Guide_Centreon]] | Plateforme non installée : commandes, services et chemins des journaux non exécutés |
+| [[Guide_Pare_feu_Windows]] | Exercice non exécuté en entier (création réelle de règles, journal, priorité du blocage) |
+| [[Guide_KAPE]] | Outil non installé (licence à accepter) : commandes et exercice non exécutés |
+| [[Guide_Vim]] | Fenêtres, onglets et récupération non essayés |
+| [[Bash_processus_et_taches]] | Exécution par cron, minuteries systemd et limites de mémoire non essayées |
+| [[Bash_variables_tests_boucles]] | Ancien Bash de macOS non essayé |
+| [[Bash_redirections_et_tubes]] | Écriture avec `sudo tee` non essayée |
+| [[Bash_cut_sort_uniq_tr]] | Versions BSD de macOS et deux commandes marquées ° non essayées |
+| [[Bash_awk]] | Version BSD de macOS non essayée |
+| [[Bash_find_et_xargs]] | macOS et BSD non essayés |
+| [[PowerShell_erreurs_et_debogage]] | Débogueur et PSScriptAnalyzer non essayés |
+| [[PowerShell_filtrer_trier_regrouper]] | `Out-GridView` et le filtre de `Get-ADUser` non essayés |
+| [[PowerShell_fichiers_et_dossiers]] | PowerShell 7 sous Windows non essayé, et deux commandes marquées ° |
+| [[PowerShell_CSV_JSON_XML]] | Comportement d'Excel (séparateur, marque d'encodage) non essayé |
+| [[Bash_sed]] | Version macOS donnée d'après le manuel de FreeBSD |
+| [[Bash_grep]] | Version macOS non essayée |
+| [[Bash_cp_mv_rm]] | Commande `rename` et versions macOS non essayées |
+| [[Bash_et_Zsh_les_bases]] | Raccourcis de l'historique non essayés au clavier |
+| [[Catalogue_Outils_de_A_a_Z]] | Type et système à confirmer pour les outils non installés |
+| [[Catalogue_Pentest_AD_et_mots_de_passe]] | Outils offensifs non exécutés ; traces et numéros d'événements à confirmer sur un domaine de test |
+| [[Catalogue_Pentest_web_et_vulnerabilites]] | Seul `sslscan` a été exécuté ; systèmes pris en charge par les autres outils à confirmer |
+| [[Catalogue_Pentest_reconnaissance]] | Seul Nmap a été exécuté ; systèmes pris en charge par les autres outils à confirmer |
+| [[Catalogue_Reseau_et_diagnostic]] | Commandes marquées ° (modification du réseau, capture, Wi-Fi) non exécutées |
+| [[Catalogue_Paquets_et_administration_distante]] | Commandes marquées ° (installation, DISM, gestion à distance entre deux Windows) non exécutées |
+| [[Catalogue_Services_taches_journaux]] | Commandes marquées ° (création de services et de tâches sous Windows, export de journaux) non exécutées |
+| [[Catalogue_Comptes_et_sessions]] | Commandes marquées ° (création de comptes sous Windows, domaine) non exécutées |
+| [[Catalogue_Fichiers_disques_droits]] | Commandes marquées ° (partitions, formatage, `Set-Acl`, restauration de droits) non exécutées |
+| [[Catalogue_Systeme_et_processus]] | Commandes marquées ° (arrêt par nom, priorité, redémarrage, `sudo` Windows) non exécutées |
 | [[Siemens_S7_300]] · [[Siemens_S7_400]] | Port de débogage JTAG |
 | [[Siemens_S7_1200]] | Processeur, JTAG, envoi Syslog en G1 |
 | [[Siemens_S7_1500]] | Processeur, JTAG, blocage après échecs, en-têtes web |
 | [[Siemens_LOGO]] | Processeur, JTAG, deux attaques citées par des notes (leurres de 2017-2020, réseaux d'eau de 2021) |
-| [[Siemens_S7_200]] · [[Siemens_S7_200_SMART]] | Processeur ; pour le SMART : version la plus récente, web des versions après V2.5, zone de vente, port 20547 |
+| [[Siemens_S7_200]] · [[Siemens_S7_200_SMART]] | Processeur ; pour le SMART : version la plus récente, web des versions après V2.5, port 20547 |
 | [[Siemens_WinAC]] | WinAC MP, date d'arrêt |
-| [[Siemens_Vue_d_ensemble]] | Années de lancement de l'ET 200SP CPU, du S7-200 SMART et de WinAC ; zone de vente du SMART |
+| [[Siemens_Vue_d_ensemble]] | Années de lancement de l'ET 200SP CPU et de WinAC |
 | [[Schneider_Modicon_M221]] · [[Schneider_Modicon_M241]] · [[Schneider_Modicon_M258]] · [[Schneider_Modicon_M262]] | Port 20547 du M221 (absent des guides), anciens comptes par défaut, processeurs, HTTPS du M258 |
-| [[Schneider_Modicon_M340]] · [[Schneider_Modicon_M580]] | Système du M340 ; pour le M580 : processeur, ancien compte par défaut, port 1881, « 11 failles de Talos » |
+| [[Schneider_Modicon_M340]] · [[Schneider_Modicon_M580]] | Système du M340 ; pour le M580 : processeur, ancien compte par défaut, port 1881 |
 | [[Schneider_Modicon_Momentum]] | État d'origine de FTP et TFTP, compte par défaut |
 | [[Schneider_Modicon_Quantum]] · [[Schneider_Modicon_Premium]] · [[Schneider_TSX_Micro]] | Comptes d'origine, processeurs, système du Premium, port 20547 |
-| [[Schneider_Zelio_Logic]] | Extension des projets, code du réseau mobile, disponibilité du module Ethernet |
-| [[Schneider_Vue_d_ensemble]] | Années de lancement du TSX Micro, du MC80, des M221, M241, M251, M258, M262 et du Zelio |
+| [[Schneider_Vue_d_ensemble]] | Années de lancement du TSX Micro, du MC80, du M258 et du Zelio |
 | [[Rockwell_PLC5]] · [[Rockwell_SLC500]] | Processeur, fermeture du web et de SNMP ; pour le SLC : mot de passe du programme ; pour le PLC-5 : contrôle du micrologiciel |
 | [[Rockwell_MicroLogix_1100]] · [[Rockwell_MicroLogix_1400]] · [[Rockwell_MicroLogix_1500]] | Processeur, authentification du web, statut des 1100 et 1400, Modbus du 1100, bit de refus des connexions du 1400 |
 | [[Rockwell_Micro820]] · [[Rockwell_Micro850]] · [[Rockwell_Micro870]] | Processeur seulement |
@@ -140,17 +168,21 @@ date_verification: 2026-12-26
 - **Supervision et postes** : [[IHM_SCADA_et_historisation]] · [[Stations_d_ingenierie]]
 
 ## Guides outils, par usage
-- **Analyse reseau** : [[Guide_Wireshark]] · [[Guide_TShark]] · [[Guide_tcpdump]]
-- **Decouverte et diagnostic** : [[Guide_Nmap]] · [[Guide_nslookup_et_dig]] · [[Guide_commandes_reseau]]
-- **SIEM et journaux** : [[Guide_Wazuh]] · [[Guide_Elastic_et_Kibana]] · [[Guide_Splunk]]
-- **Detection IDS IPS** : [[Guide_Suricata]] · [[Guide_Snort]]
-- **Administration** : [[Guide_OpenSSH]] · [[Guide_PowerShell]] · [[Guide_Sysinternals]] · [[Guide_Git]] · [[Guide_Docker]] · [[Guide_Windows_Server_Core]]
-- **Supervision** : [[Guide_Zabbix]]
-- **Pare feu** : [[Guide_nftables_et_iptables]] · [[Guide_pfSense_et_OPNsense]]
-- **Vulnerabilites et audit** : [[Guide_Nessus]] · [[Guide_OpenVAS_Greenbone]] · [[Guide_PingCastle]]
-- **Forensique** : [[Guide_Volatility_3]] · [[Guide_Autopsy]]
+- **Analyse reseau** : [[Guide_Wireshark]] · [[Guide_TShark]] · [[Guide_tcpdump]] · [[Guide_Zeek]] · [[Guide_iperf3]]
+- **Decouverte et diagnostic** : [[Guide_Nmap]] · [[Guide_nslookup_et_dig]] · [[Guide_commandes_reseau]] · [[Guide_curl]] · [[Guide_netcat]] · [[Guide_MTR]]
+- **SIEM et journaux** : [[Guide_Wazuh]] · [[Guide_Elastic_et_Kibana]] · [[Guide_Splunk]] · [[Guide_Graylog]] · [[Guide_Microsoft_Sentinel]]
+- **Detection IDS IPS** : [[Guide_Suricata]] · [[Guide_Snort]] · [[Guide_YARA]] · [[Guide_Fail2ban]] · [[Guide_CrowdSec]]
+- **Administration** : [[Guide_OpenSSH]] · [[Guide_PowerShell]] · [[Guide_Sysinternals]] · [[Guide_Git]] · [[Guide_Docker]] · [[Guide_Windows_Server_Core]] · [[Guide_Ansible]] · [[Guide_tmux]] · [[Guide_PuTTY]] · [[Guide_WinSCP]] · [[Guide_RSAT]]
+- **Supervision** : [[Guide_Zabbix]] · [[Guide_Prometheus]] · [[Guide_Grafana]] · [[Guide_Centreon]] · [[Guide_GLPI]]
+- **Pare feu** : [[Guide_nftables_et_iptables]] · [[Guide_pfSense_et_OPNsense]] · [[Guide_UFW]] · [[Guide_Pare_feu_Windows]]
+- **Vulnerabilites et audit** : [[Guide_Nessus]] · [[Guide_OpenVAS_Greenbone]] · [[Guide_PingCastle]] · [[Guide_Lynis]] · [[Guide_Trivy]] · [[Guide_BloodHound]]
+- **Forensique** : [[Guide_Volatility_3]] · [[Guide_Autopsy]] · [[Guide_KAPE]] · [[Guide_Velociraptor]] · [[Guide_CyberChef]]
 - **Web et tests en lab** : [[Guide_Burp_Suite]] · [[Guide_OWASP_ZAP]]
-- **Cryptographie et secrets** : [[Guide_KeePassXC]]
+- **Cryptographie et secrets** : [[Guide_KeePassXC]] · [[Guide_GnuPG]] · [[Guide_Vault]]
+- **Catalogue Windows et Linux** : [[Catalogue_Systeme_et_processus]] · [[Catalogue_Fichiers_disques_droits]] · [[Catalogue_Comptes_et_sessions]] · [[Catalogue_Services_taches_journaux]] · [[Catalogue_Paquets_et_administration_distante]] · [[Catalogue_Reseau_et_diagnostic]] · [[Catalogue_Pentest_reconnaissance]] · [[Catalogue_Pentest_web_et_vulnerabilites]] · [[Catalogue_Pentest_AD_et_mots_de_passe]] · [[Catalogue_Outils_de_A_a_Z]]
+- **Bash et Zsh** : [[Bash_et_Zsh_les_bases]] · [[Bash_cp_mv_rm]] · [[Bash_grep]] · [[Bash_sed]] · [[Bash_find_et_xargs]] · [[Bash_awk]] · [[Bash_cut_sort_uniq_tr]] · [[Bash_redirections_et_tubes]] · [[Bash_variables_tests_boucles]] · [[Bash_processus_et_taches]]
+- **PowerShell en detail** : [[PowerShell_pipeline_et_objets]] · [[PowerShell_fichiers_et_dossiers]] · [[PowerShell_texte_et_expressions_regulieres]] · [[PowerShell_CSV_JSON_XML]] · [[PowerShell_filtrer_trier_regrouper]] · [[PowerShell_variables_boucles_fonctions]] · [[PowerShell_erreurs_et_debogage]]
+- **Vim** : [[Guide_Vim]]
 
 ## Cryptographie et PKI, par thème
 - **Fondamentaux** : [[Principes_fondamentaux_de_la_cryptographie]] · [[Chiffrement_symetrique_et_asymetrique]] · [[Fonctions_de_hachage]] · [[Signature_electronique]] · [[Generation_d_alea]] · [[Modes_de_chiffrement_et_AEAD]] · [[MAC_et_derivation_de_cles]] · [[Echange_de_cles_et_confidentialite_persistante]] · [[Protocoles_cryptographiques]] · [[Attaques_celebres_et_lecons]]

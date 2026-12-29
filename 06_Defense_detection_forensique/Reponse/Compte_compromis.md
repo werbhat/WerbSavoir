@@ -1,6 +1,6 @@
 ---
 id: SAV-06-012
-titre: Compte compromis : contenir, nettoyer, rendre l'accès
+titre: Compte compromis - contenir, nettoyer, rendre l'accès
 domaine: 06_Defense_detection_forensique
 sous_domaine: Reponse
 niveau: Renforcé

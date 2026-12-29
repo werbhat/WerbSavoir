@@ -1,6 +1,6 @@
 ---
 id: SAV-11-022
-titre: SMB : sécurité
+titre: SMB - sécurité
 domaine: 11_Protocoles_IT
 sous_domaine: Fichiers/SMB
 niveau: Renforcé

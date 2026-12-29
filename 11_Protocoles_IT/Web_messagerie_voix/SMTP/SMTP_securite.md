@@ -1,6 +1,6 @@
 ---
 id: SAV-11-028
-titre: SMTP : sécurité
+titre: SMTP - sécurité
 domaine: 11_Protocoles_IT
 sous_domaine: Web_messagerie_voix/SMTP
 niveau: Renforcé

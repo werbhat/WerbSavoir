@@ -1,6 +1,6 @@
 ---
 id: SAV-14-055
-titre: Havex et Dragonfly, 2013-2014 : l'espionnage par les sites des fournisseurs
+titre: Havex et Dragonfly, 2013-2014 - l'espionnage par les sites des fournisseurs
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Essentiel

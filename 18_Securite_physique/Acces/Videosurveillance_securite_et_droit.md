@@ -1,6 +1,6 @@
 ---
 id: SAV-18-003
-titre: Vidéosurveillance : sécurité et droit
+titre: Vidéosurveillance - sécurité et droit
 domaine: 18_Securite_physique
 sous_domaine: Acces
 niveau: Essentiel

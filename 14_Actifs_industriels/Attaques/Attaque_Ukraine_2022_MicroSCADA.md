@@ -1,6 +1,6 @@
 ---
 id: SAV-14-069
-titre: Ukraine, octobre 2022 : couper le courant avec les outils déjà installés
+titre: Ukraine, octobre 2022 - couper le courant avec les outils déjà installés
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Renforcé

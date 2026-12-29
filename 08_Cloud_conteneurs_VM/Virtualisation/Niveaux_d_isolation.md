@@ -1,6 +1,6 @@
 ---
 id: SAV-08-007
-titre: Niveaux d'isolation : ce qui sépare vraiment
+titre: Niveaux d'isolation - ce qui sépare vraiment
 domaine: 08_Cloud_conteneurs_VM
 sous_domaine: Virtualisation
 niveau: Renforcé

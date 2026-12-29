@@ -80,6 +80,7 @@ Get-HotFix | Sort-Object InstalledOn | Select-Object -Last 5
 - [[EDR_et_antivirus]]
 - [[BitLocker]]
 - [[GPO_de_securite]]
+- [[Guide_Pare_feu_Windows]]
 
 ## Sources
 - [S1] *Guide d'hygiène informatique*, ANSSI, version 2.0, 2017-09 — https://messervices.cyber.gouv.fr/documents-guides/guide_hygiene_informatique_anssi.pdf

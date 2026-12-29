@@ -1,13 +1,13 @@
 ---
 id: SAV-13-022
-titre: "PingCastle : guide et aide-mémoire"
+titre: "PingCastle - guide et aide-mémoire"
 domaine: 13_Guides_outils
 sous_domaine: Vulnerabilites_et_audit
 niveau: Renforcé
 public: technicien
 statut: À vérifier
 version: 0.9
-date_verification: 2026-12-26
+date_verification: 2026-12-27
 sources:
   - titre: "PingCastle - README"
     organisme: Netwrix
@@ -39,6 +39,11 @@ sources:
     version: "4.1.3"
     date: 2026-12-15
     url: https://github.com/netwrix/pingcastle/releases/tag/4.1.3
+  - titre: "PingCastle - ReportRiskControls.cs (calcul affiché dans le rapport)"
+    organisme: Netwrix
+    version: "branche master"
+    date: 2026-12-27
+    url: https://raw.githubusercontent.com/netwrix/pingcastle/master/PingCastleCommon/Report/ReportRiskControls.cs
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # PingCastle : guide et aide-mémoire
@@ -65,7 +70,7 @@ sources:
 | *Trusts* | Relations d'approbation | `T-SIDFiltering`, `T-Inactive` |
 | *Anomalies* | Réglages faibles, certificats, sauvegarde | `A-LAPS`, `A-Krbtgt` |
 
-La note globale est celle du **plus mauvais** des quatre axes : corriger trois axes sur quatre ne la fait pas bouger. **À VÉRIFIER** : l'échelle de 0 à 100 et cette règle de calcul n'ont pas été retrouvées dans les pages ouvertes.
+La note globale va de 0 à 100, et **plus elle est basse, mieux c'est** [S7]. C'est celle du **plus mauvais** des quatre axes, chacun plafonné à 100 [S7] : corriger les trois autres ne la fait pas bouger.
 
 À côté de la note, une **maturité de 1 à 5**, inspirée du modèle CMMI [S4]. De nombreuses règles renvoient aux points de contrôle Active Directory de l'ANSSI [S3].
 
@@ -202,6 +207,8 @@ Un compte ordinaire voit **tout ce que voit le rapport** : un attaquant ayant pi
 - [[Comptes_locaux_et_LAPS]]
 - [[Durcissement_AD_CS]]
 - [[Guide_PowerShell]]
+- [[Guide_BloodHound]]
+- [[Catalogue_Pentest_AD_et_mots_de_passe]]
 
 ## Sources
 - [S1] *PingCastle - README*, Netwrix, version page consultée, 2026-12-26 — https://github.com/netwrix/pingcastle
@@ -210,3 +217,4 @@ Un compte ordinaire voit **tout ce que voit le rapport** : un attaquant ayant pi
 - [S4] *PingCastle - Methodology*, PingCastle, version page consultée, 2026-12-26 — https://www.pingcastle.com/methodology/
 - [S5] *PingCastle - Download et FAQ*, PingCastle, version page consultée, 2026-12-26 — https://www.pingcastle.com/download/
 - [S6] *PingCastle 4.1.3 - publication*, Netwrix, version 4.1.3, 2026-12-15 — https://github.com/netwrix/pingcastle/releases/tag/4.1.3
+- [S7] *PingCastle - ReportRiskControls.cs (calcul affiché dans le rapport)*, Netwrix, version branche master, 2026-12-27 — https://raw.githubusercontent.com/netwrix/pingcastle/master/PingCastleCommon/Report/ReportRiskControls.cs

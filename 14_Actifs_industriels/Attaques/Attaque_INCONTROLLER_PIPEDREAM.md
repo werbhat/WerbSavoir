@@ -1,6 +1,6 @@
 ---
 id: SAV-14-068
-titre: INCONTROLLER (PIPEDREAM), 2022 : la boîte à outils découverte à temps
+titre: INCONTROLLER (PIPEDREAM), 2022 - la boîte à outils découverte à temps
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Renforcé

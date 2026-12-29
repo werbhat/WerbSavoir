@@ -66,6 +66,7 @@ Get-LocalGroupMember -SID S-1-5-32-544
 - [[Modele_d_administration_en_niveaux]]
 - [[Durcissement_d_un_poste_Windows]]
 - [[GPO_de_securite]]
+- [[Catalogue_Comptes_et_sessions]]
 
 ## Sources
 - [S1] *Windows LAPS overview*, Microsoft, version consultée le 2026-12-26, 2026-12-26 — https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview

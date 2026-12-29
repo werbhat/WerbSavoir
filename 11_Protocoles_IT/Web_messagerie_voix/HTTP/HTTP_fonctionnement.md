@@ -1,6 +1,6 @@
 ---
 id: SAV-11-025
-titre: HTTP : fonctionnement
+titre: HTTP - fonctionnement
 domaine: 11_Protocoles_IT
 sous_domaine: Web_messagerie_voix/HTTP
 niveau: Essentiel

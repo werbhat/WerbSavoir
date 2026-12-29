@@ -1,6 +1,6 @@
 ---
 id: SAV-14-075
-titre: Pologne, 29 décembre 2025 : trente parcs éoliens et solaires sabotés le même jour
+titre: Pologne, 29 décembre 2025 - trente parcs éoliens et solaires sabotés le même jour
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Renforcé

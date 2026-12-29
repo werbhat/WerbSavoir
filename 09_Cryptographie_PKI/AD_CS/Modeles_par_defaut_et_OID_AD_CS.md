@@ -1,6 +1,6 @@
 ---
 id: SAV-09-039
-titre: AD CS : modèles par défaut et OID
+titre: AD CS - modèles par défaut et OID
 domaine: 09_Cryptographie_PKI
 sous_domaine: AD_CS
 niveau: Renforcé

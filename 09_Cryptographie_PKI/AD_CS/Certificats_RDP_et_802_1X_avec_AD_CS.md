@@ -1,6 +1,6 @@
 ---
 id: SAV-09-040
-titre: AD CS en pratique : certificats RDP et 802.1X
+titre: AD CS en pratique - certificats RDP et 802.1X
 domaine: 09_Cryptographie_PKI
 sous_domaine: AD_CS
 niveau: Renforcé

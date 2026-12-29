@@ -1,6 +1,6 @@
 ---
 id: SAV-01-009
-titre: NAT : traduction d'adresses
+titre: NAT traduction d'adresses
 domaine: 01_Reseaux
 sous_domaine: Routage_filtrage
 niveau: Essentiel

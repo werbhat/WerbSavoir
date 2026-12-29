@@ -1,6 +1,6 @@
 ---
 id: SAV-15-005
-titre: Utiliser l'IA au travail : données, règles, loi
+titre: Utiliser l'IA au travail - données, règles, loi
 domaine: 15_Intelligence_artificielle
 sous_domaine: Usages
 niveau: Essentiel

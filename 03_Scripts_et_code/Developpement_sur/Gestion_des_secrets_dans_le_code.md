@@ -58,6 +58,8 @@ grep -rnE "(API_KEY|SECRET|PASSWORD|TOKEN)[A-Z_]* *= *['\"][^'\"]{8,}" proj
 - [[Comptes_a_privileges]]
 - [[Protection_et_rotation_des_cles]]
 - [[Systemd_durcissement_des_services]]
+- [[Guide_Vault]]
+- [[PowerShell_variables_boucles_fonctions]]
 
 ## Sources
 - [S1] *Secrets Management Cheat Sheet*, OWASP, version consultée le 2026-12-26, 2026-12-26 — https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html

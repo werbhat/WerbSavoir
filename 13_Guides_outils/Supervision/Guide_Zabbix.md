@@ -1,6 +1,6 @@
 ---
 id: SAV-13-017
-titre: "Zabbix : guide et aide-mémoire"
+titre: "Zabbix - guide et aide-mémoire"
 domaine: 13_Guides_outils
 sous_domaine: Supervision
 niveau: Renforcé
@@ -243,6 +243,9 @@ problèmes : ['Service arrêté']
 - [[Journalisation_et_centralisation]]
 - [[Guide_commandes_reseau]]
 - [[Guide_Docker]]
+- [[Guide_Prometheus]]
+- [[Guide_Centreon]]
+- [[Guide_Grafana]]
 
 ## Sources
 - [S1] *Trigger expression*, Zabbix, version 8.0, 2026-12-26 — https://www.zabbix.com/documentation/current/en/manual/config/triggers/expression

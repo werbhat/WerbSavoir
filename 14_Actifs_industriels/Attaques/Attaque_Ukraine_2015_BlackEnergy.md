@@ -1,6 +1,6 @@
 ---
 id: SAV-14-057
-titre: Ukraine, 23 décembre 2015 : la première coupure de courant par cyberattaque
+titre: Ukraine, 23 décembre 2015 - la première coupure de courant par cyberattaque
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Essentiel

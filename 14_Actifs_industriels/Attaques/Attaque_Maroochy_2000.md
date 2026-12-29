@@ -1,6 +1,6 @@
 ---
 id: SAV-14-053
-titre: Maroochy, 2000 : le sabotage radio d'un réseau d'eaux usées
+titre: Maroochy, 2000 - le sabotage radio d'un réseau d'eaux usées
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Essentiel

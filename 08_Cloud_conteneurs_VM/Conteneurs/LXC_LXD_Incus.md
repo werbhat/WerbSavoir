@@ -1,6 +1,6 @@
 ---
 id: SAV-08-008
-titre: LXC, LXD et Incus : fonctionnement et durcissement
+titre: LXC, LXD et Incus - fonctionnement et durcissement
 domaine: 08_Cloud_conteneurs_VM
 sous_domaine: Conteneurs
 niveau: Renforcé

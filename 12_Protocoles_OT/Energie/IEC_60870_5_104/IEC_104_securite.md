@@ -1,6 +1,6 @@
 ---
 id: SAV-12-020
-titre: IEC 60870-5-104 : sécurité
+titre: IEC 60870-5-104 - sécurité
 domaine: 12_Protocoles_OT
 sous_domaine: Energie/IEC_60870_5_104
 niveau: Élevé

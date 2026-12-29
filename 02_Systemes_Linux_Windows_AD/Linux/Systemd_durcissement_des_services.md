@@ -1,6 +1,6 @@
 ---
 id: SAV-02-015
-titre: systemd : enfermer un service
+titre: systemd - enfermer un service
 domaine: 02_Systemes_Linux_Windows_AD
 sous_domaine: Linux
 niveau: Renforcé
@@ -426,6 +426,8 @@ Exercice exécuté le 2026-12-27 dans une machine virtuelle Debian 13 (systemd 2
 - [[Gestion_d_un_incident]]
 - [[Gestion_des_secrets_dans_le_code]]
 - [[Journalisation_Linux]]
+- [[Catalogue_Services_taches_journaux]]
+- [[Bash_processus_et_taches]]
 
 ## Sources
 - [S1] *systemd.unit(5)*, systemd (projet), version 263, 2026-12-27 — https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html

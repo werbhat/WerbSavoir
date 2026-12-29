@@ -1,6 +1,6 @@
 ---
 id: SAV-09-019
-titre: Révoquer un certificat : CRL et OCSP
+titre: Révoquer un certificat - CRL et OCSP
 domaine: 09_Cryptographie_PKI
 sous_domaine: PKI
 niveau: Renforcé

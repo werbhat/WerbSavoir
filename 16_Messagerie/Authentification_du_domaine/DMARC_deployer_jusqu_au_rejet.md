@@ -1,6 +1,6 @@
 ---
 id: SAV-16-003
-titre: DMARC : déployer jusqu'au rejet
+titre: DMARC - déployer jusqu'au rejet
 domaine: 16_Messagerie
 sous_domaine: Authentification_du_domaine
 niveau: Renforcé

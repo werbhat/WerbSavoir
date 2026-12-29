@@ -1,6 +1,6 @@
 ---
 id: SAV-13-006
-titre: "Commandes réseau Windows et Linux : guide et aide-mémoire"
+titre: "Commandes réseau Windows et Linux - guide et aide-mémoire"
 domaine: 13_Guides_outils
 sous_domaine: Decouverte_et_diagnostic
 niveau: Essentiel
@@ -567,6 +567,12 @@ LISTEN 0 128 0.0.0.0:9000
 - [[Adressage_IPv4_et_sous_reseaux]]
 - [[DHCP]]
 - [[Bases_de_PowerShell]]
+- [[Guide_MTR]]
+- [[Guide_netcat]]
+- [[Guide_curl]]
+- [[Guide_iperf3]]
+- [[Catalogue_Systeme_et_processus]]
+- [[Catalogue_Reseau_et_diagnostic]]
 
 ## Sources
 - [S1] *ipconfig*, Microsoft Learn, version page consultée, 2026-12-26 — https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig

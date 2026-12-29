@@ -1,6 +1,6 @@
 ---
 id: SAV-14-067
-titre: Industroyer2, avril 2022 : l'attaque déjouée
+titre: Industroyer2, avril 2022 - l'attaque déjouée
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Renforcé

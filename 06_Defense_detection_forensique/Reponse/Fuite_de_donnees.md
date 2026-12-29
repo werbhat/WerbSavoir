@@ -1,6 +1,6 @@
 ---
 id: SAV-06-014
-titre: Fuite de données : mesurer, notifier, informer
+titre: Fuite de données - mesurer, notifier, informer
 domaine: 06_Defense_detection_forensique
 sous_domaine: Reponse
 niveau: Renforcé

@@ -1,6 +1,6 @@
 ---
 id: SAV-14-066
-titre: AcidRain et KA-SAT, 2022 : des éoliennes rendues muettes par satellite
+titre: AcidRain et KA-SAT, 2022 - des éoliennes rendues muettes par satellite
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Renforcé

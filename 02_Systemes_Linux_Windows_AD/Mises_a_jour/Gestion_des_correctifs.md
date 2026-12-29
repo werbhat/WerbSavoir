@@ -63,6 +63,8 @@ apt list --upgradable
 - [[Fin_de_support_et_obsolescence]]
 - [[Dependances_et_chaine_d_approvisionnement]]
 - [[Durcissement_d_un_serveur_Linux]]
+- [[Guide_GLPI]]
+- [[Catalogue_Paquets_et_administration_distante]]
 
 ## Sources
 - [S1] *Guide d'hygiène informatique*, ANSSI, version 2.0, 2017-09 — https://messervices.cyber.gouv.fr/documents-guides/guide_hygiene_informatique_anssi.pdf

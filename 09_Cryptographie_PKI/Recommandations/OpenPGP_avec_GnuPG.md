@@ -1,6 +1,6 @@
 ---
 id: SAV-09-015
-titre: OpenPGP avec GnuPG : chiffrer et signer des fichiers
+titre: OpenPGP avec GnuPG - chiffrer et signer des fichiers
 domaine: 09_Cryptographie_PKI
 sous_domaine: Recommandations
 niveau: Essentiel
@@ -189,6 +189,7 @@ Exercice exécuté dans un conteneur Debian le 2026-12-26.
 - [[Chiffrement_symetrique_et_asymetrique]]
 - [[Signature_de_code_et_horodatage]]
 - [[Chiffrement_des_donnees_au_repos]]
+- [[Guide_GnuPG]]
 
 ## Sources
 - [S1] *RFC 9580 - OpenPGP*, IETF, version Standards Track, 2024-07 — https://www.rfc-editor.org/rfc/rfc9580.txt

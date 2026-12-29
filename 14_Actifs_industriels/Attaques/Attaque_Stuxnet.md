@@ -1,6 +1,6 @@
 ---
 id: SAV-14-054
-titre: Stuxnet, 2010 : le ver qui sabotait des centrifugeuses
+titre: Stuxnet, 2010 - le ver qui sabotait des centrifugeuses
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Essentiel

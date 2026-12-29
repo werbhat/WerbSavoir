@@ -1,6 +1,6 @@
 ---
 id: SAV-06-015
-titre: Règles Sigma : écrire, tester, convertir
+titre: Règles Sigma - écrire, tester, convertir
 domaine: 06_Defense_detection_forensique
 sous_domaine: Detection
 niveau: Renforcé
@@ -443,6 +443,7 @@ Exercice exécuté avec sigma-cli 4.2.0 et pySigma 2.5.0. Les requêtes produite
 - [[Guide_Sysinternals]]
 - [[Compte_compromis]]
 - [[Repondre_a_un_rancongiciel]]
+- [[Guide_YARA]]
 
 ## Sources
 - [S1] *Sigma, dépôt principal des règles*, SigmaHQ (projet), version consultée le 2026-12-27, 2026-12-27 — https://raw.githubusercontent.com/SigmaHQ/sigma/master/README.md

@@ -69,6 +69,8 @@ sshd -t && sshd -T | grep -E "^(permitrootlogin|passwordauthentication|x11forwar
 - [[Bastion_d_administration]]
 - [[Durcissement_d_un_serveur_Linux]]
 - [[Tailles_de_cles_et_algorithmes]]
+- [[Guide_PuTTY]]
+- [[Bash_sed]]
 
 ## Sources
 - [S1] *Recommandations pour un usage sécurisé d'(Open)SSH (DAT-NT-007)*, ANSSI, version 1.3, 2015-08-17 — https://messervices.cyber.gouv.fr/documents-guides/NT_OpenSSH.pdf

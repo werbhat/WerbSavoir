@@ -1,6 +1,6 @@
 ---
 id: SAV-13-021
-titre: "OpenVAS et Greenbone : guide et aide-mémoire"
+titre: "OpenVAS et Greenbone - guide et aide-mémoire"
 domaine: 13_Guides_outils
 sous_domaine: Vulnerabilites_et_audit
 niveau: Renforcé

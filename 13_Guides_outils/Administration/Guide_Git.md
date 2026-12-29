@@ -1,6 +1,6 @@
 ---
 id: SAV-13-015
-titre: "Git : guide et aide-mémoire"
+titre: "Git - guide et aide-mémoire"
 domaine: 13_Guides_outils
 sous_domaine: Administration
 niveau: Essentiel
@@ -554,6 +554,8 @@ commits : 6 ici, 6 là-bas
 - [[Revue_de_code_securite]]
 - [[Bases_de_Bash]]
 - [[Guide_OpenSSH]]
+- [[Guide_Ansible]]
+- [[Guide_Vim]]
 
 ## Sources
 - [S1] *git-restore*, Git, version page consultée, 2026-12-26 — https://git-scm.com/docs/git-restore

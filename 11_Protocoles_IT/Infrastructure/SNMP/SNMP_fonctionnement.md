@@ -1,6 +1,6 @@
 ---
 id: SAV-11-009
-titre: SNMP : fonctionnement
+titre: SNMP - fonctionnement
 domaine: 11_Protocoles_IT
 sous_domaine: Infrastructure/SNMP
 niveau: Essentiel

@@ -1,6 +1,6 @@
 ---
 id: SAV-09-025
-titre: Durcir AD CS : les failles de configuration ESC
+titre: Durcir AD CS - les failles de configuration ESC
 domaine: 09_Cryptographie_PKI
 sous_domaine: AD_CS
 niveau: Élevé

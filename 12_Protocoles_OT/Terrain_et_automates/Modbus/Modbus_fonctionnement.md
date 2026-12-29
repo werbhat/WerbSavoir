@@ -1,6 +1,6 @@
 ---
 id: SAV-12-002
-titre: Modbus : fonctionnement et trames
+titre: Modbus - fonctionnement et trames
 domaine: 12_Protocoles_OT
 sous_domaine: Terrain_et_automates/Modbus
 niveau: Essentiel

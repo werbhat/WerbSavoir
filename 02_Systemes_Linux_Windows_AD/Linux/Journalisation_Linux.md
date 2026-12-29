@@ -83,6 +83,9 @@ sudo journalctl --verify | tail -2; journalctl --disk-usage
 - [[SELinux]]
 - [[AppArmor]]
 - [[Systemd_durcissement_des_services]]
+- [[Catalogue_Services_taches_journaux]]
+- [[Bash_grep]]
+- [[Bash_awk]]
 
 ## Sources
 - [S1] *Recommandations de configuration d'un système GNU/Linux (ANSSI-BP-028)*, ANSSI, version 2.0, 2022-10-03 — https://messervices.cyber.gouv.fr/documents-guides/fr_np_linux_configuration-v2.0.pdf

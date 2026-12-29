@@ -376,6 +376,7 @@ Exercice exécuté dans un conteneur Debian le 2026-12-26.
 - [[OpenPGP_avec_GnuPG]]
 - [[Dependances_et_chaine_d_approvisionnement]]
 - [[Signature_electronique]]
+- [[Guide_GnuPG]]
 
 ## Sources
 - [S1] *ssh-keygen(1)*, OpenBSD, version page consultée, 2026-12-26 — https://man.openbsd.org/ssh-keygen.1

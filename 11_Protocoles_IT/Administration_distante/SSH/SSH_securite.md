@@ -1,6 +1,6 @@
 ---
 id: SAV-11-017
-titre: SSH : sécurité du protocole
+titre: SSH - sécurité du protocole
 domaine: 11_Protocoles_IT
 sous_domaine: Administration_distante/SSH
 niveau: Renforcé

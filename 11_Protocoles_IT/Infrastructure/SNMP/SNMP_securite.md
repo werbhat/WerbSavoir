@@ -1,6 +1,6 @@
 ---
 id: SAV-11-010
-titre: SNMP : sécurité
+titre: SNMP - sécurité
 domaine: 11_Protocoles_IT
 sous_domaine: Infrastructure/SNMP
 niveau: Renforcé
@@ -221,6 +221,7 @@ supervision	get-response 1.3.6.1.2.1.1.5.0
 - [[Guide_Zabbix]]
 - [[Modele_d_administration_en_niveaux]]
 - [[Pare_feu_principes_et_regles]]
+- [[Guide_Centreon]]
 
 ## Sources
 - [S1] *RFC 3411 - An Architecture for Describing SNMP Management Frameworks*, IETF, version STD 62, 2002-12 — https://www.rfc-editor.org/rfc/rfc3411.txt

@@ -68,6 +68,8 @@ awk '/Failed password/{f[$NF]++} /Accepted password/{if (f[$NF]>=5) print "ALERT
 - [[Journalisation_et_centralisation]]
 - [[MITRE_ATT_CK]]
 - [[Gestion_d_un_incident]]
+- [[Guide_Graylog]]
+- [[Guide_Microsoft_Sentinel]]
 
 ## Sources
 - [S1] *Recommandations de sécurité pour l'architecture d'un système de journalisation (ANSSI-PA-012)*, ANSSI, version 2.0, 2022-01-28 — https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_securite_architecture_systeme_journalisation.pdf

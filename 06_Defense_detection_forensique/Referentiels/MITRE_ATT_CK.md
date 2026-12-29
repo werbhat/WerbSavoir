@@ -1,6 +1,6 @@
 ---
 id: SAV-06-010
-titre: MITRE ATT&CK : utiliser la matrice
+titre: MITRE ATT&CK - utiliser la matrice
 domaine: 06_Defense_detection_forensique
 sous_domaine: Referentiels
 niveau: Renforcé

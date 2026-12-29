@@ -1,6 +1,6 @@
 ---
 id: SAV-12-006
-titre: OPC UA : fonctionnement et modèle de données
+titre: OPC UA - fonctionnement et modèle de données
 domaine: 12_Protocoles_OT
 sous_domaine: Supervision_et_echanges/OPC_UA
 niveau: Essentiel

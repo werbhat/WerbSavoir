@@ -67,6 +67,14 @@ bash t.sh proj
 ## Fiches liées
 - [[Python_pour_l_automatisation]]
 - [[Injections_SQL_et_commandes]]
+- [[Catalogue_Systeme_et_processus]]
+- [[Bash_et_Zsh_les_bases]]
+- [[Bash_cp_mv_rm]]
+- [[Bash_grep]]
+- [[Bash_sed]]
+- [[Bash_redirections_et_tubes]]
+- [[Bash_variables_tests_boucles]]
+- [[Bash_processus_et_taches]]
 
 ## Sources
 - [S1] *OS Command Injection Defense Cheat Sheet*, OWASP, version consultée le 2026-12-26, 2026-12-26 — https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html

@@ -1,6 +1,6 @@
 ---
 id: SAV-01-017
-titre: Wi-Fi : WPA2, WPA3 et 802.1X
+titre: Wi-Fi - WPA2, WPA3 et 802.1X
 domaine: 01_Reseaux
 sous_domaine: Sans_fil
 niveau: Essentiel

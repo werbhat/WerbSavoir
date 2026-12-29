@@ -1,6 +1,6 @@
 ---
 id: SAV-09-032
-titre: Protocoles cryptographiques : TLS, SSH, IPsec, Kerberos, Wi-Fi
+titre: Protocoles cryptographiques - TLS, SSH, IPsec, Kerberos, Wi-Fi
 domaine: 09_Cryptographie_PKI
 sous_domaine: Fondamentaux
 niveau: Renforcé

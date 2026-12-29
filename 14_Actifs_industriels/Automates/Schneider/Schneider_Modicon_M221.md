@@ -139,6 +139,11 @@ sources:
     version: "Rev. 3"
     date: 2023-09-28
     url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-82r3.pdf
+  - titre: "Talos experts found 11 flaws in Schneider Electric Modicon Controllers"
+    organisme: Security Affairs
+    version: "article, source secondaire"
+    date: 2019-10-14
+    url: https://securityaffairs.com/92456/hacking/schneider-electric-modicon-flaws.html
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Schneider Modicon M221
@@ -281,7 +286,7 @@ Des notes les citent pour le M221 : c'est une erreur. « TFTP activé par défau
 | 2017 | Clé fixe et mot de passe rendu par le port 502 [S3] | Recherche publiée |
 | 2018 | Rejeu et remplacement du mot de passe [S5] | Recherche publiée |
 | 2020 | Chiffrement et empreinte cassés [S15] | Recherche publiée |
-| 2019-2020 | « 11 failles Modicon » de Cisco Talos | Notes : « dont le M221 ». Les CVE lues visent M340 et M580 : « À VÉRIFIER » |
+| 2019-2020 | « 11 failles Modicon » de Cisco Talos | **M221 absent de la liste**, contrairement à des notes : M580, M340, Quantum, Premium, BMENOC, BMxCRA et 140CRA [S27] |
 | Permanent | Balayages automatiques du port 502 sur Internet | Tout automate exposé est trouvé |
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
@@ -444,3 +449,4 @@ Données **fictives**.
 - [S24] *Iranian-Affiliated Cyber Actors Exploit Programmable Logic Controllers Across US Critical Infrastructure (AA26-097A)*, CISA, FBI, NSA et autres, version mise à jour du 2026-07-22, 2026-04-07 — https://www.cisa.gov/news-events/cybersecurity-advisories/aa26-097a
 - [S25] *ISA/IEC 62443 Series of Standards*, ISA, version page consultée, 2026-12-26 — https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards
 - [S26] *Guide to Operational Technology (OT) Security (SP 800-82 Rev. 3)*, NIST, version Rev. 3, 2023-09-28 — https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-82r3.pdf
+- [S27] *Talos experts found 11 flaws in Schneider Electric Modicon Controllers*, Security Affairs, version article, source secondaire, 2019-10-14 — https://securityaffairs.com/92456/hacking/schneider-electric-modicon-flaws.html

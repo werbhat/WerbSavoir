@@ -1,6 +1,6 @@
 ---
 id: SAV-11-021
-titre: SMB : fonctionnement
+titre: SMB - fonctionnement
 domaine: 11_Protocoles_IT
 sous_domaine: Fichiers/SMB
 niveau: Essentiel

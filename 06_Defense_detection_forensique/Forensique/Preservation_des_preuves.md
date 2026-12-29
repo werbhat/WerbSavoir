@@ -71,6 +71,8 @@ sha256sum copie.img; cat disque.sha256
 - [[Repondre_a_un_rancongiciel]]
 - [[Analyse_de_la_memoire_et_du_disque]]
 - [[Gestion_d_un_incident]]
+- [[Guide_KAPE]]
+- [[Guide_Velociraptor]]
 
 ## Sources
 - [S1] *RFC 3227 - Guidelines for Evidence Collection and Archiving*, IETF, version BCP 55, 2002-02 — https://www.rfc-editor.org/rfc/rfc3227.txt

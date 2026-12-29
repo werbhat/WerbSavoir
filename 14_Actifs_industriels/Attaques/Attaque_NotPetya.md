@@ -1,6 +1,6 @@
 ---
 id: SAV-14-060
-titre: NotPetya, juin 2017 : le faux rançongiciel qui a arrêté des usines
+titre: NotPetya, juin 2017 - le faux rançongiciel qui a arrêté des usines
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Essentiel

@@ -2,7 +2,7 @@ WerbSavoir – Développé par @WerbHat
 
 Ce dépôt contient deux types d'œuvres, sous deux licences.
 
-1. CONTENU (fiches Markdown, index, images, dossiers 00_Index à 10_Gouvernance_risques, assets/)
+1. CONTENU (fiches Markdown, index, images, dossiers 00_Index à 18_Securite_physique, assets/)
 
    Licence Creative Commons Attribution – Partage dans les mêmes conditions 4.0 International (CC BY-SA 4.0).
    Résumé : https://creativecommons.org/licenses/by-sa/4.0/deed.fr
@@ -12,7 +12,12 @@ Ce dépôt contient deux types d'œuvres, sous deux licences.
    Les documents cités en source (ANSSI, NIST, IETF, OWASP, MITRE, CIS, éditeurs) restent soumis à leurs propres conditions ;
    les fiches les résument et les citent sans les reproduire.
 
-2. CODE (outils/, WerbSavoir.html et ses sources)
+2. CODE (outils/, tests/, sources/ et WerbSavoir.html)
+
+   Licence MIT, texte ci-dessous. Exception : les bibliothèques tierces de sources/vendor/, aussi intégrées à WerbSavoir.html,
+   gardent leur propre licence :
+   - Highlight.js : BSD 3-Clause (sources/vendor/LICENSE-highlightjs.txt)
+   - Mermaid : MIT (sources/vendor/LICENSE-mermaid.txt)
 
 MIT License
 

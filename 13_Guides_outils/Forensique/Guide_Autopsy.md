@@ -1,6 +1,6 @@
 ---
 id: SAV-13-024
-titre: "Autopsy et The Sleuth Kit : guide et aide-mémoire"
+titre: "Autopsy et The Sleuth Kit - guide et aide-mémoire"
 domaine: 13_Guides_outils
 sous_domaine: Forensique
 niveau: Renforcé
@@ -267,6 +267,9 @@ disque.dd: OK
 - [[Preservation_des_preuves]]
 - [[Guide_Volatility_3]]
 - [[Guide_Sysinternals]]
+- [[Guide_KAPE]]
+- [[Guide_Velociraptor]]
+- [[Guide_CyberChef]]
 
 ## Sources
 - [S1] *Autopsy - site officiel*, Sleuth Kit Labs, version page consultée, 2026-12-26 — https://www.autopsy.com/

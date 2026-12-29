@@ -1,6 +1,6 @@
 ---
 id: SAV-13-012
-titre: "OpenSSH : guide et aide-mémoire"
+titre: "OpenSSH - guide et aide-mémoire"
 domaine: 13_Guides_outils
 sous_domaine: Administration
 niveau: Essentiel
@@ -557,6 +557,12 @@ drop connection #0 from [10.10.0.1]:47678 on [10.10.0.2]:22 penalty: failed auth
 - [[Tailles_de_cles_et_algorithmes]]
 - [[Guide_commandes_reseau]]
 - [[Durcissement_d_un_serveur_Linux]]
+- [[Guide_Fail2ban]]
+- [[Guide_PuTTY]]
+- [[Guide_WinSCP]]
+- [[Guide_tmux]]
+- [[Guide_Ansible]]
+- [[Catalogue_Paquets_et_administration_distante]]
 
 ## Sources
 - [S1] *ssh(1)*, OpenBSD, version page consultée, 2026-12-26 — https://man.openbsd.org/ssh.1

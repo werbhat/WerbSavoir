@@ -1,6 +1,6 @@
 ---
 id: SAV-12-011
-titre: Liaisons série : UART, RS-232, RS-422, RS-485
+titre: Liaisons série - UART, RS-232, RS-422, RS-485
 domaine: 12_Protocoles_OT
 sous_domaine: Vue_d_ensemble
 niveau: Essentiel

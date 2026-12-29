@@ -1,6 +1,6 @@
 ---
 id: SAV-12-009
-titre: PROFINET : sécurité et cloisonnement de cellule
+titre: PROFINET - sécurité et cloisonnement de cellule
 domaine: 12_Protocoles_OT
 sous_domaine: Terrain_et_automates/PROFINET
 niveau: Renforcé

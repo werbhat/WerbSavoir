@@ -1,6 +1,6 @@
 ---
 id: SAV-11-013
-titre: LDAP : sécurité
+titre: LDAP - sécurité
 domaine: 11_Protocoles_IT
 sous_domaine: Annuaire_authentification/LDAP
 niveau: Renforcé

@@ -1,6 +1,6 @@
 ---
 id: SAV-13-018
-titre: "nftables et iptables : guide et aide-mémoire"
+titre: "nftables et iptables - guide et aide-mémoire"
 domaine: 13_Guides_outils
 sous_domaine: Pare_feu
 niveau: Renforcé
@@ -466,6 +466,9 @@ into:
 - [[Durcissement_d_un_serveur_Linux]]
 - [[Guide_pfSense_et_OPNsense]]
 - [[Guide_Docker]]
+- [[Guide_Fail2ban]]
+- [[Guide_CrowdSec]]
+- [[Guide_UFW]]
 
 ## Sources
 - [S1] *nft - manuel*, Netfilter, version page consultée, 2026-12-26 — https://www.netfilter.org/projects/nftables/manpage.html

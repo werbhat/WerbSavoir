@@ -55,6 +55,7 @@ Tenir l'inventaire des systèmes et applications avec leurs dates de fin de supp
 ## Fiches liées
 - [[Gestion_des_correctifs]]
 - [[Segmentation_et_zones]]
+- [[Guide_GLPI]]
 
 ## Sources
 - [S1] *Guide d'hygiène informatique*, ANSSI, version 2.0, 2017-09 — https://messervices.cyber.gouv.fr/documents-guides/guide_hygiene_informatique_anssi.pdf

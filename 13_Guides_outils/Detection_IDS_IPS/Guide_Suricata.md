@@ -1,6 +1,6 @@
 ---
 id: SAV-13-010
-titre: "Suricata : guide et aide-mémoire des règles"
+titre: "Suricata - guide et aide-mémoire des règles"
 domaine: 13_Guides_outils
 sous_domaine: Detection_IDS_IPS
 niveau: Renforcé
@@ -552,6 +552,8 @@ POST	/depot	image/jpeg	60000
 - [[SIEM_et_cas_d_usage]]
 - [[Segmentation_et_zones]]
 - [[Guide_Wazuh]]
+- [[Guide_Zeek]]
+- [[Guide_CrowdSec]]
 
 ## Sources
 - [S1] *Suricata - Rules Format*, OISF, version page consultée, 2026-12-26 — https://docs.suricata.io/en/latest/rules/intro.html

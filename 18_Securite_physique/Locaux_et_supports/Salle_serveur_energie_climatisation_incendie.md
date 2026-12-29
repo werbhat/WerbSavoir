@@ -1,6 +1,6 @@
 ---
 id: SAV-18-004
-titre: Salle serveur : énergie, climatisation, incendie
+titre: Salle serveur - énergie, climatisation, incendie
 domaine: 18_Securite_physique
 sous_domaine: Locaux_et_supports
 niveau: Renforcé

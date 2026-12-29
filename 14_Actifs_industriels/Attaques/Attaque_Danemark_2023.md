@@ -1,6 +1,6 @@
 ---
 id: SAV-14-070
-titre: Danemark, mai 2023 : 22 entreprises d'énergie attaquées par leur pare-feu
+titre: Danemark, mai 2023 - 22 entreprises d'énergie attaquées par leur pare-feu
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Essentiel

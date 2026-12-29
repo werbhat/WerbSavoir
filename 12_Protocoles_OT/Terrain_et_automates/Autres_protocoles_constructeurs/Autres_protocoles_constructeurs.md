@@ -1,13 +1,13 @@
 ---
 id: SAV-12-016
-titre: Autres protocoles constructeurs : HART-IP, FINS, MELSEC, CODESYS, GE-SRTP, Niagara Fox
+titre: Autres protocoles constructeurs - HART-IP, FINS, MELSEC, CODESYS, GE-SRTP, Niagara Fox
 domaine: 12_Protocoles_OT
 sous_domaine: Terrain_et_automates/Autres_protocoles_constructeurs
 niveau: Renforcé
 public: technicien
-statut: À vérifier
-version: 0.9
-date_verification: 2026-12-26
+statut: Vérifiée
+version: 1.0
+date_verification: 2026-12-27
 sources:
   - titre: "HART-IP Developer Kit et présentation"
     organisme: FieldComm Group
@@ -59,6 +59,21 @@ sources:
     version: "2.0"
     date: 2025-11-27
     url: https://messervices.cyber.gouv.fr/documents-guides/Guide_Systemes_industriels__Mesures_detaillees_v2.pdf
+  - titre: "PACSystems RX3i and RSTi-EP Controllers, Secure Deployment Guide (GFK-2830AD)"
+    organisme: Emerson
+    version: "AD"
+    date: 2025-01-01
+    url: https://download.astor.com.pl/dokumentacja/EMERSON/Kontrolery%20PAC/PACSystems%20CPL410%20__%20CPE400/Podr%C4%99czniki/GFK-2830AD-Secure-Deployment-Guide.pdf
+  - titre: "CODESYS Control, ports utilisés"
+    organisme: CODESYS
+    version: "aide en ligne"
+    date: 2026-12-27
+    url: https://content.helpme-codesys.com/en/CODESYS%20Control/_rtsl_start_page.html
+  - titre: "CODESYS Security Whitepaper"
+    organisme: CODESYS
+    version: "10.0"
+    date: 2026-12-27
+    url: https://api-de.codesys.com/fileadmin/user_upload/CODESYS_Group/Ecosystem/Up-to-Date/Security/CODESYS-Security-Whitepaper.pdf
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Autres protocoles constructeurs : HART-IP, FINS, MELSEC, CODESYS, GE-SRTP, Niagara Fox
@@ -75,8 +90,8 @@ sources:
 | **HART-IP** | Instruments de mesure, procédés [S1] | TCP et UDP 5094 [S2] | Oui, `hart_ip` [S3] |
 | **FINS** | Automates Omron | UDP et TCP 9600 [S5] | Oui, `omron` [S4] |
 | **MELSEC / SLMP** | Automates Mitsubishi [S7] | **Choisi dans la configuration** | Non, dans la version 4.4 contrôlée |
-| **CODESYS** | Environnement repris par de nombreux fabricants | UDP 1740, cité par le MITRE [S8] ; autres ports **À VÉRIFIER** auprès du fabricant | Non |
-| **GE-SRTP** | Automates GE, aujourd'hui Emerson | **À VÉRIFIER** : souvent donné TCP 18245 | Non |
+| **CODESYS** | Environnement repris par de nombreux fabricants | **UDP 1740 à 1743** et **TCP 11740 à 11743** pour l'automate, **TCP 1217** pour la passerelle [S12]. Le livre blanc ne donne que 11740 en TCP [S13] | Non |
+| **GE-SRTP** | Automates GE, aujourd'hui Emerson | **TCP 18245** [S11] | Non |
 | **Niagara Fox** | Supervision de bâtiment Tridium | TCP 1911 [S6] | Non |
 
 **Un numéro de port n'est pas une preuve.** Au registre IANA, 9600 et 1911 sont attribués à d'autres usages [S2] : confirmer par l'inventaire ou par le contenu.
@@ -240,3 +255,6 @@ Résultat obtenu :
 - [S8] *INCONTROLLER (S1045)*, MITRE ATT&CK for ICS, version v20, 2026-12-26 — https://attack.mitre.org/software/S1045/
 - [S9] *APT Cyber Tools Targeting ICS/SCADA Devices (AA22-103A)*, CISA, version page consultée, 2026-12-26 — https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-103a
 - [S10] *La cybersécurité des systèmes industriels - Mesures détaillées (ANSSI-PA-108)*, ANSSI, version 2.0, 2025-11-27 — https://messervices.cyber.gouv.fr/documents-guides/Guide_Systemes_industriels__Mesures_detaillees_v2.pdf
+- [S11] *PACSystems RX3i and RSTi-EP Controllers, Secure Deployment Guide (GFK-2830AD)*, Emerson, version AD, 2025-01-01 — https://download.astor.com.pl/dokumentacja/EMERSON/Kontrolery%20PAC/PACSystems%20CPL410%20__%20CPE400/Podr%C4%99czniki/GFK-2830AD-Secure-Deployment-Guide.pdf
+- [S12] *CODESYS Control, ports utilisés*, CODESYS, version aide en ligne, 2026-12-27 — https://content.helpme-codesys.com/en/CODESYS%20Control/_rtsl_start_page.html
+- [S13] *CODESYS Security Whitepaper*, CODESYS, version 10.0, 2026-12-27 — https://api-de.codesys.com/fileadmin/user_upload/CODESYS_Group/Ecosystem/Up-to-Date/Security/CODESYS-Security-Whitepaper.pdf

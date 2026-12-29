@@ -1,6 +1,6 @@
 ---
 id: SAV-14-062
-titre: LockerGoga chez Norsk Hydro, 2019 : tenir l'usine à la main
+titre: LockerGoga chez Norsk Hydro, 2019 - tenir l'usine à la main
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Essentiel

@@ -1,6 +1,6 @@
 ---
 id: SAV-11-018
-titre: RDP : fonctionnement
+titre: RDP - fonctionnement
 domaine: 11_Protocoles_IT
 sous_domaine: Administration_distante/RDP
 niveau: Renforcé

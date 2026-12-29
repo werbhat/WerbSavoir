@@ -1,6 +1,6 @@
 ---
 id: SAV-14-059
-titre: WannaCry, mai 2017 : le ver qui entre dans les ateliers
+titre: WannaCry, mai 2017 - le ver qui entre dans les ateliers
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Essentiel

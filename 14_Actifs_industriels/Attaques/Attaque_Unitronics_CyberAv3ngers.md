@@ -1,6 +1,6 @@
 ---
 id: SAV-14-071
-titre: CyberAv3ngers et Unitronics, 2023 : l'automate au mot de passe d'usine
+titre: CyberAv3ngers et Unitronics, 2023 - l'automate au mot de passe d'usine
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Essentiel

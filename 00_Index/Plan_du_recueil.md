@@ -167,7 +167,7 @@ Légende : niveau d'exigence **E** Essentiel · **R** Renforcé · **É** Élev�
 | `Batiment` | BACnet · KNX | R | T |
 
 ## 13_Guides_outils
-> Section ajoutée le 26/12/2026 à la demande de l'utilisateur : un guide par outil, avec aide-mémoire et exemples de requêtes. La première vague (27 guides) est à rédiger d'abord.
+> Section ajoutée le 26/12/2026 à la demande de l'utilisateur : un guide par outil, avec aide-mémoire et exemples de requêtes. La première vague (27 guides) est à rédiger d'abord. État au 27/12/2026 : première vague rédigée ; deuxième vague commencée (Zeek, iperf3, curl, netcat, MTR, YARA, Fail2ban, CrowdSec, Graylog, Microsoft Sentinel, Ansible, tmux, PuTTY, WinSCP, RSAT, Prometheus, Grafana, Centreon, GLPI, UFW, Pare-feu Windows, Lynis, Trivy, BloodHound, KAPE, Velociraptor, CyberChef, GnuPG, Vault).
 
 | Sous-dossier | Première vague | Ensuite |
 |---|---|---|
@@ -182,6 +182,10 @@ Légende : niveau d'exigence **E** Essentiel · **R** Renforcé · **É** Élev�
 | `Forensique` | Volatility 3 · Autopsy | KAPE · Velociraptor · CyberChef |
 | `Web_et_tests_en_lab` | Burp Suite · OWASP ZAP | Metasploit · Hashcat (cadre légal rappelé, laboratoire isolé) |
 | `Cryptographie_et_secrets` | KeePassXC | GnuPG · Vault |
+| `Catalogue_Windows_et_Linux` (ajouté le 29/12/2026) | CMD, PowerShell et Linux côte à côte : Système et processus · Fichiers, disques et droits · Comptes et sessions · Services, tâches et journaux · Paquets et administration à distance · Réseau et diagnostic · Pentest (3 fiches, cadre légal rappelé) · Table des outils de A à Z | — |
+| `Bash_et_Zsh` (ajouté le 29/12/2026) | Bases et différences · cp, mv, rm · grep · sed · find et xargs · awk · cut, sort, uniq, tr · Redirections et tubes · Variables, tests et boucles · Processus et tâches | — |
+| `PowerShell_en_detail` (ajouté le 29/12/2026) | Pipeline et objets · Fichiers et dossiers · Texte et expressions régulières · CSV, JSON, XML · Filtrer, trier, regrouper · Variables, boucles et fonctions · Erreurs et débogage | — |
+| `Vim` (ajouté le 29/12/2026) | Vim | — |
 
 ## 14_Actifs_industriels
 > Section ajoutée le 26/12/2026 à la demande de l'utilisateur : fiches par **équipement** (les protocoles restent en section 12).

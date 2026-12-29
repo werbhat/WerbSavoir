@@ -206,6 +206,7 @@ Exercice exécuté dans un conteneur Debian le 2026-12-26.
 - [[PKI_infrastructure_de_gestion_de_cles]]
 - [[Chiffrement_des_donnees_au_repos]]
 - [[Comptes_a_privileges]]
+- [[Guide_Vault]]
 
 ## Sources
 - [S1] *SP 800-57 Part 1 Rev. 5 - Recommendation for Key Management*, NIST, version Rev. 5, 2020-05 — https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf

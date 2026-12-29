@@ -1,6 +1,6 @@
 ---
 id: SAV-02-013
-titre: SELinux : comprendre, dépanner, corriger
+titre: SELinux - comprendre, dépanner, corriger
 domaine: 02_Systemes_Linux_Windows_AD
 sous_domaine: Linux
 niveau: Élevé

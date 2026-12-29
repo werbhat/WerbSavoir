@@ -65,6 +65,9 @@ apt list --upgradable 2>/dev/null                # Debian : mises à jour en att
 - [[SELinux]]
 - [[AppArmor]]
 - [[LUKS_chiffrement_de_disque]]
+- [[Guide_Ansible]]
+- [[Guide_Lynis]]
+- [[Bash_find_et_xargs]]
 
 ## Sources
 - [S1] *Recommandations de configuration d'un système GNU/Linux (ANSSI-BP-028)*, ANSSI, version 2.0, 2022-10-03 — https://messervices.cyber.gouv.fr/documents-guides/fr_np_linux_configuration-v2.0.pdf

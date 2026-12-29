@@ -1,6 +1,6 @@
 ---
 id: SAV-15-001
-titre: Grands modèles de langage : fonctionnement et risques
+titre: Grands modèles de langage - fonctionnement et risques
 domaine: 15_Intelligence_artificielle
 sous_domaine: Applications_et_agents
 niveau: Essentiel

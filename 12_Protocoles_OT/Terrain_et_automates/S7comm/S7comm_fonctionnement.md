@@ -1,6 +1,6 @@
 ---
 id: SAV-12-004
-titre: S7comm : fonctionnement et trames
+titre: S7comm - fonctionnement et trames
 domaine: 12_Protocoles_OT
 sous_domaine: Terrain_et_automates/S7comm
 niveau: Essentiel

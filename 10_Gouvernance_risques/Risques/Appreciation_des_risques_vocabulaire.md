@@ -1,6 +1,6 @@
 ---
 id: SAV-10-005
-titre: Appréciation des risques : vocabulaire
+titre: Appréciation des risques - vocabulaire
 domaine: 10_Gouvernance_risques
 sous_domaine: Risques
 niveau: Essentiel

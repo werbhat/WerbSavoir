@@ -1,6 +1,6 @@
 ---
 id: SAV-12-008
-titre: PROFINET : fonctionnement et trames
+titre: PROFINET - fonctionnement et trames
 domaine: 12_Protocoles_OT
 sous_domaine: Terrain_et_automates/PROFINET
 niveau: Essentiel

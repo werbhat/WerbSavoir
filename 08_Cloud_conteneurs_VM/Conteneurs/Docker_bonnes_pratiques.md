@@ -1,6 +1,6 @@
 ---
 id: SAV-08-004
-titre: Docker et Podman : bonnes pratiques et durcissement
+titre: Docker et Podman - bonnes pratiques et durcissement
 domaine: 08_Cloud_conteneurs_VM
 sous_domaine: Conteneurs
 niveau: Renforcé

@@ -1,6 +1,6 @@
 ---
 id: SAV-11-026
-titre: HTTP : sécurité
+titre: HTTP - sécurité
 domaine: 11_Protocoles_IT
 sous_domaine: Web_messagerie_voix/HTTP
 niveau: Renforcé
@@ -312,6 +312,7 @@ Sur **votre** site : `curl -sI https://votre-site/ | python3 audit_http.py`. Ce 
 - [[TLS_configuration_et_versions]]
 - [[Certificats_cote_serveur]]
 - [[Guide_OWASP_ZAP]]
+- [[Guide_curl]]
 
 ## Sources
 - [S1] *HTTP Security Response Headers Cheat Sheet*, OWASP, version page consultée, 2026-12-26 — https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html

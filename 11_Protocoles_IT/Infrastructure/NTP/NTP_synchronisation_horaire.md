@@ -1,6 +1,6 @@
 ---
 id: SAV-11-004
-titre: NTP : synchronisation de l'heure
+titre: NTP - synchronisation de l'heure
 domaine: 11_Protocoles_IT
 sous_domaine: Infrastructure/NTP
 niveau: Essentiel

@@ -1,6 +1,6 @@
 ---
 id: SAV-12-007
-titre: OPC UA : sécurité et gestion des certificats
+titre: OPC UA - sécurité et gestion des certificats
 domaine: 12_Protocoles_OT
 sous_domaine: Supervision_et_echanges/OPC_UA
 niveau: Renforcé

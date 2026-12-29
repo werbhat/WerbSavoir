@@ -63,6 +63,8 @@ Exercice défensif sur un domaine de test : avec les droits d'un simple utilisat
 - [[Journaux_d_evenements_Windows]]
 - [[Cadre_legal_et_autorisations]]
 - [[Durcissement_AD_CS]]
+- [[Guide_BloodHound]]
+- [[Catalogue_Pentest_AD_et_mots_de_passe]]
 
 ## Sources
 - [S1] *Administration sécurisée des SI reposant sur Microsoft Active Directory (ANSSI-PA-099)*, ANSSI, version 1.0, 2023-10-02 — https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-admin_securisee_si_ad_v1-0%20(3).pdf

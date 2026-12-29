@@ -1,6 +1,6 @@
 ---
 id: SAV-12-023
-titre: IEC 61850 : sécurité
+titre: IEC 61850 - sécurité
 domaine: 12_Protocoles_OT
 sous_domaine: Energie/IEC_61850
 niveau: Élevé

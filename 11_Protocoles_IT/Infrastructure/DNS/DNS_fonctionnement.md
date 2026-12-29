@@ -1,6 +1,6 @@
 ---
 id: SAV-11-008
-titre: DNS : fonctionnement
+titre: DNS - fonctionnement
 domaine: 11_Protocoles_IT
 sous_domaine: Infrastructure/DNS
 niveau: Essentiel

@@ -94,6 +94,8 @@ Exercice exécuté le 2026-12-26.
 - [[NTP_synchronisation_horaire]]
 - [[Journaux_d_evenements_Windows]]
 - [[Journalisation_Linux]]
+- [[Guide_Graylog]]
+- [[Guide_Prometheus]]
 
 ## Sources
 - [S1] *Recommandations de sécurité pour l'architecture d'un système de journalisation (ANSSI-PA-012)*, ANSSI, version 2.0, 2022-01-28 — https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_securite_architecture_systeme_journalisation.pdf

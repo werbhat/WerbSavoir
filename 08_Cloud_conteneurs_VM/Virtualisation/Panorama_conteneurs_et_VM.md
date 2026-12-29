@@ -1,6 +1,6 @@
 ---
 id: SAV-08-006
-titre: Panorama : conteneurs, machines virtuelles et entre-deux
+titre: Panorama - conteneurs, machines virtuelles et entre-deux
 domaine: 08_Cloud_conteneurs_VM
 sous_domaine: Virtualisation
 niveau: Essentiel

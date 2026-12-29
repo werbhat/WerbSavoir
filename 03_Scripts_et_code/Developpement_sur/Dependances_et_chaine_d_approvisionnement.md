@@ -81,6 +81,7 @@ Exercice exécuté le 2026-12-26.
 - [[Gestion_des_secrets_dans_le_code]]
 - [[Gestion_des_correctifs]]
 - [[Docker_bonnes_pratiques]]
+- [[Guide_Trivy]]
 
 ## Sources
 - [S1] *Software Supply Chain Security Cheat Sheet*, OWASP, version consultée le 2026-12-26, 2026-12-26 — https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html

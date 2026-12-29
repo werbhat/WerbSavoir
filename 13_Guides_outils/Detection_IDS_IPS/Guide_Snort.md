@@ -1,6 +1,6 @@
 ---
 id: SAV-13-011
-titre: "Snort 3 : guide et aide-mémoire des règles"
+titre: "Snort 3 - guide et aide-mémoire des règles"
 domaine: 13_Guides_outils
 sous_domaine: Detection_IDS_IPS
 niveau: Renforcé

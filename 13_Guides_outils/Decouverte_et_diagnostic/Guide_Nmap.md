@@ -1,6 +1,6 @@
 ---
 id: SAV-13-004
-titre: "Nmap : guide et aide-mémoire"
+titre: "Nmap - guide et aide-mémoire"
 domaine: 13_Guides_outils
 sous_domaine: Decouverte_et_diagnostic
 niveau: Renforcé
@@ -533,6 +533,8 @@ avec état   -sS filtered -sA filtered
 - [[Pare_feu_principes_et_regles]]
 - [[Guide_Wireshark]]
 - [[Guide_nslookup_et_dig]]
+- [[Guide_netcat]]
+- [[Catalogue_Pentest_reconnaissance]]
 
 ## Sources
 - [S1] *Nmap - Port Scanning Basics*, Nmap Project, version page consultée, 2026-12-26 — https://nmap.org/book/man-port-scanning-basics.html

@@ -1,6 +1,6 @@
 ---
 id: SAV-06-013
-titre: Hameçonnage : traiter un signalement
+titre: Hameçonnage - traiter un signalement
 domaine: 06_Defense_detection_forensique
 sous_domaine: Reponse
 niveau: Renforcé

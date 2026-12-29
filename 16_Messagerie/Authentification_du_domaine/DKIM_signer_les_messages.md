@@ -1,6 +1,6 @@
 ---
 id: SAV-16-002
-titre: DKIM : signer les messages
+titre: DKIM - signer les messages
 domaine: 16_Messagerie
 sous_domaine: Authentification_du_domaine
 niveau: Essentiel

@@ -1,6 +1,6 @@
 ---
 id: SAV-14-076
-titre: AA26-097A, 2026 : des automates de quatre familles modifiés à distance
+titre: AA26-097A, 2026 - des automates de quatre familles modifiés à distance
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Essentiel

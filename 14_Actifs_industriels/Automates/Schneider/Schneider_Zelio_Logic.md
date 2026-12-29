@@ -5,8 +5,8 @@ domaine: 14_Actifs_industriels
 sous_domaine: Automates/Schneider
 niveau: Essentiel
 public: technicien
-statut: À vérifier
-version: 0.9
+statut: Vérifiée
+version: 1.0
 date_verification: 2026-12-27
 sources:
   - titre: "Zelio Logic, Smart Relays, catalogue (DIA3ED2111202EN)"
@@ -69,6 +69,26 @@ sources:
     version: "04/2025"
     date: 2025-04-01
     url: https://media.distributordatasolutions.com/228/schneider_synd_us_xlsx/84fe68f576bc29ab790e095b5d082ca1fb7f0ace.pdf
+  - titre: "ZDI-24-1415 - Zelio Soft 2 ZM2 File Parsing Use-After-Free"
+    organisme: Zero Day Initiative
+    version: "avis, CVE-2024-8422"
+    date: 2026-12-27
+    url: https://www.zerodayinitiative.com/advisories/ZDI-24-1415/
+  - titre: "ZDI-19-658 - Zelio Soft 2 ZM2 File Parsing Use-After-Free"
+    organisme: Zero Day Initiative
+    version: "avis, CVE-2019-6822"
+    date: 2026-12-27
+    url: https://www.zerodayinitiative.com/advisories/ZDI-19-658/
+  - titre: "SR3NET01BD, communication interface"
+    organisme: Schneider Electric (États-Unis)
+    version: "page produit consultée"
+    date: 2026-12-27
+    url: https://www.se.com/us/en/product/SR3NET01BD/communication-interface-zelio-logic-sr2-sr3-ethernet-for-sr3-24v-dc-smart-relay/
+  - titre: "Smart Relays Zelio Logic, catalogue"
+    organisme: Schneider Electric
+    version: "mars 2017"
+    date: 2017-03-01
+    url: https://download.se.com/files?p_Doc_Ref=DIA3ED2111202EN-CA17R0&p_File_Name=DIA3ED2111202EN-CA17+R0+-+Smart+Relays+Zelio+Logic.pdf&p_enDocType=Catalog
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Schneider Zelio Logic SR2 et SR3
@@ -126,7 +146,7 @@ Aucun port réseau à balayer.
 | **SR3MBU01BD** | Modbus série RS-485, esclave [S1] | Lecture et écriture depuis le bus |
 | **SR2COM01** avec modem **SR2MOD02** | Alarmes et commande par réseau mobile [S1] | Joignable **depuis l'extérieur** |
 
-Les modules ne vont que sur certains SR3 (24 V continu). La disponibilité actuelle de SR3NET01BD est « À VÉRIFIER ».
+Les modules ne vont que sur certains SR3 (24 V continu). Au 27/12/2026, le site américain de Schneider présente encore SR3NET01BD comme un article **tenu en stock** [S15] ; la vente dépend du pays, à demander au distributeur.
 
 ```bash
 # Seulement s'il existe un module SR3NET01BD, en laboratoire
@@ -135,7 +155,7 @@ nmap -sT -p 502 <IP_ZELIO>
 #### 3.3 Zelio Soft 2, la vraie surface d'attaque
 | Vecteur | Description | Criticité |
 |---|---|---|
-| Fichier de projet fabriqué (extension **.zm2** ou .zbo selon les notes : « À VÉRIFIER ») | Exécution de code **sur le PC** à l'ouverture | **Critique** |
+| Fichier de projet fabriqué (extension **.zm2** [S13][S14] ; le « .zbo » lu dans des notes n'est cité par aucun de ces avis) | Exécution de code **sur le PC** à l'ouverture | **Critique** |
 | Logiciel ancien | Failles publiées non corrigées | Élevée |
 | Poste relié au réseau industriel | Rebond vers les automates | Élevée |
 
@@ -144,7 +164,7 @@ nmap -sT -p 502 <IP_ZELIO>
 |---|---|---|---|
 | **Propriétaire Zelio** | Programmation | Non | Mot de passe du programme |
 | **Modbus RTU, Modbus TCP** | Par modules SR3 | Non | Non |
-| **Réseau mobile** | Alarmes, commande | Celui de l'opérateur | Numéros autorisés, code : « À VÉRIFIER » |
+| **Réseau mobile** | Alarmes, commande | Celui de l'opérateur | **Aucun contrôle de l'appelant décrit** par le catalogue de 2017, alors qu'un téléphone peut forcer des valeurs [S16] : le tenir pour absent |
 | **Bluetooth** | Programmation | Selon l'accessoire | Celui de l'adaptateur Bluetooth du PC, vu par le logiciel comme un port COM [S12] |
 
 ### 5. La chaîne de programmation
@@ -324,3 +344,7 @@ Données **fictives**.
 - [S10] *La cybersécurité des systèmes industriels - Mesures détaillées (ANSSI-PA-108)*, ANSSI, version 2.0, 2025-11-27 — https://messervices.cyber.gouv.fr/documents-guides/Guide_Systemes_industriels__Mesures_detaillees_v2.pdf
 - [S11] *Iranian-Affiliated Cyber Actors Exploit Programmable Logic Controllers Across US Critical Infrastructure (AA26-097A)*, CISA, FBI, NSA et autres, version mise à jour du 2026-07-22, 2026-04-07 — https://www.cisa.gov/news-events/cybersecurity-advisories/aa26-097a
 - [S12] *Zelio Logic, Programming Guide (EIO0000002612.02)*, Schneider Electric, version 04/2025, 2025-04-01 — https://media.distributordatasolutions.com/228/schneider_synd_us_xlsx/84fe68f576bc29ab790e095b5d082ca1fb7f0ace.pdf
+- [S13] *ZDI-24-1415 - Zelio Soft 2 ZM2 File Parsing Use-After-Free*, Zero Day Initiative, version avis, CVE-2024-8422, 2026-12-27 — https://www.zerodayinitiative.com/advisories/ZDI-24-1415/
+- [S14] *ZDI-19-658 - Zelio Soft 2 ZM2 File Parsing Use-After-Free*, Zero Day Initiative, version avis, CVE-2019-6822, 2026-12-27 — https://www.zerodayinitiative.com/advisories/ZDI-19-658/
+- [S15] *SR3NET01BD, communication interface*, Schneider Electric (États-Unis), version page produit consultée, 2026-12-27 — https://www.se.com/us/en/product/SR3NET01BD/communication-interface-zelio-logic-sr2-sr3-ethernet-for-sr3-24v-dc-smart-relay/
+- [S16] *Smart Relays Zelio Logic, catalogue*, Schneider Electric, version mars 2017, 2017-03-01 — https://download.se.com/files?p_Doc_Ref=DIA3ED2111202EN-CA17R0&p_File_Name=DIA3ED2111202EN-CA17+R0+-+Smart+Relays+Zelio+Logic.pdf&p_enDocType=Catalog

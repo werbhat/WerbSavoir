@@ -1,6 +1,6 @@
 ---
 id: SAV-09-005
-titre: Cryptographie post-quantique : où en est-on
+titre: Cryptographie post-quantique - où en est-on
 domaine: 09_Cryptographie_PKI
 sous_domaine: Recommandations
 niveau: Renforcé

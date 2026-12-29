@@ -1,6 +1,6 @@
 ---
 id: SAV-11-032
-titre: DCOM : failles, durcissement et évolutions jusqu'en 2026
+titre: DCOM - failles, durcissement et évolutions jusqu'en 2026
 domaine: 11_Protocoles_IT
 sous_domaine: Communication_entre_applications/DCOM
 niveau: Renforcé

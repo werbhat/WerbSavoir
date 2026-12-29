@@ -1,6 +1,6 @@
 ---
 id: SAV-09-023
-titre: AD CS : architecture et installation
+titre: AD CS - architecture et installation
 domaine: 09_Cryptographie_PKI
 sous_domaine: AD_CS
 niveau: Renforcé

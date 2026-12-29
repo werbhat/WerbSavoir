@@ -1,6 +1,6 @@
 ---
 id: SAV-13-013
-titre: "PowerShell : guide et aide-mémoire de l'administrateur"
+titre: "PowerShell - guide et aide-mémoire de l'administrateur"
 domaine: 13_Guides_outils
 sous_domaine: Administration
 niveau: Essentiel
@@ -624,6 +624,14 @@ Sous **Windows PowerShell 5.1**, essayé aussi : mêmes résultats, sauf la phra
 - [[Journaux_d_evenements_Windows]]
 - [[Guide_Sysinternals]]
 - [[Guide_commandes_reseau]]
+- [[Catalogue_Systeme_et_processus]]
+- [[PowerShell_pipeline_et_objets]]
+- [[PowerShell_fichiers_et_dossiers]]
+- [[PowerShell_texte_et_expressions_regulieres]]
+- [[PowerShell_CSV_JSON_XML]]
+- [[PowerShell_filtrer_trier_regrouper]]
+- [[PowerShell_variables_boucles_fonctions]]
+- [[PowerShell_erreurs_et_debogage]]
 
 ## Sources
 - [S1] *PowerShell Support Lifecycle*, Microsoft Learn, version page consultée, 2026-12-26 — https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle

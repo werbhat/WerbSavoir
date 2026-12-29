@@ -71,6 +71,7 @@ Vérifié : `nmap -sn` confirme l'hôte actif et `nmap -sV` identifie le service
 ## Fiches liées
 - [[Deroule_d_un_test_d_intrusion]]
 - [[Exploitation_d_une_vulnerabilite_connue_en_lab]]
+- [[Catalogue_Pentest_reconnaissance]]
 
 ## Sources
 - [S1] *Technical Guide to Information Security Testing and Assessment (SP 800-115)*, NIST, version originale, 2008-09 — https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf

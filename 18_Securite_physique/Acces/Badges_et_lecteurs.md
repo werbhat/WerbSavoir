@@ -1,6 +1,6 @@
 ---
 id: SAV-18-002
-titre: Badges et lecteurs : technologies et faiblesses
+titre: Badges et lecteurs - technologies et faiblesses
 domaine: 18_Securite_physique
 sous_domaine: Acces
 niveau: Renforcé

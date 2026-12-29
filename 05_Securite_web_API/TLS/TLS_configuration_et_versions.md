@@ -1,6 +1,6 @@
 ---
 id: SAV-05-005
-titre: TLS : configuration et versions
+titre: TLS - configuration et versions
 domaine: 05_Securite_web_API
 sous_domaine: TLS
 niveau: Essentiel

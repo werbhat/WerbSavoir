@@ -1,6 +1,6 @@
 ---
 id: SAV-14-077
-titre: AA26-231A, août 2026 : automates Siemens S7 et scripts écrits par une IA
+titre: AA26-231A, août 2026 - automates Siemens S7 et scripts écrits par une IA
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Essentiel

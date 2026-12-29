@@ -1,6 +1,6 @@
 ---
 id: SAV-13-007
-titre: "Wazuh : guide et aide-mémoire"
+titre: "Wazuh - guide et aide-mémoire"
 domaine: 13_Guides_outils
 sous_domaine: SIEM_et_journaux
 niveau: Renforcé

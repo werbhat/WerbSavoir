@@ -1,6 +1,6 @@
 ---
 id: SAV-12-005
-titre: S7comm : sécurité et durcissement d'un automate Siemens
+titre: S7comm - sécurité et durcissement d'un automate Siemens
 domaine: 12_Protocoles_OT
 sous_domaine: Terrain_et_automates/S7comm
 niveau: Renforcé

@@ -164,6 +164,11 @@ sources:
     version: "page consultée"
     date: 2026-12-27
     url: https://attack.mitre.org/groups/G0034/
+  - titre: "Talos experts found 11 flaws in Schneider Electric Modicon Controllers"
+    organisme: Security Affairs
+    version: "article, source secondaire"
+    date: 2019-10-14
+    url: https://securityaffairs.com/92456/hacking/schneider-electric-modicon-flaws.html
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Schneider Modicon M580
@@ -377,7 +382,7 @@ Rappel : l'automate de sûreté ne doit pas partager réseau et poste avec le pr
 | CVE-2023-27975 touche le M580 | Elle touche le **poste** Control Expert : secrets lus en mémoire [S21] |
 | CVE-2020-7562 à 7564 touchent le M580 | M340, Quantum, Premium [S7] |
 | CVE-2017-6034 : 10,0 | 9,8 |
-| « Seul automate touché par les 11 failles de Talos » | Non confirmé dans les documents lus : « À VÉRIFIER » |
+| « Seul automate touché par les 11 failles de Talos » | Seul touché par **les onze à la fois** ; M340, Quantum, Premium et des modules le sont par une partie [S32] |
 | HTTP, FTP, TFTP ouverts par défaut | Dépend de la version : voir le tableau de la partie 3 |
 
 #### 8.3 Faiblesses de conception
@@ -585,3 +590,4 @@ Données **fictives**.
 - [S29] *PRC State-Sponsored Actors Compromise and Maintain Persistent Access to U.S. Critical Infrastructure (AA24-038A)*, CISA, NSA, FBI et autres, version page consultée, 2024-02-07 — https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-038a
 - [S30] *Volt Typhoon (G1017)*, MITRE ATT&CK, version page consultée, 2026-12-27 — https://attack.mitre.org/groups/G1017/
 - [S31] *Sandworm Team (G0034)*, MITRE ATT&CK, version page consultée, 2026-12-27 — https://attack.mitre.org/groups/G0034/
+- [S32] *Talos experts found 11 flaws in Schneider Electric Modicon Controllers*, Security Affairs, version article, source secondaire, 2019-10-14 — https://securityaffairs.com/92456/hacking/schneider-electric-modicon-flaws.html

@@ -55,6 +55,8 @@ Get-ExecutionPolicy -List
 ## Fiches liées
 - [[Securite_de_PowerShell]]
 - [[Journaux_d_evenements_Windows]]
+- [[Catalogue_Systeme_et_processus]]
+- [[PowerShell_pipeline_et_objets]]
 
 ## Sources
 - [S1] *about_Execution_Policies*, Microsoft, version consultée le 2026-12-26, 2026-12-26 — https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies

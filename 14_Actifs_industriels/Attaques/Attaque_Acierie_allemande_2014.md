@@ -1,6 +1,6 @@
 ---
 id: SAV-14-056
-titre: Aciérie allemande, 2014 : un haut fourneau hors de contrôle
+titre: Aciérie allemande, 2014 - un haut fourneau hors de contrôle
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Essentiel

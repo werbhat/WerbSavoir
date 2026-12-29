@@ -379,6 +379,7 @@ Question : une clé de lecture sur un stockage de fichiers clients a fuité il y
 - [[Journalisation_et_centralisation]]
 - [[SIEM_et_cas_d_usage]]
 - [[Kubernetes_durcissement_du_cluster]]
+- [[Guide_Microsoft_Sentinel]]
 
 ## Sources
 - [S1] *Working with CloudTrail event history*, AWS, version consultée le 2026-12-27, 2026-12-27 — https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html

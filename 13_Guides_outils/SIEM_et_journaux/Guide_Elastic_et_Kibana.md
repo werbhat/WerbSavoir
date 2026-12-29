@@ -1,6 +1,6 @@
 ---
 id: SAV-13-008
-titre: "Elastic et Kibana : guide et aide-mémoire des requêtes"
+titre: "Elastic et Kibana - guide et aide-mémoire des requêtes"
 domaine: 13_Guides_outils
 sous_domaine: SIEM_et_journaux
 niveau: Renforcé

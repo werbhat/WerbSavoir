@@ -1,6 +1,6 @@
 ---
 id: SAV-14-065
-titre: Colonial Pipeline, 2021 : un seul mot de passe, un oléoduc arrêté
+titre: Colonial Pipeline, 2021 - un seul mot de passe, un oléoduc arrêté
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Essentiel

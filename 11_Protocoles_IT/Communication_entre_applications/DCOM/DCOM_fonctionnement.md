@@ -1,6 +1,6 @@
 ---
 id: SAV-11-031
-titre: DCOM : fonctionnement
+titre: DCOM - fonctionnement
 domaine: 11_Protocoles_IT
 sous_domaine: Communication_entre_applications/DCOM
 niveau: Renforcé

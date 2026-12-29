@@ -1,6 +1,6 @@
 ---
 id: SAV-14-063
-titre: EKANS (Snake), 2020 : un rançongiciel qui connaît les logiciels industriels
+titre: EKANS (Snake), 2020 - un rançongiciel qui connaît les logiciels industriels
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Essentiel

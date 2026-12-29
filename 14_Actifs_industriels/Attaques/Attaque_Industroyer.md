@@ -1,6 +1,6 @@
 ---
 id: SAV-14-058
-titre: Industroyer, Ukraine 2016 : le logiciel qui parle aux disjoncteurs
+titre: Industroyer, Ukraine 2016 - le logiciel qui parle aux disjoncteurs
 domaine: 14_Actifs_industriels
 sous_domaine: Attaques
 niveau: Essentiel

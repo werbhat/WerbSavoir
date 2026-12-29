@@ -1,6 +1,6 @@
 ---
 id: SAV-12-019
-titre: IEC 60870-5-104 : fonctionnement
+titre: IEC 60870-5-104 - fonctionnement
 domaine: 12_Protocoles_OT
 sous_domaine: Energie/IEC_60870_5_104
 niveau: Renforcé

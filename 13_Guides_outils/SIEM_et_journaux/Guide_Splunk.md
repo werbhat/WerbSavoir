@@ -1,6 +1,6 @@
 ---
 id: SAV-13-009
-titre: "Splunk : guide et aide-mémoire SPL"
+titre: "Splunk - guide et aide-mémoire SPL"
 domaine: 13_Guides_outils
 sous_domaine: SIEM_et_journaux
 niveau: Renforcé
@@ -230,6 +230,7 @@ Aucun journal n'est nécessaire : `makeresults` fabrique les données. Coller da
 - [[Guide_Elastic_et_Kibana]]
 - [[Guide_Wazuh]]
 - [[MITRE_ATT_CK]]
+- [[Guide_Microsoft_Sentinel]]
 
 ## Sources
 - [S1] *Quick tips for optimization*, Splunk, version 10.0, 2026-12-26 — https://help.splunk.com/en/splunk-enterprise/search/search-manual/10.0/optimizing-searches/quick-tips-for-optimization

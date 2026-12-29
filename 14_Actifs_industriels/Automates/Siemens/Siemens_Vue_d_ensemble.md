@@ -159,6 +159,16 @@ sources:
     version: "page consultée"
     date: 2026-12-27
     url: https://attack.mitre.org/groups/G0034/
+  - titre: "西门子在华推出新款Simatic PLC (Siemens lance en Chine le S7-200 SMART)"
+    organisme: Siemens Chine (gkong.com)
+    version: "communiqué, Nankin"
+    date: 2012-07-30
+    url: http://www.gkong.com/Company/SiemensIndustry/NewsDetail.ashx?id=67974
+  - titre: "Siemens SIMATIC S7-200 SMART G2"
+    organisme: Siemens Ltd., China (TCT Asia)
+    version: "fiche d'exposant 2026"
+    date: 2026-12-27
+    url: https://online.tctasia.cn/en/showroom-2026/products/c0ebfha
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Siemens SIMATIC : vue d'ensemble de la gamme
@@ -187,7 +197,7 @@ sources:
 |---|---|---|---|
 | LOGO! 8 | [[Siemens_LOGO]] | Actif | Moyen à **critique** selon la référence |
 | S7-200 | [[Siemens_S7_200]] | Arrêté | **Critique** |
-| S7-200 SMART | [[Siemens_S7_200_SMART]] | Actif, surtout en Asie : « À VÉRIFIER » | **Critique** |
+| S7-200 SMART | [[Siemens_S7_200_SMART]] | Actif : lancé **pour le marché chinois** [S31], deuxième génération (G2) présentée en 2026 [S32] | **Critique** |
 | S7-300 | [[Siemens_S7_300]] | En retrait | Élevé |
 | S7-400 | [[Siemens_S7_400]] | Actif : disponible au-delà de 2035 [S18] ; certains modules arrêtés | **Critique** |
 | S7-1200 | [[Siemens_S7_1200]] | G2 : actif. **G1 : en retrait** depuis le 1er novembre 2026 [S19] | Moyen |
@@ -249,7 +259,7 @@ Ce sont ces postes qu'il faut protéger d'abord : [[Stations_d_ingenierie]].
 | Famille | Lancement | Authentification réseau | Chiffrement | Correctifs | Risque |
 |---|---|---|---|---|---|
 | **S7-200** | 1994 [S23] | Mot de passe facultatif | Aucun | Terminés | **Critique** |
-| **S7-200 SMART** | 2012 : « À VÉRIFIER » | Mot de passe facultatif | Aucun | Deux failles sans correctif | **Critique** |
+| **S7-200 SMART** | 30 juillet 2012 [S31] | Mot de passe facultatif | Aucun | Deux failles sans correctif | **Critique** |
 | **S7-300** | 1994 [S23] | Contournable | Aucun | Encore quelques-uns | Élevé |
 | **S7-400** | 1994 [S23] | Contournable | Aucun | Selon le modèle | **Critique** |
 | **S7-1200** | 2009 [S23] | Certificats dès V4.5 | TLS dès V4.5 | Oui | Moyen |
@@ -430,3 +440,5 @@ Données **fictives**.
 - [S28] *PRC State-Sponsored Actors Compromise and Maintain Persistent Access to U.S. Critical Infrastructure (AA24-038A)*, CISA, NSA, FBI et autres, version page consultée, 2024-02-07 — https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-038a
 - [S29] *Volt Typhoon (G1017)*, MITRE ATT&CK, version page consultée, 2026-12-27 — https://attack.mitre.org/groups/G1017/
 - [S30] *Sandworm Team (G0034)*, MITRE ATT&CK, version page consultée, 2026-12-27 — https://attack.mitre.org/groups/G0034/
+- [S31] *西门子在华推出新款Simatic PLC (Siemens lance en Chine le S7-200 SMART)*, Siemens Chine (gkong.com), version communiqué, Nankin, 2012-07-30 — http://www.gkong.com/Company/SiemensIndustry/NewsDetail.ashx?id=67974
+- [S32] *Siemens SIMATIC S7-200 SMART G2*, Siemens Ltd., China (TCT Asia), version fiche d'exposant 2026, 2026-12-27 — https://online.tctasia.cn/en/showroom-2026/products/c0ebfha
