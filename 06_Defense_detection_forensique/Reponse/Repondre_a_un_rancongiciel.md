@@ -14,7 +14,7 @@ sources:
     version: "consultée le 2026-12-27"
     date: 2026-12-27
     url: https://www.cisa.gov/stopransomware/ransomware-guide
-  - titre: "Rançongiciel ou ransomware : que faire si votre organisation est victime d'une attaque ?"
+  - titre: "Rançongiciel ou ransomware - que faire si votre organisation est victime d'une attaque ?"
     organisme: Cybermalveillance.gouv.fr
     version: "mise à jour du 2026-11-23"
     date: 2026-11-23

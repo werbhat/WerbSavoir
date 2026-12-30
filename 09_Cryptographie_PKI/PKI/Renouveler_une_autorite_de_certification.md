@@ -6,8 +6,8 @@ sous_domaine: PKI
 niveau: Élevé
 public: expert
 statut: À vérifier
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "Courbes elliptiques et transition post-quantique (avis, copie archivée le 2026-12-19)"
     organisme: ANSSI (via Internet Archive)
@@ -43,6 +43,13 @@ Prérequis : [[Monter_une_PKI_avec_OpenSSL]] et [[Architecture_et_installation_A
 
 ### Renouveler une autorité de certification
 
+**Pourquoi c'est plus délicat qu'un certificat de serveur** : un serveur change seul, et ses clients ne voient rien. Une autorité est **connue des clients**. Changer la racine, c'est changer une information installée sur chaque appareil, y compris ceux que l'on a oubliés : imprimantes, automates, téléphones, images de conteneurs.
+
+**Ce qui identifie une autorité** : pour un vérificateur, une AC est un **nom** et une **clé publique** [S3]. Sa date de fin et son numéro de série n'entrent pas dans la signature de ses certificats. D'où les deux stratégies :
+
+- **même nom, même clé, nouvelle date** : l'ancien et le nouveau certificat d'AC sont interchangeables. Les certificats déjà émis restent valables avec l'un comme avec l'autre, **à une condition** : leur AKI ne doit contenir que l'identifiant de la clé. S'il contient aussi l'émetteur et le **numéro de série** de l'ancien certificat d'AC, champs facultatifs de la norme [S3], OpenSSL 3.5.5 refuse le nouveau avec l'erreur 20 (mesuré le 2026-12-30). Évitez donc `authorityKeyIdentifier = keyid,issuer:always` ;
+- **nouvelle clé** : c'est une **nouvelle autorité**, même si le nom se ressemble. Il faut la faire connaître avant de l'employer.
+
 #### La règle de durée
 
 > Une AC **ne peut pas émettre de certificat valable au-delà de sa propre date d'expiration** (AD CS tronque automatiquement la validité).
@@ -61,6 +68,18 @@ Prérequis : [[Monter_une_PKI_avec_OpenSSL]] et [[Architecture_et_installation_A
 | CRL | Un seul fichier CRL | **Un fichier CRL par clé** : `%8` ajoute `(1)`, `(2)`… |
 | Sécurité | Prolonge l'exposition de la clé | Limite l'exposition, permet de changer d'algorithme (ex. RSA → ECDSA) |
 | Cas d'usage | Clé en HSM récente, contrainte de compatibilité | Cas général |
+
+**Le calcul du dernier moment**, avec un exemple :
+
+```text
+AC d'émission : du 01/01/2027 au 01/01/2037 (10 ans)
+Certificats émis : 2 ans au plus
+Dernier jour pour émettre 2 ans pleins : 01/01/2035
+Délai de préparation et de distribution : 6 mois
+→ lancer le renouvellement au plus tard le 01/07/2034
+```
+
+Le même calcul se fait à chaque étage : la racine doit pouvoir émettre une AC d'émission **complète**. Une racine de 20 ans qui signe des AC de 10 ans doit donc être renouvelée avant sa dixième année.
 
 #### Renouveler une CA d'émission AD CS
 Syntaxe de `-renewCert`, `-installCert`, `-resubmit` et `-dsPublish` : [S4].
@@ -102,6 +121,31 @@ certutil -dspublish -f NewRoot.crt NTAuthCA       # si utilisée pour l'authenti
 5. Conserver l'ancienne racine jusqu'à l'expiration du dernier certificat qui en dépend ; continuer à publier sa CRL.
 
 > **Certificats croisés** : lors d'un changement de clé racine, AD CS émet des certificats « *Root CA cross* » (ancienne clé ↔ nouvelle clé) pour que les clients connaissant une seule des deux racines puissent construire la chaîne.
+
+**Le certificat croisé, expliqué.** Le problème : un client ancien connaît G1, un serveur présente un certificat issu de G2. Faut-il attendre que tous les clients aient G2 ? Non : **G1 signe la clé publique de G2**. Le client remonte alors de G2 à G1, qu'il connaît.
+
+```mermaid
+flowchart LR
+    S["Serveur"] --> E["Clé de G2"]
+    E -->|"certificat racine G2<br/>(auto-signé)"| N["Client récent<br/>connaît G2"]
+    E -->|"certificat croisé<br/>signé par G1"| A["Client ancien<br/>connaît G1"]
+```
+
+G2 existe ainsi sous **deux certificats** : même nom, même clé, deux émetteurs. Le serveur envoie le croisé dans sa chaîne ; les clients récents l'ignorent, les anciens s'en servent. La transition cesse d'être une date et devient une **période**.
+
+**La limite** : le certificat croisé dépend de G1. S'il faut changer de racine parce que G1 est **compromise**, il ne faut surtout pas en créer : on la retire partout, dans l'urgence.
+
+#### Le déroulé d'un changement de racine
+
+| Phase | Action | On passe à la suite quand… |
+|---|---|---|
+| **1. Préparer** | Inventaire de tous les magasins ; création de G2 | L'inventaire est revu par chaque équipe |
+| **2. Distribuer** | G2 ajoutée partout, G1 conservée | Un site d'essai signé par G2 est accepté **par chaque type d'appareil** |
+| **3. Basculer** | Les nouvelles émissions se font sous G2 | Plus aucun certificat n'est émis sous G1 |
+| **4. Attendre** | Les certificats de G1 expirent ; sa CRL continue | Le dernier est expiré |
+| **5. Retirer** | G1 supprimée des magasins | Contrôle fait, puis destruction de sa clé |
+
+L'erreur coûteuse est de confondre 2 et 3 : basculer en croyant la distribution terminée. Le **site d'essai** est la seule preuve.
 
 #### Renouveler une AC OpenSSL
 
@@ -151,6 +195,30 @@ for a in ac1 ac2 g2; do echo "- racine $a"; openssl verify -CAfile $a.crt s.crt 
 2. Quelle période de double confiance faut-il prévoir pour passer à G2 ?
 
 Exercice exécuté dans un conteneur Debian le 2026-12-26.
+
+### Exercice 2 : la transition par certificat croisé
+
+```bash
+cd "$(mktemp -d)"; EC="-newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes"
+printf 'basicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\n' > ca.ext
+for g in G1 G2; do openssl req -x509 $EC -keyout $g.key -out $g.crt -days 30 -subj "/CN=Racine $g" -addext "keyUsage=critical,keyCertSign,cRLSign" 2>/dev/null; done
+# G1 signe la clé publique de G2
+openssl req -new -key G2.key -subj "/CN=Racine G2" -out G2.csr; openssl x509 -req -in G2.csr -CA G1.crt -CAkey G1.key -days 20 -extfile ca.ext -out croise.crt 2>/dev/null
+openssl req -new $EC -keyout s.key -subj "/CN=srv.test" -out s.csr 2>/dev/null; openssl x509 -req -in s.csr -CA G2.crt -CAkey G2.key -days 10 -out s.crt 2>/dev/null
+v() { echo "- $1 : $(openssl verify -no-CApath -no-CAstore "${@:2}" 2>&1 | grep -E 'OK$|^error' | head -1)"; }
+v "client récent (G2)"                     -CAfile G2.crt s.crt
+v "client ancien (G1), sans aide"          -CAfile G1.crt s.crt
+v "client ancien, croisé envoyé"           -CAfile G1.crt -untrusted croise.crt s.crt
+v "client récent, croisé envoyé"           -CAfile G2.crt -untrusted croise.crt s.crt
+v "client ancien, croisé expiré (25 j)"    -CAfile G1.crt -untrusted croise.crt -attime $(($(date +%s)+25*86400)) croise.crt
+for c in G2 croise; do echo "$c : $(openssl x509 -in $c.crt -noout -issuer) clé $(openssl x509 -in $c.crt -noout -pubkey | openssl sha256 | cut -d' ' -f2 | cut -c1-12)"; done
+```
+
+3. Les deux certificats de G2 ont des émetteurs différents. Qu'ont-ils en commun, et pourquoi cela suffit-il ?
+4. Qui doit envoyer le certificat croisé : le client ou le serveur ?
+5. Dans quel cas un certificat croisé serait-il une faute ?
+
+Exercice exécuté le 2026-12-30 avec OpenSSL 3.5.5.
 
 ## Fiches liées
 - [[PKI_infrastructure_de_gestion_de_cles]]

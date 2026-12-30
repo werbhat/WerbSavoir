@@ -6,8 +6,8 @@ sous_domaine: PKI
 niveau: Renforcé
 public: technicien
 statut: Vérifiée
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "RFC 8555 - Automatic Certificate Management Environment (ACME)"
     organisme: IETF
@@ -79,6 +79,31 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://manpages.debian.org/bookworm/certmonger/getcert-request.1.en.html
+  - titre: "RFC 7638 - JSON Web Key (JWK) Thumbprint"
+    organisme: IETF
+    version: "Standards Track"
+    date: 2015-09
+    url: https://www.rfc-editor.org/rfc/rfc7638.txt
+  - titre: "Rate Limits"
+    organisme: Let's Encrypt
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://letsencrypt.org/docs/rate-limits/
+  - titre: "Staging Environment"
+    organisme: Let's Encrypt
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://letsencrypt.org/docs/staging-environment/
+  - titre: "RFC 8659 - DNS Certification Authority Authorization (CAA) Resource Record"
+    organisme: IETF
+    version: "Standards Track"
+    date: 2019-11
+    url: https://www.rfc-editor.org/rfc/rfc8659.txt
+  - titre: "Basic Certificate Authority Operations (step-ca)"
+    organisme: Smallstep
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://smallstep.com/docs/step-ca/basic-certificate-authority-operations/
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Automatiser les certificats avec ACME
@@ -102,6 +127,26 @@ sources:
 ACME n'est pas réservé à Internet : une autorité **interne** comme `step-ca` le propose aussi [S3].
 
 **Échéances publiques** : 200 jours depuis le 15/03/2026, 100 au 15/03/2027, 47 au 15/03/2029 [S4], selon le calendrier voté en 2025 [S5].
+
+### Les définitions à connaître
+
+**Le problème résolu** : avant de signer un certificat pour `www.exemple.test`, l'AC doit s'assurer que le demandeur contrôle ce nom. ACME transforme cette vérification humaine en un échange de messages.
+
+- **Compte ACME** : une paire de clés créée par le client. L'AC ne connaît que la publique ; toutes les demandes sont signées avec la privée. Il n'y a **pas de mot de passe**.
+- **Commande** (*order*) : « je veux un certificat pour ces noms ».
+- **Autorisation** : pour **chaque** nom, l'état de la preuve.
+- **Défi** (*challenge*) : une manière de prouver. L'AC en propose plusieurs, le client en choisit un.
+- **Jeton** (*token*) : valeur aléatoire de l'AC, propre à ce défi.
+- **Autorisation de clé** (*key authorization*) : le jeton, un point, puis l'**empreinte de la clé du compte** [S1]. C'est la réponse au défi.
+
+**Deux clés différentes, que l'on confond souvent** :
+
+| Clé | Sert à | Où ? |
+|---|---|---|
+| Du **compte** | Parler à l'AC, commander, révoquer | Dossier du client ACME |
+| Du **certificat** | TLS, sur le serveur | `privkey.pem` |
+
+Voler la première permet de demander des certificats pour les noms déjà validés ; voler la seconde permet d'imiter le site.
 
 ### Protocoles d'inscription (enrollment)
 
@@ -129,6 +174,23 @@ sequenceDiagram
     A->>C: 6. Délivre le certificat + chaîne
     Note over C,A: Renouvellement automatique avant expiration
 ```
+
+**Pourquoi la réponse contient-elle l'empreinte du compte ?** Si elle ne contenait que le jeton, n'importe qui pourrait recopier un jeton et le publier. En y liant la clé du compte, l'AC sait que celui qui a posé le fichier **et** celui qui commande sont la même personne.
+
+**Le calcul, pas à pas** [S1] :
+
+```text
+empreinte  = base64url( SHA-256( clé publique du compte, en JSON normalisé ) )     [S15]
+réponse    = jeton + "." + empreinte
+HTTP-01    : http://<nom>/.well-known/acme-challenge/<jeton>   contient la réponse
+DNS-01     : _acme-challenge.<nom>  TXT  = base64url( SHA-256( réponse ) )
+```
+
+**Pourquoi HTTP-01 ne permet pas de joker** [S2] : contrôler **un** serveur web ne prouve pas que l'on contrôle tous les noms du domaine. Modifier la zone DNS, si.
+
+**Pourquoi l'AC vérifie depuis plusieurs endroits** : un attaquant capable de détourner le trafic à un seul endroit d'Internet pourrait répondre à la place du vrai serveur. Il lui faudrait alors tromper plusieurs réseaux à la fois. Let's Encrypt lit ainsi la réponse depuis plusieurs points de vue [S2].
+
+**La faiblesse de tous les défis** : ils prouvent le contrôle **à cet instant**. Qui prend la main quelques minutes sur votre DNS obtient un certificat valable des semaines. D'où trois protections : l'enregistrement **CAA**, qui limite les autorités permises [S18], la surveillance des journaux de transparence, et un accès au DNS protégé par une double authentification.
 
 | Challenge | Prouve | Prérequis | Wildcard ? |
 |-----------|--------|-----------|-----------|
@@ -170,7 +232,7 @@ sudo certbot certonly --dns-cloudflare \
 
 # Résultat
 ls /etc/letsencrypt/live/exemple.test/
-# cert.pem  chain.pem  fullchain.pem  privkey.pem
+# cert.pem  chain.pem  fullchain.pem  = publics ;  privkey.pem = clé PRIVÉE, ne quitte pas ce serveur
 
 # Renouvellement (un minuteur systemd est en général installé avec le paquet)
 sudo certbot renew --dry-run
@@ -181,11 +243,22 @@ sudo certbot renew --deploy-hook "systemctl reload nginx"
 ```
 
 #### Bonnes pratiques ACME
+- **Ne transmettez jamais `privkey.pem`** à un hébergeur ou à un prestataire : `fullchain.pem` suffit pour vérifier le site. Un autre serveur demande **son propre** certificat ([[Formats_de_certificats_et_conversions]], « Que partager, et avec qui ? »).
 - **Un compte ACME par environnement**, un certificat par service.
 - Renouveler vers les **⅔ de la durée de vie** : c'est le réglage par défaut de `step ca renew --daemon` [S12]. Lancez la vérification chaque jour ; elle ne renouvelle que si nécessaire.
 - **Hooks** de déploiement (`--deploy-hook` ou dossier `renewal-hooks/deploy` [S13]) pour recharger le service, copier sur d'autres nœuds.
 - Surveiller : alerte à J-14 / J-7 / J-3, indépendamment du renouvellement.
 - Tester sur l'environnement **staging** (`--staging`) avant la prod pour éviter les limites de taux.
+
+**La délégation de `_acme-challenge`, expliquée.** Une clé d'API DNS posée sur chaque serveur web est un grand risque : elle modifie souvent toute la zone. La solution : un alias unique, créé à la main une seule fois.
+
+```dns
+_acme-challenge.www.exemple.test.  IN CNAME  www.acme.exemple.test.
+```
+
+L'AC suit l'alias [S2]. Les serveurs n'ont plus qu'un droit : écrire dans la petite zone `acme.exemple.test`, qui ne sert à rien d'autre. Un vol ne permet plus de détourner la messagerie ni le site.
+
+**Pourquoi deux environnements** : l'autorité de production **limite** le nombre de demandes. Chez Let's Encrypt : 5 échecs de validation par heure pour un même nom et un même compte, et 5 certificats par semaine pour exactement la même liste de noms [S16]. Une boucle d'essais mal écrite bloque donc le nom pendant une heure, ou la même liste **pendant plusieurs jours**. L'environnement d'essai (*staging*) délivre des certificats non reconnus, avec des limites bien plus larges : 200 échecs par heure et 30 000 certificats par semaine [S17].
 
 #### Alternatives
 ```bash
@@ -219,6 +292,11 @@ step ca renew web01.crt web01.key --daemon           # renouvellement automatiqu
 ```
 Intérêts : certificats courts (24 h par défaut), ACME/OIDC/SSH CA intégrés, API.
 
+**Comprendre `step-ca`** :
+- **Provisioner** : une **façon de s'authentifier** auprès de l'AC : mot de passe, ACME, jeton OIDC, certificat existant. Chacun a ses propres règles de durée.
+- **`--fingerprint`** : l'empreinte de la racine, transmise **par un autre canal**. Sans elle, le poste accepterait la première racine venue, et un homme du milieu fournirait la sienne.
+- **Durée de 24 heures**, valeur par défaut que l'on peut changer [S19] : si l'AC est arrêtée une journée, tous les certificats tombent. Une AC à courte durée doit être surveillée et redondante **comme un service de production**.
+
 ### Linux — ACME (certbot, acme.sh, step)
 
 ```bash
@@ -246,6 +324,8 @@ step ca renew --daemon --exec "systemctl reload nginx" web01.crt web01.key
 | PKI interne moderne, ACME, mTLS, Kubernetes | **step-ca**, **HashiCorp Vault PKI**, **cert-manager** |
 | PKI complète haut de gamme (CRL, OCSP, HSM, SCEP, EST, CMP) | **EJBCA** |
 | Certificats publics | **certbot**, **acme.sh**, **Caddy** (intégré) |
+
+**Le crochet de déploiement (*hook*)** : commande lancée **seulement** après un renouvellement réussi. C'est elle qui transforme un fichier neuf en service à jour. Un bon crochet contrôle avant d'agir : `nginx -t && systemctl reload nginx`. Sinon, une configuration fausse arrête le site à trois heures du matin.
 
 ### FreeIPA / certmonger — l'autoenrollment de Linux
 
@@ -321,6 +401,35 @@ step ca certificate autre.labo.test a.crt a.key --provisioner acme --standalone 
 
 Exercice exécuté dans un conteneur `smallstep/step-ca` le 2026-12-26.
 
+### Exercice 2 : calculer la réponse à un défi
+
+Sans réseau ni autorité : seulement le calcul, comparé à l'exemple officiel de la RFC 7638.
+
+```bash
+python3 - <<'P'
+import hashlib, json, base64, secrets
+b64 = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+def empreinte(cle):                                   # champs obligatoires, ordre alphabétique, aucun espace
+    return b64(hashlib.sha256(json.dumps({k: cle[k] for k in ("e", "kty", "n")}, separators=(",", ":")).encode()).digest())
+compte = {"kty": "RSA", "e": "AQAB", "alg": "RS256", "kid": "2011-04-29", "n":
+ "0vx7agoebGcQSuuPiLJXZptN9nndrQmbXEps2aiAFbWhM78LhWx4cbbfAAtVT86zwu1RK7aPFFxuhDR1L6tSoc_BJECPebWKRXjBZCiFV4n3oknjhMstn64tZ_2W-5JsGY4Hc5n9yBXArwl93lqt7_RN5w6Cf0h4QyQ5v-65YGjQR0_FDW2QvzqY368QQMicAtaSqzs8KJZgnYb9c7d0zgdAZHzu6qMQvRL5hajrn1n91CbOpbISD08qNLyrdkt-bFTWhAI4vMQFh6WeZu0fM4lFd2NcRwr3XPksINHaQ-G_xBniIqbw0Ls1jF44-csFCur-kEgU8awapJzKnqDKgw"}
+e = empreinte(compte)
+print("empreinte du compte :", e, "| conforme RFC 7638 :", e == "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs")
+jeton = b64(secrets.token_bytes(32)); reponse = jeton + "." + e
+print("HTTP-01 : /.well-known/acme-challenge/" + jeton[:12] + "…  contient", len(reponse), "caractères")
+print("DNS-01  : _acme-challenge TXT", b64(hashlib.sha256(reponse.encode()).digest()))
+# Un intrus recopie le jeton, mais avec son propre compte
+intrus = dict(compte, n=b64(secrets.token_bytes(256)))
+print("réponse de l'intrus acceptée :", jeton + "." + empreinte(intrus) == reponse)
+P
+```
+
+3. Quelle partie de la réponse change à chaque défi ? Laquelle reste la même ?
+4. Peut-on publier la réponse HTTP-01 **sans** connaître la clé privée du compte ? Est-ce un problème ?
+5. Pourquoi l'enregistrement TXT contient-il une empreinte, et non la réponse elle-même ?
+
+Script exécuté le 2026-12-30 avec Python 3.
+
 ## Fiches liées
 - [[Cycle_de_vie_des_certificats]]
 - [[Certificats_cote_serveur]]
@@ -342,3 +451,8 @@ Exercice exécuté dans un conteneur `smallstep/step-ca` le 2026-12-26.
 - [S12] *step ca renew*, Smallstep, version page consultée, 2026-12-26 — https://smallstep.com/docs/step-cli/reference/ca/renew/
 - [S13] *Certbot - User Guide*, EFF, version page consultée, 2026-12-26 — https://eff-certbot.readthedocs.io/en/stable/using.html
 - [S14] *getcert-request(1)*, certmonger, version page consultée, 2026-12-26 — https://manpages.debian.org/bookworm/certmonger/getcert-request.1.en.html
+- [S15] *RFC 7638 - JSON Web Key (JWK) Thumbprint*, IETF, version Standards Track, 2015-09 — https://www.rfc-editor.org/rfc/rfc7638.txt
+- [S16] *Rate Limits*, Let's Encrypt, version page consultée, 2026-12-30 — https://letsencrypt.org/docs/rate-limits/
+- [S17] *Staging Environment*, Let's Encrypt, version page consultée, 2026-12-30 — https://letsencrypt.org/docs/staging-environment/
+- [S18] *RFC 8659 - DNS Certification Authority Authorization (CAA) Resource Record*, IETF, version Standards Track, 2019-11 — https://www.rfc-editor.org/rfc/rfc8659.txt
+- [S19] *Basic Certificate Authority Operations (step-ca)*, Smallstep, version page consultée, 2026-12-30 — https://smallstep.com/docs/step-ca/basic-certificate-authority-operations/

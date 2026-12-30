@@ -6,8 +6,8 @@ sous_domaine: Administration
 niveau: Renforcé
 public: technicien
 statut: Vérifiée
-version: 1.0
-date_verification: 2026-12-27
+version: 1.1
+date_verification: 2026-12-30
 sources:
   - titre: "Ansible playbooks"
     organisme: Projet Ansible
@@ -24,12 +24,12 @@ sources:
     version: "Ansible 15"
     date: 2026-12-27
     url: https://docs.ansible.com/projects/ansible/latest/vault_guide/vault_encrypting_content.html
-  - titre: "Validating tasks: check mode and diff mode"
+  - titre: "Validating tasks - check mode and diff mode"
     organisme: Projet Ansible
     version: "Ansible 15"
     date: 2026-12-27
     url: https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_checkmode.html
-  - titre: "Understanding privilege escalation: become"
+  - titre: "Understanding privilege escalation - become"
     organisme: Projet Ansible
     version: "Ansible 15"
     date: 2026-12-27
@@ -223,6 +223,7 @@ Machines sous Windows 10, Server 2016 ou plus récent, par WinRM, PSRP ou SSH [S
 |---|---|---|
 | Poste de contrôle pris | Root sur tout le parc en quelques secondes | Machine dédiée, durcie, sans navigation ; accès par bastion |
 | Clé SSH sans phrase de passe | Copie = accès au parc | Agent, clé matérielle, ou certificats SSH de courte durée |
+| Clé **privée** partagée entre administrateurs, ou mise dans le dépôt des rôles | Accès au parc pour tout lecteur, sans trace nominative | Une clé par personne ; seuls les `.pub` vont dans les rôles ([[Guide_OpenSSH]]) |
 | `host_key_checking = False` | Interception possible | Le laisser actif ; distribuer les empreintes |
 | Secrets en clair dans Git | Fuite définitive, même après effacement | Coffre ; contrôle avant envoi |
 | Mot de passe du coffre dans le dépôt | Coffre inutile | Fichier à part, hors de Git |

@@ -9,7 +9,7 @@ statut: Vérifiée
 version: 1.0
 date_verification: 2026-12-26
 sources:
-  - titre: "Industroyer2: Industroyer reloaded"
+  - titre: "Industroyer2 - Industroyer reloaded"
     organisme: ESET (WeLiveSecurity)
     version: "page consultée"
     date: 2022-04-12

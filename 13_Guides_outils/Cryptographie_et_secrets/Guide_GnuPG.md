@@ -6,8 +6,8 @@ sous_domaine: Cryptographie_et_secrets
 niveau: Renforcé
 public: technicien
 statut: Vérifiée
-version: 1.0
-date_verification: 2026-12-27
+version: 1.1
+date_verification: 2026-12-30
 sources:
   - titre: "GnuPG - Download et fins de support"
     organisme: GnuPG
@@ -113,6 +113,25 @@ Commandes décrites dans le manuel [S2][S3].
 | Certificat de révocation | `gpg --generate-revocation <empreinte>` |
 
 `nistp384` suit le seuil de 384 bits de l'avis de l'ANSSI [S4]. RSA 3072 (`rsa3072`) convient aussi. Le détail est dans [[Tailles_de_cles_et_algorithmes]].
+
+### Que partager, et avec qui ?
+> 🔒 **La règle** : on exporte avec `--export`. Toute commande contenant **`secret`** (`--export-secret-keys`, `--export-secret-subkeys`) produit une clé privée : elle ne sert qu'à **sa propre** sauvegarde.
+
+| Fichier | Première ligne | Pour qui ? |
+|---|---|---|
+| Clé publique | `-----BEGIN PGP PUBLIC KEY BLOCK-----` | Tout le monde, avec l'empreinte par un autre canal |
+| Clé privée | `-----BEGIN PGP PRIVATE KEY BLOCK-----` | **Personne** : support hors ligne, chiffré |
+| Certificat de révocation (`.rev`) | `:-----BEGIN PGP PUBLIC KEY BLOCK-----` (le `:` évite un import par erreur) | **Personne** avant d'en avoir besoin : qui l'obtient peut annuler votre clé |
+
+Les deux exports portent souvent la même extension `.asc`. Contrôle avant envoi :
+```bash
+gpg --show-keys --with-colons fichier.asc | head -1 | cut -d: -f1    # pub = publique ; sec = PRIVÉE, ne pas envoyer
+```
+*Exécuté le 2026-12-30 avec GnuPG 2.4.9, sur des exports texte et binaire.*
+
+- **Quelqu'un doit m'écrire en chiffré** : je lui donne ma clé **publique**. Moi seul peux déchiffrer.
+- **Une équipe doit lire le même fichier** : chiffrer pour **plusieurs destinataires** (`-r alice -r bob`), au lieu de partager une clé privée.
+- **La clé privée est partie** : publier le certificat de révocation, créer une nouvelle clé et prévenir ses correspondants. Les anciens messages restent lisibles par celui qui a la clé.
 
 ### Échanger des clés
 | But | Commande |

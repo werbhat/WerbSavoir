@@ -9,7 +9,7 @@ statut: Vérifiée
 version: 1.0
 date_verification: 2026-12-26
 sources:
-  - titre: "Robot Safety: ISO 10218, CRA and Compliance"
+  - titre: "Robot Safety - ISO 10218, CRA and Compliance"
     organisme: KUKA
     version: "page consultée"
     date: 2026-11
@@ -29,22 +29,22 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act
-  - titre: "Rogue Robots: Testing the Limits of an Industrial Robot's Security"
+  - titre: "Rogue Robots - Testing the Limits of an Industrial Robot's Security"
     organisme: Trend Micro, Politecnico di Milano
     version: "page consultée"
     date: 2017
     url: https://documents.trendmicro.com/assets/wp/wp-industrial-robot-security.pdf
-  - titre: "CVE-2020-10264 - Universal Robots : interface RTDE"
+  - titre: "CVE-2020-10264 - Universal Robots - interface RTDE"
     organisme: Alias Robotics
     version: "CVE"
     date: 2020-04-06
     url: https://cveawg.mitre.org/api/cve/CVE-2020-10264
-  - titre: "CVE-2020-10288 - ABB IRC5 : serveur FTP"
+  - titre: "CVE-2020-10288 - ABB IRC5 - serveur FTP"
     organisme: Alias Robotics
     version: "CVE"
     date: 2020-07-15
     url: https://cveawg.mitre.org/api/cve/CVE-2020-10288
-  - titre: "CVE-2020-10287 - ABB IRC5 : identifiants par défaut"
+  - titre: "CVE-2020-10287 - ABB IRC5 - identifiants par défaut"
     organisme: Alias Robotics
     version: "CVE"
     date: 2020-07-15

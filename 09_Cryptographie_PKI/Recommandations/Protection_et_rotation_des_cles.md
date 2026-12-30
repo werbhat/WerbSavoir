@@ -6,8 +6,8 @@ sous_domaine: Recommandations
 niveau: Renforcé
 public: technicien
 statut: Vérifiée
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "SP 800-57 Part 1 Rev. 5 - Recommendation for Key Management"
     organisme: NIST
@@ -34,6 +34,21 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://raw.githubusercontent.com/cabforum/code-signing/main/docs/CSBR.md
+  - titre: "How to Share a Secret"
+    organisme: Adi Shamir, Communications of the ACM
+    version: "vol. 22, n° 11"
+    date: 1979-11
+    url: https://web.mit.edu/6.857/OldStuff/Fall03/ref/Shamir-HowToShareASecret.pdf
+  - titre: "Implementation Guidance for FIPS PUB 140-3"
+    organisme: NIST (CMVP)
+    version: "guide du 2026-12-03"
+    date: 2026-12-03
+    url: https://csrc.nist.gov/csrc/media/Projects/cryptographic-module-validation-program/documents/fips%20140-3/FIPS%20140-3%20IG.pdf
+  - titre: "AWS KMS cryptography essentials"
+    organisme: AWS
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Protéger, renouveler et détruire les clés
@@ -57,6 +72,24 @@ sources:
 | Module matériel (HSM) | La meilleure | Autorité de certification, clés maîtresses |
 
 **Durée d'usage** : le NIST propose des ordres de grandeur par type de clé, par exemple un à deux ans au plus pour une clé qui protège d'autres clés [S1].
+
+### Les définitions à connaître
+
+- **Crypto-période** : durée pendant laquelle une clé a le droit d'être **employée** [S1]. Elle peut être plus courte pour protéger que pour relire : on cesse de chiffrer avec une clé après un an, et l'on déchiffre encore les archives pendant dix.
+- **Rotation** : remplacer une clé par une autre, à date prévue ou après un incident.
+- **Emballage** (*wrapping*) : chiffrer une clé avec une autre clé.
+- **Séquestre** (*escrow*) : copie de secours confiée à un tiers interne, sous double contrôle.
+- **Non exportable** : le matériel **utilise** la clé sur demande, mais refuse de la livrer. Celui qui pirate la machine peut s'en servir tant qu'il y est ; il ne peut pas l'emporter.
+- **HSM** (*Hardware Security Module*) : boîtier ou carte qui crée, garde et emploie des clés. **L'effacement automatique en cas d'ouverture n'est pas général** : dans FIPS 140-3, cette réaction relève des niveaux 3 et 4 [S7]. Lisez donc le **niveau** du certificat, pas seulement le mot « HSM ».
+- **Attestation** : preuve signée par le matériel que la clé y est bien née.
+
+**Pourquoi changer une clé que personne n'a volée ?**
+1. On ne **sait pas** si elle l'a été : un vol de clé ne laisse souvent aucune trace.
+2. Moins de données dépendent d'une seule clé : les dégâts d'une fuite sont limités dans le temps.
+3. Certains modes ont une **limite de volume** par clé ([[Modes_de_chiffrement_et_AEAD]]).
+4. Une procédure exécutée chaque année **fonctionne** le jour de l'incident.
+
+**Ce que la rotation ne fait pas** : protéger ce qui a déjà été copié. Si l'attaquant a la clé **et** les données anciennes, il les lit toujours.
 
 ### Gestion du cycle de vie des clés
 
@@ -87,6 +120,26 @@ Clé racine / clé maître (HSM, ne sort jamais)
 
 **Enveloppe** : les données sont chiffrées avec une DEK, la DEK est chiffrée (« wrappée ») par la KEK et stockée **à côté** des données. Rotation de la KEK = rechiffrer quelques octets, pas des téraoctets. Modèle d'AWS KMS, Azure Key Vault, GCP KMS, HashiCorp Vault Transit.
 
+**L'enveloppe, étape par étape** [S8] :
+
+```mermaid
+flowchart LR
+    D["Données"] -->|chiffrées par| K["DEK"]
+    K -->|emballée par| E["KEK"]
+    E -->|gardée dans| H["HSM ou KMS"]
+```
+
+- **Écrire** : créer une DEK aléatoire, chiffrer, demander au KMS de l'emballer, ranger la DEK emballée avec les données, **effacer** la DEK de la mémoire.
+- **Lire** : envoyer la DEK emballée au KMS, recevoir la DEK, déchiffrer.
+- **Ce que voit le KMS** : 32 octets, jamais les données.
+- **Ce que cela apporte** : chaque lecture passe par un point qui **journalise** et peut **refuser**. Retirer un droit coupe l'accès à des téraoctets, instantanément.
+
+| Situation | KEK à changer | DEK à changer | Données à rechiffrer |
+|---|---|---|---|
+| Rotation prévue | Oui | Non | Non |
+| KEK volée, DEK emballées restées hors de portée | Oui | Par prudence | Par prudence |
+| KEK **et** DEK emballées volées | Oui | **Oui** | **Oui** |
+
 #### Où stocker les clés ?
 
 | Support | Niveau | Usage |
@@ -99,6 +152,8 @@ Clé racine / clé maître (HSM, ne sort jamais)
 | **HSM** (FIPS 140-3 niveau 3 ou Critères Communs) | ✅✅ | AC racines, signature de code, paiement, KMS |
 
 **FIPS 140-3** (certification des modules cryptographiques) : quatre niveaux croissants, de 1 à 4 [S3]. En France, l'ANSSI délivre des **certifications** (CSPN, Critères Communs) et des **qualifications** : démarches différentes, pas une équivalence.
+
+**Le « secret zéro »** : pour lire un coffre, l'application a besoin d'un mot de passe… qu'il faut bien ranger quelque part. On ne peut pas supprimer le problème, mais on peut éviter un secret **durable** : la machine prouve son identité autrement (rôle dans le cloud, compte de service Kubernetes, certificat dans un TPM) et reçoit un jeton de quelques minutes.
 
 #### Bonnes pratiques
 - **Séparation des usages** : clés différentes pour le chiffrement, la signature et l'authentification.
@@ -132,6 +187,17 @@ Interface standard vers les HSM/tokens : **PKCS#11** (Linux/macOS), **CNG/KSP** 
 | **TLS serveur** | Fichier `0600`, jamais en dépôt Git | TPM/KMS/agent (Vault, cert-manager) |
 | **Client / utilisateur** | Non exportable (TPM, smartcard) | Carte/clé FIDO-PIV |
 
+**Le partage de secret de Shamir, expliqué.** Le besoin : cinq personnes gardent une clé, trois quelconques doivent pouvoir la reconstituer, et **deux ne doivent rien apprendre**.
+
+L'idée : par deux points passe une seule droite ; par **trois** points, une seule parabole. On choisit une parabole au hasard dont la valeur en `x = 0` est le secret. Chaque personne reçoit un point. Trois points redonnent la courbe, donc le secret ; avec deux points, il passe une parabole par **chaque** valeur possible du secret : ils n'éliminent rien [S6].
+
+```text
+f(x) = secret + a₁·x + a₂·x²   (mod p)        a₁, a₂ aléatoires, puis détruits
+part n° i = (i, f(i))
+```
+
+**Ce n'est pas la même chose que couper la clé en trois morceaux** : avec un découpage, deux morceaux livrent les deux tiers de la clé, et la perte d'un seul détruit tout. La **limite** de Shamir : au moment de la reconstitution, la clé entière existe sur une machine. Un HSM évite aussi cet instant.
+
 #### Cérémonie de la racine (résumé)
 1. Machine dédiée, **air-gapped**, OS minimal, support de démarrage vérifié.
 2. Participants : opérateur, témoin(s), auditeur ; script de cérémonie rédigé à l'avance.
@@ -152,6 +218,11 @@ flowchart TD
     F --> G[Communiquer : clients, éditeurs, CERT]
     G --> H[Retour d'expérience + durcissement]
 ```
+**L'ordre des actions, et pourquoi** :
+1. **Remplacer avant de révoquer** quand c'est possible en quelques minutes : sinon la révocation arrête aussi votre service. Si l'attaquant agit **en ce moment**, révoquez d'abord et acceptez la panne.
+2. **Chercher la cause** avant de créer la nouvelle clé : sur une machine encore piratée, elle serait volée aussitôt.
+3. **Lister ce que la clé ouvrait** : c'est là que l'inventaire se rentabilise. Une clé copiée à cinq endroits, c'est cinq corrections.
+
 Si la compromission est antérieure à l'horodatage d'un artefact, **la signature n'est plus fiable** même si le certificat était valide à l'époque : d'où l'intérêt de **limiter les fenêtres** et de journaliser chaque signature.
 
 *Délai de révocation de 24 heures imposé aux autorités publiques quand la clé est compromise : TLS [S4], signature de code [S5]. Obligation d'un module matériel pour la signature de code publique : [S5].*
@@ -200,6 +271,41 @@ Ce montage est pédagogique. En production, utilisez un service de gestion de cl
 
 Exercice exécuté dans un conteneur Debian le 2026-12-26.
 
+### Exercice 2 : le partage de Shamir, trois sur cinq
+
+```bash
+python3 - <<'P'
+import secrets, itertools
+p = 2**521 - 1                                             # nombre premier plus grand que le secret
+def partager(s, seuil, n):
+    a = [s] + [secrets.randbelow(p) for _ in range(seuil - 1)]
+    return [(x, sum(c * pow(x, i, p) for i, c in enumerate(a)) % p) for x in range(1, n + 1)]
+def reunir(parts):                                         # interpolation de Lagrange en x = 0
+    s = 0
+    for i, (xi, yi) in enumerate(parts):
+        num = den = 1
+        for j, (xj, _) in enumerate(parts):
+            if i != j: num = num * -xj % p; den = den * (xi - xj) % p
+        s = (s + yi * num * pow(den, -1, p)) % p
+    return s
+cle = secrets.randbits(256); parts = partager(cle, 3, 5)
+print("les 10 trios possibles retrouvent la clé :", all(reunir(t) == cle for t in itertools.combinations(parts, 3)))
+print("un des 10 duos la retrouve               :", any(reunir(d) == cle for d in itertools.combinations(parts, 2)))
+# Deux parts n'éliminent AUCUNE valeur : pour tout secret supposé, une troisième part compatible existe
+a, b = parts[0], parts[1]
+for suppose in (0, 42, cle):
+    tiers = reunir([(x - 3, y) for x, y in ((0, suppose), a, b)])         # valeur en x = 3 de la parabole passant par ces points
+    print("secret supposé", str(suppose)[:8].ljust(8), "-> compatible :", reunir([a, b, (3, tiers)]) == suppose)
+print("part modifiée, clé retrouvée             :", reunir([parts[0], parts[1], (3, parts[2][1] ^ 1)]) == cle)
+P
+```
+
+3. Une personne quitte l'équipe avec sa part. Faut-il tout refaire ?
+4. Une part a été modifiée : le calcul signale-t-il l'erreur ? Que faudrait-il conserver pour la détecter ?
+5. Pourquoi effectuer la reconstitution sur une machine hors réseau ?
+
+Script exécuté le 2026-12-30 avec Python 3.
+
 ## Fiches liées
 - [[Gestion_des_secrets_dans_le_code]]
 - [[Modes_de_chiffrement_et_AEAD]]
@@ -214,3 +320,6 @@ Exercice exécuté dans un conteneur Debian le 2026-12-26.
 - [S3] *FIPS 140-3 - Security Requirements for Cryptographic Modules*, NIST, version FIPS 140-3, 2019-03-22 — https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.140-3.pdf
 - [S4] *Baseline Requirements for TLS Server Certificates*, CA/Browser Forum, version page consultée, 2026-12-26 — https://cabforum.org/working-groups/server/baseline-requirements/requirements/
 - [S5] *Baseline Requirements for Code-Signing Certificates*, CA/Browser Forum, version page consultée, 2026-12-26 — https://raw.githubusercontent.com/cabforum/code-signing/main/docs/CSBR.md
+- [S6] *How to Share a Secret*, Adi Shamir, Communications of the ACM, version vol. 22, n° 11, 1979-11 — https://web.mit.edu/6.857/OldStuff/Fall03/ref/Shamir-HowToShareASecret.pdf
+- [S7] *Implementation Guidance for FIPS PUB 140-3*, NIST (CMVP), version guide du 2026-12-03, 2026-12-03 — https://csrc.nist.gov/csrc/media/Projects/cryptographic-module-validation-program/documents/fips%20140-3/FIPS%20140-3%20IG.pdf
+- [S8] *AWS KMS cryptography essentials*, AWS, version page consultée, 2026-12-30 — https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html

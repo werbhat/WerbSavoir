@@ -38,17 +38,17 @@ sources:
     version: "Informational"
     date: 2010-02
     url: https://www.rfc-editor.org/rfc/rfc5517.txt
-  - titre: "Glossaire du CSRC : EDR"
+  - titre: "Glossaire du CSRC - EDR"
     organisme: NIST
     version: "page consultée"
     date: 2026-12-26
     url: https://csrc.nist.gov/glossary/term/endpoint_detection_and_response
-  - titre: "Glossaire du CSRC : SIEM"
+  - titre: "Glossaire du CSRC - SIEM"
     organisme: NIST
     version: "page consultée"
     date: 2026-12-26
     url: https://csrc.nist.gov/glossary/term/security_information_and_event_management
-  - titre: "Glossaire du CSRC : DMZ"
+  - titre: "Glossaire du CSRC - DMZ"
     organisme: NIST
     version: "page consultée"
     date: 2026-12-26

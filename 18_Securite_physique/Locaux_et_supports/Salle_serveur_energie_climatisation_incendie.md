@@ -14,7 +14,7 @@ sources:
     version: "5e édition"
     date: 2021
     url: https://www.ashrae.org/file%20library/technical%20resources/bookstore/supplemental%20files/therm-gdlns-5th-r-e-refcard.pdf
-  - titre: "Sécurité : protéger les locaux"
+  - titre: "Sécurité - protéger les locaux"
     organisme: CNIL
     version: "consultée le 2026-12-27"
     date: 2026-12-27
@@ -24,7 +24,7 @@ sources:
     version: "ED 6063, 2e édition"
     date: 2022-09
     url: https://www.inrs.fr/dam/inrs/CataloguePapier/ED/TI-ED-6063.pdf
-  - titre: "Flash ARIA : accidents sur systèmes d'extinction au CO2"
+  - titre: "Flash ARIA - accidents sur systèmes d'extinction au CO2"
     organisme: BARPI, ministère de la Transition écologique
     version: "édition de 2013"
     date: 2013-05
@@ -34,7 +34,7 @@ sources:
     version: "MTE-BEARI-2022-005"
     date: 2022-05-24
     url: https://www.igedd.developpement-durable.gouv.fr/IMG/pdf/rapport_ovh_67_vdif_cle01cf13.pdf
-  - titre: "Network UPS Tools User Manual : Configuration notes"
+  - titre: "Network UPS Tools User Manual - Configuration notes"
     organisme: Network UPS Tools (projet)
     version: "consultée le 2026-12-27"
     date: 2026-12-27

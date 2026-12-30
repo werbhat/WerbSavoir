@@ -64,7 +64,7 @@ sources:
     version: "dernière révision"
     date: 2024-04-11
     url: https://www.cisa.gov/news-events/ics-advisories/icsa-24-102-01
-  - titre: "The Race to Native Code Execution in PLCs: clés cryptographiques des S7-1200 et S7-1500"
+  - titre: "The Race to Native Code Execution in PLCs - clés cryptographiques des S7-1200 et S7-1500"
     organisme: Claroty Team82
     version: "page consultée"
     date: 2026-12-26

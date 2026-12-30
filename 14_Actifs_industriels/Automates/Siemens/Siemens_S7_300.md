@@ -19,7 +19,7 @@ sources:
     version: "V1.6"
     date: 2020-03-10
     url: https://cert-portal.siemens.com/productcert/html/ssa-731239.html
-  - titre: "S7-300, CPU 31xC and CPU 31x: Technical specifications (A5E00105475-12)"
+  - titre: "S7-300, CPU 31xC and CPU 31x - Technical specifications (A5E00105475-12)"
     organisme: Siemens
     version: "03/2011"
     date: 2011-03-01

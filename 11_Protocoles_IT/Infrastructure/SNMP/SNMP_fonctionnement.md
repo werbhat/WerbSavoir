@@ -34,7 +34,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://net-snmp.sourceforge.io/docs/man/snmpd.conf.html
-  - titre: "Display Filter Reference: Simple Network Management Protocol"
+  - titre: "Display Filter Reference - Simple Network Management Protocol"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

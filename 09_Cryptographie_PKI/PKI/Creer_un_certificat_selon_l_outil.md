@@ -6,10 +6,10 @@ sous_domaine: PKI
 niveau: Renforcé
 public: technicien
 statut: Vérifiée
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
-  - titre: "RFC 2986 - PKCS #10: Certification Request Syntax Specification Version 1.7"
+  - titre: "RFC 2986 - PKCS #10 - Certification Request Syntax Specification Version 1.7"
     organisme: IETF
     version: "Informational"
     date: 2000-11
@@ -34,7 +34,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://raw.githubusercontent.com/cabforum/code-signing/main/docs/CSBR.md
-  - titre: "Quickstart: Set up Artifact Signing"
+  - titre: "Quickstart - Set up Artifact Signing"
     organisme: Microsoft
     version: "page consultée"
     date: 2026-12-26
@@ -43,6 +43,21 @@ sources:
     organisme: cert-manager
     version: "page consultée"
     date: 2026-12-26
+    url: https://cert-manager.io/docs/usage/certificate/
+  - titre: "mkcert - README"
+    organisme: FiloSottile/mkcert
+    version: "branche master"
+    date: 2026-12-30
+    url: https://raw.githubusercontent.com/FiloSottile/mkcert/master/README.md
+  - titre: "PKI secrets engine (API)"
+    organisme: HashiCorp
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://developer.hashicorp.com/vault/api-docs/secret/pki
+  - titre: "Certificate resource - rotation of the private key"
+    organisme: cert-manager
+    version: "page consultée"
+    date: 2026-12-30
     url: https://cert-manager.io/docs/usage/certificate/
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
@@ -55,6 +70,27 @@ sources:
 
 ## Fonctionnement
 Pour OpenSSL, voir [[Monter_une_PKI_avec_OpenSSL]] ; pour ACME et `step-ca`, [[Automatisation_ACME]].
+
+### La même recette, avec des mots différents
+
+| Étape | OpenSSL | Windows | Java | ACME |
+|---|---|---|---|---|
+| **Créer la clé** | `genpkey` | `certreq -new` | `-genkeypair` | Fait par le client |
+| **Créer la demande** | `req -new` | `certreq -new` | `-certreq` | Fait par le client |
+| **Faire signer** | `ca` ou `x509 -req` | `certreq -submit` | Hors de l'outil | Automatique, après le défi |
+| **Installer** | Copier les fichiers | `certreq -accept` | `-importcert` | Script de déploiement |
+| **Où est la clé ?** | Un fichier `.key` | Magasin de la machine | Le *keystore* | Un fichier |
+
+```mermaid
+flowchart LR
+    A["Clé privée<br/>reste ici"] --> B["Demande<br/>(CSR)"]
+    B -->|envoyée| C["AC<br/>relit et signe"]
+    C -->|renvoyé| D["Certificat"]
+    D --> E["Réuni avec<br/>la clé"]
+    A --> E
+```
+
+**Le dernier maillon est celui qui échoue le plus** : le certificat reçu doit rejoindre **la clé qui a servi à la demande**. Refaire la demande entre-temps, ou installer sur une autre machine, donne un certificat sans clé.
 
 ### Demande manuelle avec `certreq`
 Syntaxe et clés du fichier `.inf` : [S3].
@@ -91,6 +127,19 @@ certreq -submit -config "CASRV\Exemple Issuing CA G1" web.req web.cer
 certreq -accept web.cer            # lie le certificat à la clé privée stockée sur la machine
 ```
 
+**Les lignes du fichier `.inf` à comprendre** [S3] :
+
+| Ligne | Effet | Pourquoi ce choix |
+|---|---|---|
+| `Exportable = FALSE` | La clé ne pourra pas sortir par les outils normaux | Empêche de créer un PFX « pour dépanner » |
+| `MachineKeySet = TRUE` | Clé de l'ordinateur, pas de l'utilisateur | Sinon le service ne la verra pas |
+| `KeySpec = 1` | Clé d'échange, avec les anciens fournisseurs | Attendue par certains services anciens |
+| `ProviderName` | Le composant qui fabrique et garde la clé | Un fournisseur TPM la rendrait liée au matériel |
+| `2.5.29.17` | OID du **SAN** | Les noms réellement vérifiés par les clients |
+| `CertificateTemplate` | Modèle demandé à AD CS | C'est l'AC qui décide des usages |
+
+**Ce que fait `certreq -accept`** : il cherche dans la machine la clé qui correspond au certificat, et crée le lien. L'exécuter sur un autre serveur échoue, car la clé n'y est pas. C'est le comportement voulu.
+
 ### PowerShell : certificats de test (Windows)
 
 ```powershell
@@ -105,9 +154,9 @@ $cs = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Lab Code Sign
       -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddYears(1)
 
 # Exporter
-Export-Certificate -Cert $cs -FilePath C:\lab\codesign.cer                     # publique (DER)
+Export-Certificate -Cert $cs -FilePath C:\lab\codesign.cer                     # clé publique seule (DER) : c'est CE fichier que l'on partage
 $pwd = Read-Host -AsSecureString "Mot de passe PFX"
-Export-PfxCertificate -Cert $cs -FilePath C:\lab\codesign.pfx -Password $pwd   # avec clé privée
+Export-PfxCertificate -Cert $cs -FilePath C:\lab\codesign.pfx -Password $pwd   # AVEC clé privée : sauvegarde personnelle, ne jamais l'envoyer
 
 # Faire confiance (labo) : racine ET éditeurs approuvés
 Import-Certificate -FilePath C:\lab\codesign.cer -CertStoreLocation Cert:\CurrentUser\Root            # ⚠ confirmation UI
@@ -118,11 +167,15 @@ Get-ChildItem Cert:\LocalMachine\My | Select Subject, Thumbprint, NotAfter
 Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert
 ```
 
+> 🔒 **Qui reçoit quoi** : les postes qui doivent faire confiance reçoivent le `.cer`. Le `.pfx` reste chez celui qui signe : avec lui, n'importe qui signe à votre place. Voir [[Formats_de_certificats_et_conversions]], « Que partager, et avec qui ? ».
+
+> **Pourquoi un auto-signé dans *Root* est risqué, même en laboratoire** : `New-SelfSignedCertificate` crée un certificat dont la clé privée est **sur votre poste**. Approuvé comme racine, il permet à qui vole cette clé de se faire accepter par ce poste. Notez l'empreinte, et retirez-le des **deux** magasins à la fin de l'essai.
+
 ### Java : `keytool`
 Depuis JDK 9, le magasin par défaut est au format PKCS12 [S4].
 
 ```bash
-# Paire de clés + certificat auto-signé dans un PKCS12
+# Paire de clés + certificat auto-signé dans un PKCS12 (contient la clé privée : ne pas partager)
 keytool -genkeypair -alias srv -keyalg RSA -keysize 3072 -sigalg SHA256withRSA \
   -validity 365 -keystore keystore.p12 -storetype PKCS12 \
   -dname "CN=srv.exemple.lan, O=Exemple SAS, C=FR" \
@@ -140,12 +193,20 @@ keytool -list -v -keystore keystore.p12
 keytool -delete -alias srv -keystore keystore.p12
 ```
 
+**L'alias, et l'ordre des imports.** Un *keystore* Java range des **entrées** nommées par un alias. Deux types existent :
+- `PrivateKeyEntry` : une clé et sa chaîne ;
+- `trustedCertEntry` : un certificat d'autorité, sans clé.
+
+La réponse de l'AC s'importe sous **le même alias** que la clé. Avec un autre alias, `keytool` crée une simple entrée de confiance [S4] : le serveur démarre, puis ne trouve aucune clé à présenter. Il faut aussi importer racine et intermédiaire **avant**, car `keytool` vérifie la chaîne.
+
 ### Dev local avec `mkcert`
 ```bash
 mkcert -install                             # crée une racine locale et l'installe dans OS + navigateurs
 mkcert app.local localhost 127.0.0.1 ::1    # → app.local+3.pem et app.local+3-key.pem
 mkcert -CAROOT                              # emplacement de la racine locale (À NE JAMAIS PARTAGER : sa clé peut signer n'importe quoi)
 ```
+
+**Ce que fait `mkcert`** : il crée une petite autorité **personnelle** et l'ajoute à vos magasins. Le navigateur ne signale alors plus rien pour vos sites locaux. Tout repose sur le fichier `rootCA-key.pem` : celui qui l'obtient peut imiter **n'importe quel site** face à votre navigateur, y compris votre banque. Le projet demande de ne jamais le partager, et réserve l'outil au développement [S8]. Chaque développeur doit avoir la sienne ; on ne la met ni dans Git, ni dans une image de conteneur.
 
 ### Vault PKI et cert-manager (aperçu)
 
@@ -182,6 +243,11 @@ spec:
   duration: 2160h       # en heures : l'unité « d » est refusée ; indicatif ; la CA impose sa propre durée
   renewBefore: 720h
 ```
+
+**Deux idées à retenir de ces outils** :
+- Dans Vault, un **rôle** fixe d'avance ce qui peut être demandé : domaines, durée, taille de clé. Le demandeur ne choisit que le nom, dans ce cadre. C'est l'équivalent du **modèle** d'AD CS.
+- `vault write pki/issue/…` crée la clé **dans Vault** et la renvoie, sans en garder de copie [S9]. C'est commode, mais la clé voyage. La voie `pki/sign/…`, qui signe une CSR, évite ce trajet.
+- Dans cert-manager, on ne demande pas un certificat, on **déclare** celui que l'on veut. Un contrôleur compare en permanence l'état réel à cette déclaration, et renouvelle seul. `rotationPolicy: Always` impose une nouvelle clé à chaque fois. C'est le réglage par défaut **depuis la version 1.18** ; avant, la valeur par défaut était `Never`, et la même clé était conservée [S10]. Écrivez donc le réglage au lieu de compter sur le défaut.
 
 ### Obtenir un certificat de code signing **public** (procédure type)
 
@@ -232,6 +298,32 @@ grep -c "PRIVATE KEY" srv.csr || echo "la demande ne contient pas la clé privé
 
 Exercice exécuté dans un conteneur Debian le 2026-12-26.
 
+### Exercice 2 : relire une demande comme le ferait une autorité
+
+```bash
+cd "$(mktemp -d)"
+dem() { openssl req -new -newkey $2 -nodes -keyout $1.key -out $1.csr -subj "/CN=$1" -addext "subjectAltName=$3" ${4:+-addext "$4"} 2>/dev/null; }
+dem bon       rsa:3072 "DNS:web01.exemple.lan"
+dem courte    rsa:2048 "DNS:web02.exemple.lan"
+dem ailleurs  rsa:3072 "DNS:web03.exemple.lan,DNS:www.banque.test"
+dem ambitieux rsa:3072 "DNS:web04.exemple.lan" "basicConstraints=critical,CA:TRUE"
+relire() {
+  t=$(openssl req -in $1.csr -noout -text -verify 2>&1); m=""
+  echo "$t" | grep -q "verify OK" || m="$m signature;"
+  [ "$(echo "$t" | grep -oE '\([0-9]+ bit' | tr -dc 0-9)" -ge 3072 ] || m="$m clé trop courte;"
+  echo "$t" | grep -q "CA:TRUE" && m="$m réclame le statut d'autorité;"
+  for n in $(echo "$t" | grep -oE 'DNS:[^, ]+' | cut -d: -f2); do case $n in *.exemple.lan) ;; *) m="$m nom non autorisé $n;";; esac; done
+  echo "$1 : ${m:-acceptée}"
+}
+for r in bon courte ailleurs ambitieux; do relire $r; done
+```
+
+3. Quel contrôle, non automatisable, manque encore ? (qui a envoyé la demande ?)
+4. Pourquoi vérifier la signature de la demande ne prouve-t-il pas l'identité du demandeur ?
+5. Ajoutez un contrôle qui refuse les noms joker.
+
+Exercice exécuté le 2026-12-30 avec OpenSSL 3.5.5.
+
 ## Fiches liées
 - [[Monter_une_PKI_avec_OpenSSL]]
 - [[Automatisation_ACME]]
@@ -247,3 +339,6 @@ Exercice exécuté dans un conteneur Debian le 2026-12-26.
 - [S5] *Baseline Requirements for Code-Signing Certificates*, CA/Browser Forum, version page consultée, 2026-12-26 — https://raw.githubusercontent.com/cabforum/code-signing/main/docs/CSBR.md
 - [S6] *Quickstart: Set up Artifact Signing*, Microsoft, version page consultée, 2026-12-26 — https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart
 - [S7] *Certificate resource*, cert-manager, version page consultée, 2026-12-26 — https://cert-manager.io/docs/usage/certificate/
+- [S8] *mkcert - README*, FiloSottile/mkcert, version branche master, 2026-12-30 — https://raw.githubusercontent.com/FiloSottile/mkcert/master/README.md
+- [S9] *PKI secrets engine (API)*, HashiCorp, version page consultée, 2026-12-30 — https://developer.hashicorp.com/vault/api-docs/secret/pki
+- [S10] *Certificate resource - rotation of the private key*, cert-manager, version page consultée, 2026-12-30 — https://cert-manager.io/docs/usage/certificate/

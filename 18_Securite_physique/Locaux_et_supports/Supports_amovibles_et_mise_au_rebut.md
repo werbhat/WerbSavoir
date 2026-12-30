@@ -24,7 +24,7 @@ sources:
     version: "Rev. 2"
     date: 2025-09
     url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf
-  - titre: "shred : remove files more securely"
+  - titre: "shred - remove files more securely"
     organisme: GNU coreutils
     version: "consultée le 2026-12-27"
     date: 2026-12-27
@@ -34,7 +34,7 @@ sources:
     version: "consultée le 2026-12-27"
     date: 2026-12-27
     url: https://www.cisa.gov/news-events/news/using-caution-usb-drives
-  - titre: "Sécurité : encadrer la maintenance et la destruction des données"
+  - titre: "Sécurité - encadrer la maintenance et la destruction des données"
     organisme: CNIL
     version: "consultée le 2026-12-27"
     date: 2026-12-27

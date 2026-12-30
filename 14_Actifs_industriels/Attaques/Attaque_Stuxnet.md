@@ -19,7 +19,7 @@ sources:
     version: "1.4"
     date: 2011-02-11
     url: https://docs.broadcom.com/doc/security-response-w32-stuxnet-dossier-11-en
-  - titre: "INCONTROLLER: New State-Sponsored Cyber Attack Tools Target Multiple Industrial Control Systems"
+  - titre: "INCONTROLLER - New State-Sponsored Cyber Attack Tools Target Multiple Industrial Control Systems"
     organisme: Mandiant (Google Cloud)
     version: "page consultée"
     date: 2022-04-13

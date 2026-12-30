@@ -9,7 +9,7 @@ statut: Vérifiée
 version: 1.0
 date_verification: 2026-12-27
 sources:
-  - titre: "DarkSide Ransomware: Best Practices for Preventing Business Disruption from Ransomware Attacks (AA21-131A)"
+  - titre: "DarkSide Ransomware - Best Practices for Preventing Business Disruption from Ransomware Attacks (AA21-131A)"
     organisme: CISA et FBI
     version: "mise à jour du 2021-07-08"
     date: 2021-07-08

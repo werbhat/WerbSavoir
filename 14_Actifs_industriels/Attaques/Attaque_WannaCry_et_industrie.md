@@ -24,7 +24,7 @@ sources:
     version: "1.0"
     date: 2017-03-14
     url: https://learn.microsoft.com/en-us/security-updates/securitybulletins/2017/ms17-010
-  - titre: "Investigation: WannaCry cyber attack and the NHS"
+  - titre: "Investigation - WannaCry cyber attack and the NHS"
     organisme: National Audit Office (Royaume-Uni)
     version: "page consultée"
     date: 2017-10-27
@@ -39,7 +39,7 @@ sources:
     version: "2.0"
     date: 2025-11-27
     url: https://messervices.cyber.gouv.fr/documents-guides/Guide_Systemes_industriels__Mesures_detaillees_v2.pdf
-  - titre: "WannaCry: Two Weeks and 16 Million Averted Ransoms Later"
+  - titre: "WannaCry - Two Weeks and 16 Million Averted Ransoms Later"
     organisme: Kryptos Logic
     version: "page consultée"
     date: 2017-05-30

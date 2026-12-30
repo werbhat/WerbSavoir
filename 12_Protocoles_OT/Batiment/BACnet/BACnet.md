@@ -19,12 +19,12 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.csv
-  - titre: "Display Filter Reference: Building Automation and Control Network APDU"
+  - titre: "Display Filter Reference - Building Automation and Control Network APDU"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26
     url: https://www.wireshark.org/docs/dfref/b/bacapp.html
-  - titre: "Display Filter Reference: BACnet Virtual Link Control"
+  - titre: "Display Filter Reference - BACnet Virtual Link Control"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26
@@ -34,7 +34,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://github.com/JoelBender/BACpypes3
-  - titre: "Unauthorized Message: Command Message (T1692.001)"
+  - titre: "Unauthorized Message - Command Message (T1692.001)"
     organisme: MITRE ATT&CK for ICS
     version: "v20"
     date: 2026-10-13

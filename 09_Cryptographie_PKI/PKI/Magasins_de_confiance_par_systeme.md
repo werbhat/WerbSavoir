@@ -6,8 +6,8 @@ sous_domaine: PKI
 niveau: Essentiel
 public: technicien
 statut: Vérifiée
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "RFC 5280 - Internet X.509 PKI Certificate and CRL Profile"
     organisme: IETF
@@ -104,6 +104,11 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://httpd.apache.org/docs/current/mod/mod_ssl.html
+  - titre: "Advanced Usage - SSL Cert Verification"
+    organisme: Requests
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://requests.readthedocs.io/en/latest/user/advanced/
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Magasins de confiance par système et par logiciel
@@ -115,6 +120,34 @@ sources:
 
 ## Fonctionnement
 Cette fiche dit où installer une racine interne, système par système, et comment le vérifier.
+
+### Les définitions à connaître
+
+- **Magasin de confiance** (*trust store*) : liste de certificats que le logiciel accepte **sans autre preuve**. Y ajouter une racine, c'est lui déléguer le droit de dire « ce serveur est bien le bon » pour **n'importe quel nom**, sauf contrainte.
+- **Magasin de clés** (*key store*) : endroit où sont rangées **vos** clés privées et vos certificats. Il répond à « qui suis-je ? », le premier à « qui est-ce que je crois ? ». Java sépare les deux ; Windows les range dans des dossiers d'une même console.
+- **Programme de racines** : règles et audits par lesquels Microsoft, Apple, Mozilla ou Google acceptent ou retirent une autorité publique.
+- **Bundle** : simple fichier texte contenant des certificats PEM à la suite.
+- **NSS** : bibliothèque cryptographique de Mozilla, avec son propre format de magasin.
+- **Ancrage par hachage** : sous Linux, OpenSSL cherche un certificat par un nom de fichier tiré de l'empreinte de son **sujet**, comme `4a6481c9.0`. Copier un fichier sans lancer la commande de mise à jour ne crée pas ce lien : il reste invisible.
+
+```mermaid
+flowchart LR
+    A["Certificat reçu"] --> B["Quel logiciel<br/>vérifie ?"]
+    B --> C["Quel magasin<br/>lit-il ?"]
+    C --> D{"Racine<br/>présente ?"}
+    D -->|oui| E["Suite des<br/>contrôles"]
+    D -->|non| F["Refus"]
+```
+
+**Ce qui va dans chaque magasin** :
+
+| Certificat | Où ? | Si l'on se trompe |
+|---|---|---|
+| **Racine** | *Root* / ancres | Sans elle, tout est refusé |
+| **Intermédiaire** | *CA* sous Windows ; sinon **envoyé par le serveur** | Mis dans *Root*, il devient une ancre : sa révocation par la racine peut ne plus être vue |
+| **Certificat d'un serveur** | *My* sur le serveur lui-même | Mis dans *Root* sur un poste, il faudra recommencer à chaque renouvellement |
+| **Éditeur de code** | *TrustedPublisher* | Absent, une question est posée à l'utilisateur |
+| **Clé privée** | *My*, ou fichier protégé, sur **une** machine | Copiée ailleurs, elle doit être considérée comme divulguée |
 
 ### Trust stores (magasins de confiance)
 
@@ -192,6 +225,13 @@ Windows Certificate Stores
 ```
 Les clés privées machine sont dans `C:\ProgramData\Microsoft\Crypto\` (RSA/Keys pour CNG). Les droits d'accès à la clé privée (ACL) conditionnent l'accès des services (IIS_IUSRS, NETWORK SERVICE, compte de service…).
 
+**Machine ou utilisateur ?** Le magasin de l'**ordinateur** sert aux services et profite à tous les comptes ; il faut être administrateur pour y écrire. Celui de l'**utilisateur** ne concerne que sa session. Un certificat importé dans *Utilisateur actuel* est **invisible pour IIS** : c'est l'erreur la plus fréquente après un double-clic sur un `.pfx`.
+
+**Le certificat et la clé sont rangés séparément.** Le magasin contient le certificat et un **lien** vers la clé, stockée dans un fichier protégé par des droits. Trois pannes en découlent :
+- `HasPrivateKey` vaut `False` : on a importé un `.cer` au lieu du `.pfx`, ou sur la mauvaise machine ;
+- la clé existe, mais le **compte du service** n'a pas le droit de la lire ;
+- la clé est marquée **non exportable** : c'est voulu. On en crée une nouvelle ailleurs, on ne la déplace pas.
+
 ##### Commandes essentielles
 ```powershell
 # --- Lister ---
@@ -209,8 +249,8 @@ certutil -addstore -f Root root.crt
 certutil -f -p MotDePasse -importpfx srv.pfx
 
 # --- Exporter ---
-Export-Certificate -Cert Cert:\LocalMachine\My\<thumbprint> -FilePath srv.cer
-Export-PfxCertificate -Cert Cert:\LocalMachine\My\<thumbprint> -FilePath srv.pfx -Password $p
+Export-Certificate -Cert Cert:\LocalMachine\My\<thumbprint> -FilePath srv.cer                  # certificat seul : PARTAGEABLE
+Export-PfxCertificate -Cert Cert:\LocalMachine\My\<thumbprint> -FilePath srv.pfx -Password $p    # clé PRIVÉE incluse : ne jamais donner à un tiers
 
 # --- Supprimer ---
 Remove-Item Cert:\LocalMachine\My\<thumbprint>
@@ -275,6 +315,10 @@ icacls $f /grant "NT AUTHORITY\NETWORK SERVICE:R"
 /etc/ssl/private/                             ← clés privées (root:ssl-cert 0710 / fichiers 0640)
 ```
 RHEL : `/etc/pki/ca-trust/source/anchors/` (vos racines) → `update-ca-trust` → `/etc/pki/ca-trust/extracted/` et bundle `/etc/pki/tls/certs/ca-bundle.crt`. 
+
+**Ce que fait vraiment `update-ca-certificates`** : il lit les racines du paquet et les vôtres, crée les liens par empreinte dans `/etc/ssl/certs`, puis **réécrit** le bundle. Deux conséquences :
+- ajouter une racine à la main dans le bundle marche… jusqu'à la prochaine mise à jour ;
+- un fichier qui ne finit pas par `.crt` est ignoré [S16].
 
 ##### Procédures
 Debian : [S16]. Fedora et RHEL : [S17]. Registre Docker privé : [S18]. Apache, chaîne dans `SSLCertificateFile` depuis la version 2.4.8 : [S19].
@@ -369,7 +413,7 @@ certutil -d sql:$HOME/.pki/nssdb -L
 ```bash
 # Importer une racine pour tout le système
 sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain root.crt
-# Importer un PKCS#12 (cert + clé) dans le trousseau de session
+# Importer SON PROPRE PKCS#12 (cert + clé privée) dans le trousseau de session
 security import alice.p12 -k ~/Library/Keychains/login.keychain-db -P 'motdepasse' -T /usr/bin/codesign
 # Rechercher / vérifier / supprimer
 security find-certificate -a -c "Exemple" -Z /Library/Keychains/System.keychain
@@ -381,6 +425,8 @@ security find-identity -v -p codesigning
 - **Gestion de flotte** : profils de configuration `.mobileconfig` (payload *Certificate* + *SCEP/ACME*) via MDM (Jamf, Intune, Kandji…).
 - **iOS** : après installation manuelle d'un profil racine, il faut **activer la confiance complète** : *Réglages → Général → Informations → Réglages des certificats de confiance* [S9].
 - La limite de durée de 398 jours fixée par Apple ne vise que les racines **préinstallées**, pas celles ajoutées par l'utilisateur ou l'administrateur [S8].
+
+**Pourquoi iOS demande une seconde confirmation** : installer un profil et accorder la confiance sont deux gestes distincts, pour qu'un utilisateur trompé par une page web n'approuve pas d'un seul geste une racine inconnue. Un appareil **géré** par l'entreprise n'a pas cette étape [S9].
 
 #### Android
 
@@ -400,6 +446,10 @@ security find-identity -v -p codesigning
 </network-security-config>
 ```
 - **Certificate pinning** : possible via `<pin-set>` — à manier avec précaution (casse en cas de rotation ; épingler la clé de l'intermédiaire + une clé de secours).
+
+**Pourquoi Android ignore les racines de l'utilisateur** : pour lire le trafic d'une application, il suffisait de convaincre quelqu'un d'installer une racine. Depuis Android 7, c'est le **développeur** qui décide [S10]. Conséquence en entreprise : un proxy qui déchiffre le HTTPS fonctionne pour le navigateur, et bloque beaucoup d'applications.
+
+**L'épinglage** (*pinning*), défini : l'application n'accepte qu'une clé précise, même si une autre autorité de confiance a signé. Très protecteur, mais si la clé change sans que l'application ait été mise à jour, **elle ne se connecte plus**, et l'on ne peut plus la corriger par le réseau. D'où la clé de secours, créée d'avance et gardée hors ligne.
 
 #### Conteneurs et Kubernetes
 
@@ -428,6 +478,14 @@ kubeadm certs renew all
 - **Service mesh** (Istio/Linkerd/Cilium) : mTLS automatique avec rotation courte (SPIFFE/SPIRE : identités `spiffe://domaine/ns/…`).
 - **Ne jamais** `COPY` une clé privée dans l'image ; utiliser Secrets (chiffrés au repos) / CSI Secrets Store / Vault Agent.
 
+**Pourquoi l'image doit contenir la racine** : un conteneur possède **son propre** système de fichiers. La racine installée sur l'hôte n'y existe pas. Trois façons de l'apporter :
+
+| Méthode | Avantage | Limite |
+|---|---|---|
+| Dans l'image, à la construction | Simple, reproductible | Reconstruire **toutes** les images pour changer de racine |
+| Fichier monté au démarrage | Changement sans reconstruction | Chaque programme doit savoir où lire |
+| Outil dédié (trust-manager) | Un seul endroit à modifier | Kubernetes seulement |
+
 #### Environnements dev : variables à connaître
 
 | Outil | Variable / option |
@@ -443,6 +501,10 @@ kubeadm certs renew all
 | Java | `-Djavax.net.ssl.trustStore=… -Djavax.net.ssl.trustStorePassword=…` |
 | Go | Magasin du système ; `SSL_CERT_FILE` et `SSL_CERT_DIR` hors Windows et macOS [S15] |
 | .NET | Magasin OS ; `X509Chain` personnalisable |
+
+**Ajouter ou remplacer ?** C'est le piège de ce tableau. `NODE_EXTRA_CA_CERTS` **ajoute** votre racine aux autres [S13]. `REQUESTS_CA_BUNDLE` [S20], `CURL_CA_BUNDLE` [S14] et `SSL_CERT_FILE` [S15] **remplacent** la liste : si le fichier ne contient que votre racine, tous les sites publics deviennent inaccessibles. Donnez-leur un bundle **complet**, celui du système après mise à jour.
+
+**Ce que désactive vraiment `verify=False`** : le trafic reste chiffré, mais **avec n'importe qui**. L'homme du milieu présente son propre certificat, le programme l'accepte, et lui remet les mots de passe. Le chiffrement sans vérification ne protège que d'un espion passif.
 
 > ❌ **Anti-pattern** : `curl -k`, `verify=False`, `NODE_TLS_REJECT_UNAUTHORIZED=0`, `GIT_SSL_NO_VERIFY=1`. Ils désactivent la vérification : à proscrire autrement qu'en test jetable.
 
@@ -484,6 +546,33 @@ echo "retrait :"; openssl verify s.crt 2>&1 | tail -1
 
 Exercice exécuté dans un conteneur Debian le 2026-12-26.
 
+### Exercice 2 : la confiance dépend du magasin, pas du certificat
+
+Sans droits d'administrateur ni modification du système : deux magasins sont de simples fichiers.
+
+```bash
+cd "$(mktemp -d)"; EC="-newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes"
+for r in interne autre; do openssl req -x509 $EC -keyout $r.key -out $r.crt -days 9 -subj "/CN=Racine $r" 2>/dev/null; done
+printf 'basicConstraints=critical,CA:TRUE\n' > ca.ext
+openssl req -new $EC -keyout i.key -out i.csr -subj "/CN=Intermediaire" 2>/dev/null; openssl x509 -req -in i.csr -CA interne.crt -CAkey interne.key -days 8 -extfile ca.ext -out i.crt 2>/dev/null
+openssl req -new $EC -keyout s.key -out s.csr -subj "/CN=srv.test" 2>/dev/null; openssl x509 -req -in s.csr -CA i.crt -CAkey i.key -days 5 -out s.crt 2>/dev/null
+v() { echo "- $1 : $(openssl verify -no-CApath -no-CAstore "${@:2}" 2>&1 | grep -E 'OK$|^error' | head -1)"; }
+cat interne.crt autre.crt > bundle.pem
+v "magasin avec la bonne racine"          -CAfile interne.crt -untrusted i.crt s.crt
+v "magasin avec une autre racine"         -CAfile autre.crt -untrusted i.crt s.crt
+v "bundle des deux"                       -CAfile bundle.pem -untrusted i.crt s.crt
+v "intermédiaire seul dans le magasin"    -CAfile i.crt s.crt
+v "idem, chaîne partielle acceptée"       -partial_chain -CAfile i.crt s.crt
+echo "nom de fichier attendu par OpenSSL : $(openssl x509 -in interne.crt -noout -subject_hash).0"
+python3 -c "import ssl; p = ssl.get_default_verify_paths(); print('Python cherche dans', p.openssl_cafile_env, 'puis', p.openssl_cafile)"
+```
+
+3. Le certificat `s.crt` n'a jamais changé. Qu'est-ce qui décide du résultat ?
+4. Pourquoi un intermédiaire placé seul dans le magasin est-il refusé par défaut ? Quels logiciels pourraient se comporter autrement ?
+5. Lancez la dernière commande dans un conteneur, puis sur votre poste : les chemins sont-ils les mêmes ?
+
+Exercice exécuté le 2026-12-30 avec OpenSSL 3.5.5 et Python 3.
+
 ## Fiches liées
 - [[Certificat_X509_et_chaine_de_confiance]]
 - [[Depannage_des_certificats]]
@@ -510,3 +599,4 @@ Exercice exécuté dans un conteneur Debian le 2026-12-26.
 - [S17] *Using Shared System Certificates*, Fedora, version page consultée, 2026-12-26 — https://docs.fedoraproject.org/en-US/quick-docs/using-shared-system-certificates/
 - [S18] *Verify repository client with certificates*, Docker, version page consultée, 2026-12-26 — https://docs.docker.com/engine/security/certificates/
 - [S19] *Apache Module mod_ssl*, Apache, version page consultée, 2026-12-26 — https://httpd.apache.org/docs/current/mod/mod_ssl.html
+- [S20] *Advanced Usage - SSL Cert Verification*, Requests, version page consultée, 2026-12-30 — https://requests.readthedocs.io/en/latest/user/advanced/

@@ -89,12 +89,12 @@ sources:
     version: "page du 2026-06-19"
     date: 2026-06-19
     url: https://learn.microsoft.com/en-us/purview/audit-mailboxes
-  - titre: "Email Collection: Email Forwarding Rule (T1114.003)"
+  - titre: "Email Collection - Email Forwarding Rule (T1114.003)"
     organisme: MITRE ATT&CK
     version: "page consultée"
     date: 2026-12-27
     url: https://attack.mitre.org/techniques/T1114/003/
-  - titre: "Hide Artifacts: Email Hiding Rules (T1564.008)"
+  - titre: "Hide Artifacts - Email Hiding Rules (T1564.008)"
     organisme: MITRE ATT&CK
     version: "page consultée"
     date: 2026-12-27

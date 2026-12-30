@@ -6,8 +6,8 @@ sous_domaine: Administration
 niveau: Essentiel
 public: technicien
 statut: À vérifier
-version: 0.9
-date_verification: 2026-12-27
+version: 0.10
+date_verification: 2026-12-30
 sources:
   - titre: "Server Core vs Server with Desktop Experience install options"
     organisme: Microsoft Learn
@@ -84,7 +84,7 @@ sources:
     version: "page consultée"
     date: 2026-12-27
     url: https://learn.microsoft.com/en-us/windows-server/administration/server-manager/configure-remote-management-in-server-manager
-  - titre: "Windows Admin Center: Choose an Installation"
+  - titre: "Windows Admin Center - Choose an Installation"
     organisme: Microsoft Learn
     version: "page consultée"
     date: 2026-12-27
@@ -109,7 +109,7 @@ sources:
     version: "page consultée"
     date: 2026-12-27
     url: https://learn.microsoft.com/en-us/powershell/module/servermanager/install-windowsfeature
-  - titre: "Windows LAPS Overview: Manage Admin Passwords"
+  - titre: "Windows LAPS Overview - Manage Admin Passwords"
     organisme: Microsoft Learn
     version: "page consultée"
     date: 2026-12-27
@@ -445,7 +445,9 @@ Sur le poste : `ssh-keygen -t ecdsa -b 384`
 
 *Le guide d'origine proposait `ssh-keygen -t ed25519`. Cette commande marche aussi, mais Ed25519 est une courbe de 256 bits, sous le seuil de 384 bits retenu dans ce recueil : voir [[Tailles_de_cles_et_algorithmes]] et [[Guide_OpenSSH]].*
 
-Pour les membres du groupe Administrateurs, copier la clé **publique** sur le serveur dans `C:\ProgramData\ssh\administrators_authorized_keys`, puis restreindre les droits [S19] :
+> 🔒 Deux fichiers sont créés : `id_ecdsa.pub` va sur le serveur, `id_ecdsa` est la clé **privée** et reste sur le poste. Voir [[Guide_OpenSSH]], « Que partager, et avec qui ? ».
+
+Pour les membres du groupe Administrateurs, copier la clé **publique** (`.pub`) sur le serveur dans `C:\ProgramData\ssh\administrators_authorized_keys`, puis restreindre les droits [S19] :
 
 ```powershell
 icacls C:\ProgramData\ssh\administrators_authorized_keys /inheritance:r /grant "*S-1-5-32-544:F" /grant "*S-1-5-18:F"

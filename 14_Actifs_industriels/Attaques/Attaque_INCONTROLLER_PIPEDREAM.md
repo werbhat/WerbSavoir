@@ -14,7 +14,7 @@ sources:
     version: "page consultée"
     date: 2022-04-13
     url: https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-103a
-  - titre: "INCONTROLLER: New State-Sponsored Cyber Attack Tools Target Multiple Industrial Control Systems"
+  - titre: "INCONTROLLER - New State-Sponsored Cyber Attack Tools Target Multiple Industrial Control Systems"
     organisme: Mandiant (Google Cloud)
     version: "page consultée"
     date: 2022-04-13

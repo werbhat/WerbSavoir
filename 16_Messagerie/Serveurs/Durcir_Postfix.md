@@ -24,7 +24,7 @@ sources:
     version: "consultée le 2026-12-27"
     date: 2026-12-27
     url: https://www.postfix.org/TLS_README.html
-  - titre: "RFC 8314 - Cleartext Considered Obsolete: Use of TLS for Email Submission and Access"
+  - titre: "RFC 8314 - Cleartext Considered Obsolete - Use of TLS for Email Submission and Access"
     organisme: IETF
     version: "RFC 8314"
     date: 2018-01

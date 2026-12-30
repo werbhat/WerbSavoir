@@ -9,7 +9,7 @@ statut: Vérifiée
 version: 1.0
 date_verification: 2026-12-26
 sources:
-  - titre: "KeePassXC: User Guide"
+  - titre: "KeePassXC - User Guide"
     organisme: KeePassXC
     version: "page consultée"
     date: 2026-12-26

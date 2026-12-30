@@ -6,8 +6,8 @@ sous_domaine: PKI
 niveau: Renforcé
 public: technicien
 statut: Vérifiée
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "MODBUS/TCP Security Protocol Specification (MB-TCP-Security)"
     organisme: Modbus Organization
@@ -24,6 +24,16 @@ sources:
     version: "v1.05"
     date: 2026-12-26
     url: https://reference.opcfoundation.org/specs/OPC-10000-12/7
+  - titre: "OPC 10000-4 - Services, 7.20 MessageSecurityMode"
+    organisme: OPC Foundation
+    version: "1.05"
+    date: 2026-12-30
+    url: https://reference.opcfoundation.org/Core/Part4/v105/docs/7.20
+  - titre: "RFC 8915 - Network Time Security for the Network Time Protocol"
+    organisme: IETF
+    version: "Standards Track"
+    date: 2020-09
+    url: https://www.rfc-editor.org/rfc/rfc8915.txt
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Certificats en environnement industriel
@@ -60,6 +70,10 @@ sources:
 *Tableau : avis, à nuancer selon l'installation.*
 
 ➡️ En OT, la cryptographie sert **d'abord à l'intégrité et à l'authenticité** (éviter qu'une commande soit forgée ou modifiée) avant la confidentialité.
+
+**Un exemple concret.** Un ordre Modbus « ouvrir la vanne 12 » n'est pas secret : tout l'atelier la voit s'ouvrir. Mais un ordre **faux** peut inonder une cuve. On veut donc prouver l'**origine** et l'**intégrité** ; le chiffrement vient ensuite. C'est pourquoi OPC UA propose un mode `Sign` seul, où les messages sont signés mais pas chiffrés [S4] : le trafic reste lisible par une sonde de détection, et ne peut plus être falsifié.
+
+**CRC et MAC, la confusion fréquente** : un CRC est un calcul **sans secret**. Il détecte un parasite sur le câble. Un attaquant modifie l'ordre, **recalcule le CRC**, et l'automate accepte. Le MAC et la signature exigent une clé ([[MAC_et_derivation_de_cles]]).
 
 #### Protocoles industriels historiques — aucun chiffrement
 
@@ -114,10 +128,39 @@ La norme demande notamment d'authentifier les équipements, de protéger l'inté
 - **GDS** (*Global Discovery Server*, OPC UA Part 12) : distribue et renouvelle les certificats et les listes de confiance en mode **push** ou **pull** → c'est l'« autoenrollment » de l'OPC UA.
 - Politiques : utiliser `Basic256Sha256` au minimum, `Aes256_Sha256_RsaPss` de préférence, mode **SignAndEncrypt** ; désactiver `None`, `Basic128Rsa15`, `Basic256`.
 
+**Ce qui se passe à la première connexion OPC UA** :
+
+```mermaid
+sequenceDiagram
+    participant C as Client (supervision)
+    participant S as Serveur (automate)
+    C->>S: Quelles politiques proposes-tu ?
+    S->>C: Liste + certificat du serveur
+    Note over C: Certificat inconnu : rejected/
+    Note over C: Un humain compare l'empreinte et approuve
+    C->>S: Ouverture, certificat du client
+    Note over S: Certificat inconnu : rejected/
+    Note over S: Un humain compare l'empreinte et approuve
+    S->>C: Canal sécurisé établi
+```
+
+La confiance s'établit **dans les deux sens**. Approuver sans comparer l'empreinte avec celle affichée sur l'équipement revient à accepter un homme du milieu, pour des années.
+
+**Liste ou autorité ?**
+
+| | Certificats approuvés un par un | Autorité interne |
+|---|---|---|
+| Mise en place | Immédiate | À préparer |
+| 5 clients et 20 serveurs | Jusqu'à **200** approbations | **25** racines à installer |
+| Remplacer un automate | Tout approuver de nouveau | Rien à faire ailleurs |
+| Retirer un poste volé | Le supprimer partout | Une CRL, à distribuer |
+
 #### Modbus/TCP Security
 
 - TLS ≥ 1.2, **authentification mutuelle** obligatoire, port **802**.
 - Le certificat client peut porter un **rôle** (extension dédiée `1.3.6.1.4.1.50316.802.1`) utilisé par l'équipement pour **autoriser** les fonctions Modbus (lecture seule, écriture…).
+
+**Pourquoi mettre le rôle dans le certificat ?** Un automate n'a pas d'annuaire à interroger. Avec le rôle signé par l'AC, il décide seul : ce client peut lire, cet autre peut écrire. La contrepartie : changer un droit impose d'**émettre un nouveau certificat** et de révoquer l'ancien. On y met donc des rôles **stables** (opérateur, maintenance), pas des personnes.
 
 #### Bonnes pratiques PKI en OT
 
@@ -129,6 +172,27 @@ La norme demande notamment d'authentifier les équipements, de protéger l'inté
 6. Exiger des fournisseurs : support de PKI externe (pas seulement d'auto-signés), import de CRL, protocoles de gestion (GDS, EST, SCEP), crypto-agilité.
 
 *Tailles : les exemples suivent le seuil de l'ANSSI (courbes de 384 bits, RSA 3072) ; les tableaux gardent P-256, X25519 et RSA 2048 pour comprendre l'existant. Voir [[Tailles_de_cles_et_algorithmes]].*
+
+#### Le problème de l'heure, en détail
+
+Un certificat n'est valable qu'entre deux dates. Un automate dont la pile est vide redémarre à sa date d'usine, par exemple le 1er janvier 1970 ou 2000 : **tous** les certificats lui semblent « pas encore valides ».
+
+| Solution | Avantage | Limite |
+|---|---|---|
+| Serveur de temps dans la zone | Règle la cause | Le protocole NTP simple n'est pas authentifié ; l'extension **NTS** le corrige [S5], si l'équipement la connaît |
+| Horloge sauvegardée, pile suivie en maintenance | Simple | À inscrire au plan de maintenance |
+| Certificats sans échéance pratique | Pas de panne de date | Une clé volée reste valable : à compenser par l'isolement du réseau |
+| **Ignorer** les dates dans le produit | Marche tout de suite | Un vieux certificat, ou un certificat volé et expiré, est accepté |
+
+**L'ordre de remise en service compte** : si le serveur de temps n'est joignable que par un tunnel qui vérifie des certificats, un arrêt général bloque tout. Prévoyez une heure locale de secours, et testez un **démarrage à froid** complet.
+
+#### Choisir une durée quand on ne peut pas automatiser
+
+1. Partez de l'intervalle entre deux arrêts planifiés, par exemple 12 mois.
+2. Ajoutez un arrêt **manqué** : 24 mois.
+3. Ajoutez une marge de préparation : 27 mois.
+
+Le certificat survit ainsi à un arrêt reporté. L'alerte se déclenche **avant l'avant-dernier arrêt possible**, pas trente jours avant la fin.
 
 ## Risques et attaques
 - **Protocoles d'origine** (Modbus/TCP sur le port 502) : ni chiffrement, ni authentification.
@@ -169,6 +233,36 @@ openssl x509 -in opc.crt -noout -checkend $((800*86400)) || echo "à planifier a
 
 Exercice exécuté dans un conteneur Debian le 2026-12-26.
 
+### Exercice 2 : l'automate qui a perdu l'heure, et le CRC trompeur
+
+```bash
+cd "$(mktemp -d)"
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes -keyout a.key -out a.crt -days 820 -subj "/CN=automate1" 2>/dev/null
+v() { echo "- $1 : $(openssl verify -CAfile a.crt "${@:2}" a.crt 2>&1 | grep -E 'OK$|^error' | head -1)"; }
+v "horloge juste"
+v "pile vide, 1er janvier 2000" -attime 946684800
+v "dans 27 mois (825 jours)" -attime $(($(date +%s) + 825*86400))
+# Certificat valable seulement à partir de 2040, vu par deux produits
+openssl req -x509 -key a.key -out a.crt -not_before 20400101000000Z -not_after 20420101000000Z -subj "/CN=automate1"
+v "produit strict, certificat de 2040"
+v "produit qui ignore les dates" -no_check_time
+python3 - <<'P'
+import hmac, zlib, secrets
+cle = secrets.token_bytes(32)
+ordre, faux = b"VANNE 12 FERMER", b"VANNE 12 OUVRIR"
+recu = faux + zlib.crc32(faux).to_bytes(4, "big")             # l'attaquant recalcule le CRC : aucun secret requis
+print("CRC recalculé par l'attaquant, accepté :", zlib.crc32(recu[:-4]).to_bytes(4, "big") == recu[-4:])
+etiquette = hmac.digest(cle, ordre, "sha256")                 # l'attaquant ne peut que réutiliser l'ancienne
+print("MAC de l'ordre d'origine, accepté      :", hmac.compare_digest(etiquette, hmac.digest(cle, faux, "sha256")))
+P
+```
+
+3. Que doit faire l'automate en attendant de retrouver l'heure : refuser, ou accepter avec une alarme ? Qui décide ?
+4. Un ordre authentique mais **ancien** est renvoyé avec son MAC. Est-il accepté ? Que faut-il ajouter ?
+5. Calculez la durée adaptée à votre propre calendrier d'arrêts.
+
+Exercice exécuté le 2026-12-30 avec OpenSSL 3.5.5 et Python 3.
+
 ## Fiches liées
 - [[IEC_62443_industriel]]
 - [[Segmentation_et_zones]]
@@ -179,3 +273,5 @@ Exercice exécuté dans un conteneur Debian le 2026-12-26.
 - [S1] *MODBUS/TCP Security Protocol Specification (MB-TCP-Security)*, Modbus Organization, version v36, 2021-07-30 — https://www.modbus.org/file/secure/modbussecurityprotocol.pdf
 - [S2] *OPC 10000-6 - Mappings, 6.2 Certificates*, OPC Foundation, version v1.05, 2026-12-26 — https://reference.opcfoundation.org/specs/OPC-10000-6/6.2
 - [S3] *OPC 10000-12 - Discovery and Global Services, 7 Certificate Management*, OPC Foundation, version v1.05, 2026-12-26 — https://reference.opcfoundation.org/specs/OPC-10000-12/7
+- [S4] *OPC 10000-4 - Services, 7.20 MessageSecurityMode*, OPC Foundation, version 1.05, 2026-12-30 — https://reference.opcfoundation.org/Core/Part4/v105/docs/7.20
+- [S5] *RFC 8915 - Network Time Security for the Network Time Protocol*, IETF, version Standards Track, 2020-09 — https://www.rfc-editor.org/rfc/rfc8915.txt

@@ -6,8 +6,8 @@ sous_domaine: Signature
 niveau: Renforcé
 public: technicien
 statut: À vérifier
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "about_Signing"
     organisme: Microsoft
@@ -44,6 +44,16 @@ sources:
     version: "KB 5065506"
     date: 2025-08-11
     url: https://support.microsoft.com/en-us/topic/powershell-2-0-removal-from-windows-fe6d1edc-2ed2-4c33-b297-afe82a64200a
+  - titre: "about_Character_Encoding"
+    organisme: Microsoft
+    version: "page"
+    date: 2023-03-09
+    url: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_character_encoding?view=powershell-7.6
+  - titre: "Unblock-File"
+    organisme: Microsoft
+    version: "page"
+    date: 2022-12-12
+    url: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/unblock-file?view=powershell-7.6
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Signer des scripts PowerShell
@@ -87,6 +97,37 @@ Le certificat doit porter l'EKU **Signature de code** (`1.3.6.1.5.5.7.3.3`).
 
 > **À retenir** : une signature prouve l'**origine** et l'**intégrité**, pas que le script est **sûr**. Tout repose sur la protection de la clé privée et sur le contrôle de **qui** peut signer.
 
+#### Que signe-t-on exactement ?
+
+Pas les octets du fichier, mais le **texte** du script, converti en UTF-16, de la première ligne jusqu'au bloc de signature. *(Constaté le 2026-12-30 avec PowerShell 5.1 et un fichier UTF-8 avec BOM : voir l'exercice 2, qui recalcule l'empreinte.)*
+
+```mermaid
+flowchart LR
+    F["Fichier .ps1"] -->|"sans le bloc SIG"| T["Texte en<br/>UTF-16"]
+    T --> H["Empreinte<br/>SHA-256"]
+    H --> S["Signature<br/>et certificat"]
+    S -->|"en Base64,<br/>en commentaire"| F
+```
+
+**Pourquoi le savoir ?** Parce que l'encodage compte. Un script contenant des accents, enregistré en UTF-8 **sans** marque de début (BOM), est mal lu par Windows PowerShell 5.1, qui le croit dans l'ancien encodage « ANSI » ; PowerShell 7, lui, le lit bien [S8]. D'où la règle : **UTF-8 avec BOM** dès qu'il y a des accents. Lors d'un essai avec et sans BOM, le même texte a donné **deux empreintes différentes**.
+
+**À VÉRIFIER** : une signature faite sans BOM par PowerShell 5.1 est-elle refusée par PowerShell 7 ? Non essayé (PowerShell 7 absent du poste).
+
+**Le bloc est un commentaire** : chaque ligne commence par `#`. PowerShell l'ignore à l'exécution. Un script signé reste donc un script ordinaire, lisible partout.
+
+#### Les cinq stratégies d'exécution
+
+D'après la documentation de Microsoft [S2]. Un script signé par un éditeur **pas encore classé** provoque une question avec `AllSigned`.
+| Stratégie | Script local non signé | Script téléchargé non signé |
+|---|---|---|
+| `Restricted` | Refusé | Refusé |
+| `AllSigned` | Refusé | Refusé |
+| `RemoteSigned` | **Accepté** | Refusé |
+| `Unrestricted` | Accepté | Accepté, avec un avertissement |
+| `Bypass` | Accepté | Accepté, sans question |
+
+« Téléchargé » signifie : porteur d'une **marque d'origine**, le flux caché `Zone.Identifier` ajouté au fichier. `Unblock-File` le supprime [S9]. L'utilisateur peut donc l'enlever lui-même : `RemoteSigned` est donc une aide contre l'erreur, pas une barrière.
+
 ### Cartographie
 
 ```mermaid
@@ -116,8 +157,8 @@ flowchart TD
         G3["Stratégie d'exécution AllSigned"]
         G4["Journalisation des blocs de script"]
     end
-    ROOT -.certutil -dspublish.-> G1
-    KEY -.export .cer.-> G2
+    ROOT -. "certutil -dspublish" .-> G1
+    KEY -. "export du .cer" .-> G2
     CLIENT["Postes clients"]
     SHARE --> CLIENT
     GPO --> CLIENT
@@ -330,6 +371,14 @@ Get-ChildItem Cert:\LocalMachine\TrustedPublisher
 Get-AuthenticodeSignature \\serveur\scripts\mon_script.ps1
 ```
 
+**Pourquoi la stratégie d'exécution ne suffit pas** : elle s'applique au **lancement d'un fichier** `.ps1`. Un utilisateur qui tape les mêmes lignes dans la console les exécute sans signature : l'exemple est de Microsoft [S2]. Elle répond à « ai-je lancé ce fichier par erreur ? », et non à « cette personne a-t-elle le droit ? ».
+
+| Question | Stratégie d'exécution | App Control |
+|---|---|---|
+| Qui décide ? | PowerShell lui-même | Le système |
+| Portée | Fichiers `.ps1` | Programmes, bibliothèques, scripts |
+| Contournable par l'utilisateur ? | **Oui** | Non, si la politique est bien faite |
+
 ### Rendre la signature contraignante
 
 La stratégie d'exécution **n'est pas une frontière de sécurité**. Mesures, de la plus utile à la plus lourde :
@@ -454,6 +503,39 @@ Signature, horodatage, statuts et catalogue essayés le 2026-12-26 avec un certi
 
 **À VÉRIFIER** : la partie AD CS, la GPO et l'approbation dans les magasins (statut `Valid`) n'ont pas été exécutées (aucun Windows Server de test disponible).
 
+### Exercice 2 : ouvrir le bloc de signature
+
+Cet exercice n'ajoute **aucune** confiance à la machine : le certificat reste en mémoire et le dossier est effacé.
+
+```powershell
+$d = New-Item -ItemType Directory (Join-Path $env:TEMP "labo-$(Get-Random)"); Push-Location $d
+$X = 'Security.Cryptography.X509Certificates'
+$rsa = [Security.Cryptography.RSA]::Create(3072)
+$dem = New-Object "$X.CertificateRequest" 'CN=Labo scripts', $rsa, 'SHA256', ([Security.Cryptography.RSASignaturePadding]::Pkcs1)
+$usage = [Security.Cryptography.OidCollection]::new(); [void]$usage.Add('1.3.6.1.5.5.7.3.3')      # signature de code
+$dem.CertificateExtensions.Add((New-Object "$X.X509EnhancedKeyUsageExtension" $usage, $false))
+$cert = $dem.CreateSelfSigned((Get-Date).AddDays(-1), (Get-Date).AddDays(30))
+[IO.File]::WriteAllText("$d\essai.ps1", "'bonjour'`r`n", [Text.UTF8Encoding]::new($true))
+"Statut          : $((Set-AuthenticodeSignature .\essai.ps1 -Certificate $cert -HashAlgorithm SHA256).Status)"
+
+$corps, $bloc = [IO.File]::ReadAllText("$d\essai.ps1") -split '\r\n# SIG # Begin signature block\r\n', 2
+$b64 = ($bloc -split '\r\n' | Where-Object { $_ -notmatch 'SIG #' }) -replace '^# ', '' -join ''
+Add-Type -AssemblyName System.Security
+$cms = [Security.Cryptography.Pkcs.SignedCms]::new(); $cms.Decode([Convert]::FromBase64String($b64))
+$hex = { param($o) -join ($o | ForEach-Object { $_.ToString('x2') }) }
+"Certificat      : $($cms.Certificates[0].Subject)"
+"Empreinte lue   : $(& $hex $cms.ContentInfo.Content[-32..-1])"
+$u = [Text.Encoding]::Unicode; $octets = $u.GetPreamble() + $u.GetBytes($corps)
+"Recalculée      : $(& $hex ([Security.Cryptography.SHA256]::Create().ComputeHash([byte[]]$octets)))"
+Pop-Location; Remove-Item -Recurse $d
+```
+
+4. Les deux empreintes sont égales, et pourtant le statut n'est pas `Valid` : que manque-t-il ?
+5. Ajoutez un espace à `$corps` avant le calcul. Que devient l'empreinte ?
+6. Le bloc contient-il la clé privée du signataire ? Que peut-on en extraire ?
+
+Exercice exécuté le 2026-12-30 avec Windows PowerShell 5.1 : statut `UnknownError` (chaîne non approuvée), empreintes identiques.
+
 ## Fiches liées
 - [[Securite_de_PowerShell]]
 - [[Bases_de_PowerShell]]
@@ -469,3 +551,5 @@ Signature, horodatage, statuts et catalogue essayés le 2026-12-26 avec un certi
 - [S5] *Artifact Signing certificate management*, Microsoft, version page consultée, 2026-12-26 — https://learn.microsoft.com/en-us/azure/artifact-signing/concept-certificate-management
 - [S6] *Set up signing integrations to use Artifact Signing*, Microsoft, version page consultée, 2026-12-26 — https://learn.microsoft.com/en-us/azure/artifact-signing/how-to-signing-integrations
 - [S7] *PowerShell 2.0 removal from Windows*, Microsoft, version KB 5065506, 2025-08-11 — https://support.microsoft.com/en-us/topic/powershell-2-0-removal-from-windows-fe6d1edc-2ed2-4c33-b297-afe82a64200a
+- [S8] *about_Character_Encoding*, Microsoft, version page, 2023-03-09 — https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_character_encoding?view=powershell-7.6
+- [S9] *Unblock-File*, Microsoft, version page, 2022-12-12 — https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/unblock-file?view=powershell-7.6

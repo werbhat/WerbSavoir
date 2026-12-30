@@ -14,7 +14,7 @@ sources:
     version: "originale"
     date: 2008-09
     url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf
-  - titre: "Code pénal, chapitre III : Des atteintes aux systèmes de traitement automatisé de données (art. 323-1 à 323-8), copie archivée"
+  - titre: "Code pénal, chapitre III - Des atteintes aux systèmes de traitement automatisé de données (art. 323-1 à 323-8), copie archivée"
     organisme: Légifrance (via Internet Archive)
     version: "en vigueur au 2025-12-08"
     date: 2025-12-08

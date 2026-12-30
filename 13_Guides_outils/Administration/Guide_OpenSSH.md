@@ -6,8 +6,8 @@ sous_domaine: Administration
 niveau: Essentiel
 public: technicien
 statut: Vérifiée
-version: 1.1
-date_verification: 2026-12-27
+version: 1.2
+date_verification: 2026-12-30
 sources:
   - titre: "ssh(1)"
     organisme: OpenBSD
@@ -99,6 +99,45 @@ Le choix de l'algorithme est discuté dans [[SSH_securise]] et [[Tailles_de_cles
 | `~/.ssh/id_ecdsa.pub` | Clé publique | sans importance |
 | `~/.ssh/authorized_keys` | Clés admises, côté serveur | `600` |
 | `~/.ssh/known_hosts` | Serveurs déjà vus | `600` |
+
+### Que partager, et avec qui ?
+> 🔒 **La règle** : on donne le fichier qui finit par **`.pub`**. L'autre, **sans extension**, est la clé privée : il ne quitte jamais le poste, même pour un administrateur, un prestataire ou le support.
+
+Les deux fichiers sont créés ensemble et portent presque le même nom : c'est l'origine de l'erreur.
+
+| | `id_ecdsa` | `id_ecdsa.pub` |
+|---|---|---|
+| Nature | Clé **privée** | Clé **publique** |
+| Commence par | `-----BEGIN OPENSSH PRIVATE KEY-----` | `ecdsa-sha2-nistp384 AAAA…` |
+| Longueur | Plusieurs lignes | **Une seule** ligne, avec le commentaire à la fin |
+| Celui qui la possède | Se connecte **à votre place** | Peut seulement vous **autoriser** |
+| À envoyer | **Jamais** | Oui, à l'administrateur du serveur |
+
+| Situation | Bonne pratique | Erreur courante |
+|---|---|---|
+| Un administrateur doit m'ouvrir un accès | Je crée ma paire et je lui envoie le `.pub` | Il crée la paire et m'envoie la clé privée |
+| Un prestataire doit se connecter | Il envoie **son** `.pub` ; on l'ajoute avec une date de fin (`expiry-time`) | On lui transmet la clé de l'équipe |
+| Plusieurs administrateurs, un même serveur | Une ligne par personne dans `authorized_keys` | Une clé commune : impossible de savoir qui s'est connecté, ni d'en retirer un seul |
+| J'ai deux ordinateurs | Une paire **par poste** | Copier la clé privée sur une clé USB |
+| Rebondir par un serveur | `ssh -J bastion interne` : la clé reste sur le poste | Déposer sa clé privée sur le bastion |
+| Un script doit se connecter | Une clé **réservée**, limitée par `restrict` et `command="…"` | La clé personnelle d'un administrateur |
+
+**Contrôler avant d'envoyer** : le nom ne prouve rien, un fichier privé peut avoir été renommé.
+```bash
+for f in "$@"; do
+  if grep -q "PRIVATE KEY\|^Private-Lines" "$f"; then echo "$f : STOP, clé privée"
+  elif ssh-keygen -lf "$f" >/dev/null 2>&1; then echo "$f : clé publique, partageable"
+  else echo "$f : STOP, contenu inconnu"; fi
+done
+```
+*Exécuté le 2026-12-30 avec OpenSSH 10.2 : une clé privée renommée en `.pub` est bien refusée.*
+
+**La clé privée est déjà partie** (courriel, ticket, dépôt Git, clé USB perdue) :
+1. **Retirer** sa ligne de tous les `authorized_keys`, et des services comme Git. Si elle a un certificat, la révoquer par une KRL.
+2. Créer une **nouvelle** paire et distribuer le nouveau `.pub`.
+3. Chercher dans les journaux les connexions faites avec cette clé : l'empreinte figure sur la ligne `Accepted publickey`.
+
+Changer la phrase de passe ne répare rien : la copie envoyée garde l'ancienne. La même règle pour les certificats : [[Formats_de_certificats_et_conversions]], « Que partager, et avec qui ? ».
 
 ## Aide-mémoire
 ### Connexion

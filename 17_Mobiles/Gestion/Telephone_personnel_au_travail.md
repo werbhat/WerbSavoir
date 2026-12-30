@@ -9,7 +9,7 @@ statut: Vérifiée
 version: 1.0
 date_verification: 2026-12-27
 sources:
-  - titre: "BYOD : quelles sont les bonnes pratiques ?"
+  - titre: "BYOD - quelles sont les bonnes pratiques ?"
     organisme: CNIL
     version: "consultée le 2026-12-27"
     date: 2026-12-27
@@ -29,7 +29,7 @@ sources:
     version: "Rev. 2"
     date: 2023-05
     url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-124r2.pdf
-  - titre: "SP 1800-22 - Mobile Device Security: Bring Your Own Device (BYOD)"
+  - titre: "SP 1800-22 - Mobile Device Security - Bring Your Own Device (BYOD)"
     organisme: NIST
     version: "version finale"
     date: 2023-09

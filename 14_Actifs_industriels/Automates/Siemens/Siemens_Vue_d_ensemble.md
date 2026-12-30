@@ -14,7 +14,7 @@ sources:
     version: "V1.0"
     date: 2022-10-11
     url: https://cert-portal.siemens.com/productcert/html/ssb-898115.html
-  - titre: "The Race to Native Code Execution in PLCs: clés cryptographiques des S7-1200 et S7-1500"
+  - titre: "The Race to Native Code Execution in PLCs - clés cryptographiques des S7-1200 et S7-1500"
     organisme: Claroty Team82
     version: "page consultée"
     date: 2026-12-26

@@ -9,7 +9,7 @@ statut: Vérifiée
 version: 1.0
 date_verification: 2026-12-27
 sources:
-  - titre: "Règlement (UE) 2024/1689, article 4 : maîtrise de l'IA"
+  - titre: "Règlement (UE) 2024/1689, article 4 - maîtrise de l'IA"
     organisme: Future of Life Institute (texte officiel du règlement)
     version: "consultée le 2026-12-27"
     date: 2026-12-27
@@ -29,12 +29,12 @@ sources:
     version: "consultée le 2026-12-27"
     date: 2026-12-27
     url: https://digital-strategy.ec.europa.eu/fr/policies/regulatory-framework-ai
-  - titre: "Règlement (UE) 2024/1689, article 111 : systèmes déjà mis sur le marché"
+  - titre: "Règlement (UE) 2024/1689, article 111 - systèmes déjà mis sur le marché"
     organisme: Future of Life Institute (texte officiel du règlement)
     version: "consultée le 2026-12-27"
     date: 2026-12-27
     url: https://artificialintelligenceact.eu/fr/article/111/
-  - titre: "Règlement (UE) 2024/1689, article 50 : obligations de transparence"
+  - titre: "Règlement (UE) 2024/1689, article 50 - obligations de transparence"
     organisme: Future of Life Institute (texte officiel du règlement)
     version: "consultée le 2026-12-27"
     date: 2026-12-27

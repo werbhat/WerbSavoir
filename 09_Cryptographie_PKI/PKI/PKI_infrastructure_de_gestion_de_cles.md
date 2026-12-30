@@ -6,8 +6,8 @@ sous_domaine: PKI
 niveau: Renforcé
 public: technicien
 statut: Vérifiée
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "RFC 5280 - Internet X.509 Public Key Infrastructure Certificate and CRL Profile"
     organisme: IETF
@@ -44,6 +44,11 @@ sources:
     version: "Informational"
     date: 2003-11
     url: https://www.rfc-editor.org/rfc/rfc3647.txt
+  - titre: "RFC 2986 - PKCS #10, Certification Request Syntax Specification"
+    organisme: IETF
+    version: "Informational"
+    date: 2000-11
+    url: https://www.rfc-editor.org/rfc/rfc2986.txt
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Infrastructure de gestion de clés (PKI)
@@ -55,6 +60,29 @@ sources:
 
 ## Fonctionnement
 Autorité de certification racine, autorités intermédiaires, certificats d'entité finale. La vérification remonte la chaîne jusqu'à une racine de confiance, contrôle les dates, les usages et la révocation [S1]. La révocation se publie par listes (CRL) [S1] ou par OCSP [S2].
+
+**Définition** : une PKI (*Public Key Infrastructure*, en français **IGC**, infrastructure de gestion de clés) est l'ensemble des **personnes, règles, machines et logiciels** qui permettent de créer des certificats, de les distribuer, de les retirer, et surtout de **justifier la confiance** qu'on leur accorde. Le logiciel d'autorité n'en est qu'une pièce.
+
+| Acteur | Ce qu'il fait | Ce qu'il détient |
+|---|---|---|
+| **Demandeur** | Crée sa paire de clés et sa demande | Sa clé privée, que personne d'autre ne voit |
+| **Autorité d'enregistrement (AE, *RA*)** | Vérifie que le demandeur est bien celui qu'il dit être | Aucun droit de signature |
+| **Autorité de certification (AC, *CA*)** | Signe les certificats acceptés | La clé la plus sensible |
+| **Autorité de validation** | Répond à « ce certificat est-il encore bon ? » | La clé du répondeur OCSP |
+| **Point de publication** | Met à disposition CRL et certificats d'AC | Rien de secret : un simple serveur HTTP |
+| **Vérificateur** (*relying party*) | Le navigateur, le serveur, le contrôleur de domaine qui décide d'accepter | Sa liste de racines |
+
+```mermaid
+flowchart LR
+    D["Demandeur"] -->|CSR| R["Enregistrement<br/>identité vérifiée"]
+    R -->|demande validée| A["AC"]
+    A -->|certificat| D
+    A -->|CRL| P["Publication"]
+    D -->|certificat présenté| V["Vérificateur"]
+    P --> V
+```
+
+**Pourquoi séparer l'enregistrement et la signature ?** Celui qui connaît les demandeurs n'a pas besoin de la clé de l'AC, et celui qui tient la clé ne doit pas décider seul. Il faut alors deux complices pour créer un faux certificat. La RFC 3647 décrit ces rôles et ce qu'une autorité doit écrire sur chacun [S7].
 
 ### Le problème que la PKI résout
 
@@ -92,6 +120,20 @@ openssl x509 -in cert.pem -text -noout      # afficher le certificat
 
 Une fois le certificat accepté par le client, la **négociation TLS** commence ([[Protocoles_cryptographiques]]) pour convenir des algorithmes et d'une clé de session.
 
+#### La demande (CSR), vue de l'intérieur
+
+Une CSR contient trois choses : le **nom** demandé, la **clé publique**, et des **attributs** facultatifs comme les noms alternatifs. Le tout est **signé par la clé privée du demandeur**.
+
+- **À quoi sert cette signature ?** Elle est la **preuve de possession** : on ne peut pas demander un certificat pour la clé publique de quelqu'un d'autre [S8].
+- **Ce qu'elle ne prouve pas** : l'identité. N'importe qui peut écrire `CN=www.banque.test` dans une CSR. C'est le travail de l'enregistrement.
+- **Ce que l'AC doit en faire** : reprendre la clé publique, et **décider elle-même** du reste. Une demande peut réclamer `CA:TRUE` ; une AC qui recopie les extensions sans les filtrer crée une nouvelle autorité. L'exercice 2 le montre.
+
+#### Les ancres de confiance : pourquoi la vérification s'arrête à la racine
+
+La vérification part d'une **ancre de confiance** : un nom et une clé publique acceptés **d'avance** [S1]. Elle ne se démontre pas, elle se **décide**, en installant la racine. D'où deux conséquences :
+- la distribution de la racine est aussi sensible que sa clé : faire installer une fausse racine suffit à tout imiter ;
+- **on ne révoque pas une racine** par sa propre CRL de façon fiable, puisque celui qui a volé la clé peut signer la liste qui le blanchit. On la **retire des magasins**.
+
 ### Modèles de PKI
 
 ```mermaid
@@ -114,6 +156,20 @@ flowchart LR
 | 1 niveau | Petit lab | Racine en ligne = tout compromis si piratée |
 | **2 niveaux** | **PME / la majorité des cas** | Bon équilibre |
 | 3 niveaux | Grandes organisations, plusieurs politiques | Complexité |
+
+#### Ce que l'on perd selon la clé volée
+
+| Clé volée | Ce que l'attaquant peut faire | Réparation |
+|---|---|---|
+| D'un **serveur** | Imiter ce serveur | Révoquer un certificat, en refaire un |
+| De l'**AC d'émission** | Créer n'importe quel certificat dans son périmètre | Révoquer cette AC depuis la racine, tout réémettre en dessous |
+| De la **racine** | Tout, y compris de nouvelles autorités | Retirer la racine de **chaque** appareil et recommencer |
+
+C'est toute la justification des deux niveaux : l'AC d'émission est exposée parce qu'elle travaille chaque jour ; la racine, hors ligne, garde le pouvoir de la **remplacer** sans toucher aux postes.
+
+**Hors ligne** signifie : machine jamais raccordée au réseau, éteinte, rangée, allumée devant deux personnes quelques fois par an. Une machine virtuelle éteinte sur l'hyperviseur commun ne l'est pas : tout administrateur peut en copier le disque.
+
+**La cérémonie des clés** est l'opération, écrite et filmée ou signée par des témoins, où l'on crée la clé de la racine : lieu, personnes, empreinte obtenue, sauvegardes, scellés. Elle permet de prouver plus tard que personne n'a pu en garder une copie.
 
 ### Politiques publiques : CA/Browser Forum
 Durées TLS : [S4]. Signature de code : [S5].
@@ -206,7 +262,7 @@ Depuis le **1er mars 2026**, un certificat de code signing public émis ne peut 
 | **KSP / CNG** | Key Storage Provider / Crypto Next Generation (Windows) |
 | **mTLS** | TLS avec authentification mutuelle |
 | **OID** | Identifiant d'objet ASN.1 |
-| **PFX / PKCS#12** | Conteneur clé + certificats protégé par mot de passe |
+| **PFX / PKCS#12** | Conteneur clé **privée** + certificats, protégé par mot de passe. **Ne se partage pas** : on donne le `.cer` ([[Formats_de_certificats_et_conversions]]) |
 | **PKCS#11** | API standard pour HSM/tokens |
 | **PKI** | Infrastructure à clés publiques |
 | **PQC** | Cryptographie post-quantique |
@@ -286,6 +342,37 @@ openssl verify -CAfile ca.crt s.crt
 9. Différence entre signer un **tag** d'image et signer un **digest** ?
 10. Que faire dans l'heure qui suit la découverte du vol d'une clé de signature ?
 
+### Exercice 2 : la CSR qui se prend pour une autorité
+
+```bash
+cd "$(mktemp -d)"; EC="-newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes"
+openssl req -x509 $EC -keyout ca.key -out ca.crt -days 30 -subj "/CN=AC de test" 2>/dev/null
+# Une demande qui réclame le statut d'autorité
+openssl req -new $EC -keyout m.key -out m.csr -subj "/CN=poste-42" -addext "basicConstraints=critical,CA:TRUE" 2>/dev/null
+openssl req -in m.csr -noout -verify
+echo "--- AC prudente : les extensions demandées sont ignorées"
+openssl x509 -req -in m.csr -CA ca.crt -CAkey ca.key -days 5 -out prudent.crt 2>/dev/null
+openssl x509 -in prudent.crt -noout -text | grep -c "CA:TRUE"
+echo "--- AC naïve : tout est recopié"
+openssl x509 -req -in m.csr -CA ca.crt -CAkey ca.key -days 5 -copy_extensions copyall -out naif.crt 2>/dev/null
+openssl x509 -in naif.crt -noout -text | grep -o "CA:TRUE"
+# Le poste-42 signe alors ce qu'il veut
+openssl req -new $EC -keyout f.key -out f.csr -subj "/CN=www.banque.test" 2>/dev/null
+openssl x509 -req -in f.csr -CA naif.crt -CAkey m.key -days 5 -out faux.crt 2>/dev/null
+openssl verify -CAfile ca.crt -untrusted naif.crt faux.crt
+openssl verify -CAfile ca.crt -untrusted prudent.crt faux.crt 2>&1 | grep -m1 error
+# Une demande modifiée après signature
+openssl req -in m.csr -outform DER -out m.der
+python3 -c "d=open('m.der','rb').read(); open('x.der','wb').write(d.replace(b'poste-42', b'poste-43'))"
+openssl req -inform DER -in x.der -noout -verify 2>&1 | grep -m1 -i "self-signature"
+```
+
+3. Quel réglage unique sépare l'AC prudente de l'AC naïve ? Où se trouve-t-il dans votre propre autorité ?
+4. Quelle autre protection, posée par la racine, aurait limité les dégâts ? (indice : `pathlen`)
+5. Pourquoi la demande modifiée est-elle refusée, alors que l'attaquant connaît la clé publique ?
+
+Exercice exécuté le 2026-12-30 avec OpenSSL 3.5.5.
+
 ## Fiches liées
 - [[Cycle_de_vie_des_certificats]]
 - [[Signature_electronique]]
@@ -301,3 +388,4 @@ openssl verify -CAfile ca.crt s.crt
 - [S5] *Baseline Requirements for Code-Signing Certificates*, CA/Browser Forum, version page consultée, 2026-12-26 — https://raw.githubusercontent.com/cabforum/code-signing/main/docs/CSBR.md
 - [S6] *Fulcio - README*, Sigstore, version page consultée, 2026-12-26 — https://raw.githubusercontent.com/sigstore/fulcio/main/README.md
 - [S7] *RFC 3647 - Certificate Policy and Certification Practices Framework*, IETF, version Informational, 2003-11 — https://www.rfc-editor.org/rfc/rfc3647.txt
+- [S8] *RFC 2986 - PKCS #10, Certification Request Syntax Specification*, IETF, version Informational, 2000-11 — https://www.rfc-editor.org/rfc/rfc2986.txt

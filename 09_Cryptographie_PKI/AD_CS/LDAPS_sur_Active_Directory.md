@@ -6,8 +6,8 @@ sous_domaine: AD_CS
 niveau: Essentiel
 public: technicien
 statut: À vérifier
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "Enable LDAP over SSL with a third-party certification authority"
     organisme: Microsoft
@@ -34,6 +34,16 @@ sources:
     version: "page"
     date: 2025-02-25
     url: https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/deploy/on-premises-cert-trust
+  - titre: "Service overview and network port requirements for Windows"
+    organisme: Microsoft
+    version: "page"
+    date: 2026-02-12
+    url: https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements
+  - titre: "ldapsearch(1)"
+    organisme: OpenLDAP (page de manuel Debian)
+    version: "bookworm"
+    date: 2022-07-14
+    url: https://manpages.debian.org/bookworm/ldap-utils/ldapsearch.1.en.html
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # LDAPS sur Active Directory
@@ -58,6 +68,27 @@ sources:
 - **Un nom commun** pour tous les contrôleurs : pratique pour les applications, mais il faut une clé exportable et un renouvellement manuel.
 
 **Faut-il redémarrer ?** La page de Microsoft donne deux réponses [S1] : une section ancienne demande un redémarrage après remplacement ; une autre précise que, dans les versions récentes, l'annuaire détecte un nouveau certificat dans le magasin NTDS, et que l'opération `renewServerCertificate` force la prise en compte **sans redémarrer**.
+
+### Les définitions à connaître
+
+- **LDAP** : protocole pour interroger un annuaire ([[LDAP_fonctionnement]]).
+- **Connexion** (*bind*) : opération par laquelle le client s'authentifie auprès de l'annuaire.
+- **Connexion simple** (*simple bind*) : le client envoie son nom et son mot de passe **tels quels**.
+- **SASL** : autre façon de se connecter, qui emploie Kerberos ou NTLM. Le mot de passe n'est **pas** transmis.
+- **LDAPS** : LDAP entièrement dans un tunnel TLS, dès le premier octet.
+- **StartTLS** : la connexion commence en clair, puis le client demande à passer en TLS.
+- **Catalogue global** : résumé de tous les domaines de la forêt, sur les ports 3268 et 3269 [S6].
+
+```mermaid
+flowchart LR
+    A["Application<br/>connexion simple"] -->|"port 389 :<br/>mot de passe lisible"| X["Réseau"]
+    A -->|"port 636 :<br/>TLS"| D["Contrôleur<br/>de domaine"]
+    W["Poste Windows<br/>Kerberos"] -->|"port 389 :<br/>signé"| D
+```
+
+**Pourquoi signature et TLS ne se remplacent pas** : la signature LDAP s'applique aux connexions SASL, comme Kerberos ou NTLM. Elle ne protège **pas** une connexion simple : seul TLS le fait [S3]. Et signer n'est pas chiffrer : un message signé sans chiffrement reste **lisible** sur le port 389 [S3]. D'où la règle : machines Windows, signature ; applications à connexion simple, TLS.
+
+**Le piège de StartTLS** : si l'application accepte de continuer quand TLS échoue, un attaquant n'a qu'à faire échouer la demande. Il faut l'option qui **exige** TLS (`-ZZ` avec `ldapsearch`, et non `-Z` [S7]).
 
 ### LDAPS, signature LDAP : que choisir ?
 
@@ -195,7 +226,7 @@ Import-PfxCertificate -FilePath C:\PKI\LDAPS.pfx -CertStoreLocation Cert:\LocalM
 ```
 (Interface : clic droit → *Toutes les tâches* → *Exporter* → **Oui, exporter la clé privée** → **PFX** → protection par groupe ou mot de passe ; import : double-clic → **Ordinateur local** → magasin **Personnel**.)
 
-> Le PFX contient la **clé privée** : réservé aux DC, supprimé après import. Pour un serveur applicatif, on n'exporte **jamais** la clé privée — seulement la **racine**.
+> 🔒 Le PFX contient la **clé privée** : réservé aux DC, supprimé après import. Pour un serveur applicatif, on n'exporte **jamais** la clé privée — seulement la **racine**. L'éditeur d'une application qui demande « le certificat LDAPS » a besoin du `.cer` de la racine ; avec le PFX, il pourrait se faire passer pour vos contrôleurs de domaine. Voir [[Formats_de_certificats_et_conversions]], « Que partager, et avec qui ? ».
 
 ### Faire confiance à l'AC sur les clients LDAPS
 
@@ -249,9 +280,11 @@ $store = New-Object System.Security.Cryptography.X509Certificates.X509Store "Roo
 $store.Open("ReadWrite"); $store.Add((Get-Item "Cert:\LocalMachine\My\$thumb")); $store.Close()
 ```
 **Sur chaque autre DC** : `Import-PfxCertificate -CertStoreLocation Cert:\LocalMachine\My -FilePath C:\PKI\LDAPS-exemple.lan.pfx` **et** importer le `.cer` dans **Root**.
-**Sur chaque client** : importer le `.cer` dans **Root**.
+**Sur chaque client** : importer le `.cer` dans **Root**. **Jamais le `.pfx`** : il ne va que sur les autres DC.
 
 > ⚠️ Limites : à refaire chaque année sur tous les DC **et** tous les clients, pas de révocation. À réserver aux labos ou aux structures sans AC.
+
+**Une application qui « marche en LDAPS » vérifie-t-elle vraiment ?** Beaucoup proposent une case « ignorer les erreurs de certificat ». Cochée, le tunnel est chiffré, mais peut-être avec l'attaquant. Le test qui tranche : pointez l'application vers un nom **absent** du certificat, ou retirez la racine. Elle doit **échouer**. Si elle continue, elle ne vérifie rien.
 
 ### Tester la connexion LDAPS
 
@@ -357,6 +390,31 @@ Exercice exécuté le 2026-12-26 avec un contrôleur **Samba** ; il n'a pas ét�
 
 **À VÉRIFIER** : les méthodes A, B et C n'ont pas été exécutées (aucun Windows Server de test disponible). La prise en compte immédiate d'un nouveau certificat du magasin *Personnel* reste à confirmer, car la page de Microsoft se contredit.
 
+### Exercice 2 : ce que l'on voit passer sur le port 389
+
+```bash
+python3 - <<'P'
+# Une connexion simple LDAP, construite octet par octet (codage BER : type, longueur, valeur)
+bloc = lambda type_, v: bytes([type_, len(v)]) + v
+dn, mdp = b"CN=svc-annuaire,DC=exemple,DC=test", b"Labo-Test-2026"
+demande = bloc(0x02, b"\x03") + bloc(0x04, dn) + bloc(0x80, mdp)             # version 3, nom, mot de passe
+trame = bloc(0x30, bloc(0x02, b"\x01") + bloc(0x60, demande))                # message n° 1, « bindRequest »
+print("octets sur le réseau :", trame.hex(" ")); print("vus comme du texte   :", "".join(chr(c) if 32 <= c < 127 else "." for c in trame))
+i = trame.index(b"\x80", 9 + len(dn)); print("mot de passe extrait :", trame[i + 2:i + 2 + trame[i + 1]].decode())
+# Le nom demandé est-il dans le certificat ?
+A = ["dc01.exemple.test"]; B = ["ldaps.exemple.test", "dc01.exemple.test", "dc02.exemple.test"]
+print(f"\n{'nom visé':<20} méthode A  méthode B")
+for nom in ("dc01.exemple.test", "ldaps.exemple.test", "exemple.test", "10.0.0.11"):
+    print(f"{nom:<20}", *(("accepté" if nom in san else "refusé").ljust(10) for san in (A, B)))
+P
+```
+
+3. Combien de calcul faut-il pour lire ce mot de passe ? Qui peut capturer cette trame sur votre réseau ?
+4. Pourquoi viser `exemple.test` échoue-t-il dans les deux méthodes ? Quelles solutions voyez-vous ?
+5. Cherchez une application de votre réseau encore configurée sur le port 389.
+
+Script exécuté le 2026-12-30 avec Python 3 ; compte et mot de passe fictifs, aucun réseau utilisé.
+
 ## Fiches liées
 - [[Fondamentaux_Active_Directory]]
 - [[Modeles_et_inscription_automatique_AD_CS]]
@@ -370,3 +428,5 @@ Exercice exécuté le 2026-12-26 avec un contrôleur **Samba** ; il n'a pas ét�
 - [S3] *LDAP signing overview for Active Directory Domain Services*, Microsoft, version page, 2026-10-02 — https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing
 - [S4] *LDAP channel binding overview for Active Directory Domain Services*, Microsoft, version page, 2026-10-02 — https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-channel-binding
 - [S5] *Windows Hello for Business on-premises certificate trust deployment guide*, Microsoft, version page, 2025-02-25 — https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/deploy/on-premises-cert-trust
+- [S6] *Service overview and network port requirements for Windows*, Microsoft, version page, 2026-02-12 — https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements
+- [S7] *ldapsearch(1)*, OpenLDAP (page de manuel Debian), version bookworm, 2022-07-14 — https://manpages.debian.org/bookworm/ldap-utils/ldapsearch.1.en.html

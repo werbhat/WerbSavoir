@@ -49,7 +49,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.html
-  - titre: "Display Filter Reference: HTTP"
+  - titre: "Display Filter Reference - HTTP"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

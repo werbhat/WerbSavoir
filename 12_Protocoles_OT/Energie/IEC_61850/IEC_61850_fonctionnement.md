@@ -29,7 +29,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.csv
-  - titre: "Display Filter Reference: GOOSE"
+  - titre: "Display Filter Reference - GOOSE"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

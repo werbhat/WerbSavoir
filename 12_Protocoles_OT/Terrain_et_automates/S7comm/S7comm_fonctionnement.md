@@ -24,7 +24,7 @@ sources:
     version: "branche master"
     date: 2026-12-26
     url: https://raw.githubusercontent.com/wireshark/wireshark/master/epan/dissectors/packet-s7comm.c
-  - titre: "Display Filter Reference: S7 Communication"
+  - titre: "Display Filter Reference - S7 Communication"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

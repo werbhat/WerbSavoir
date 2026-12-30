@@ -69,7 +69,7 @@ sources:
     version: "V2.1.1"
     date: 2025-12
     url: https://www.etsi.org/deliver/etsi_en/304200_304299/304223/02.01.01_60/en_304223v020101p.pdf
-  - titre: "AI 600-1 - Artificial Intelligence Risk Management Framework: Generative AI Profile"
+  - titre: "AI 600-1 - Artificial Intelligence Risk Management Framework - Generative AI Profile"
     organisme: NIST
     version: "AI 600-1"
     date: 2024-07

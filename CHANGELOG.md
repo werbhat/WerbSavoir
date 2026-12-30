@@ -80,7 +80,23 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), num
 - Wireshark par protocole industriel, lot 2 (`13_Guides_outils/Analyse_reseau/Wireshark_OT`) : PROFINET, IEC 60870-5-104, IEC 61850, BACnet et OPC UA, avec scripts d'analyse essayés sur des captures publiques et, pour IEC 61850 et OPC UA, sur un échange local ; filtre des refus complété dans `IEC_104_fonctionnement.md`.
 - Wireshark OT, lot 3 : quatre guides (EtherCAT, MQTT, FINS, HART-IP) ; Wireshark_IEC_61850 complétée avec des captures publiques de Sampled Values (perte de mesures, perte d'horloge)
 - Protocoles OT : fiche `Ports_des_systemes_industriels` (SAV-12-026), d'après la liste Digital Bond reprise par ITI (CC BY 4.0), comparée au registre IANA ; port de découverte OPC UA corrigé (4840 au lieu de 3480)
-- État : 395 fiches de contenu, 310 vérifiées, 85 à vérifier ; contrôle à 0 erreur.
+- En-têtes : « : » remplacé par « - » dans les titres de sources (171 titres, 107 fiches) ; la section Sources garde les titres officiels.
+- `Modes_de_chiffrement_et_AEAD` (1.3) : Encrypt-then-MAC, Encrypt-and-MAC et MAC-then-Encrypt, d'après Wikipédia (CC BY-SA 4.0) et les sources primaires, avec six schémas et un exercice comparatif
+- `09_Cryptographie_PKI/Fondamentaux` : définitions approfondies (version 2.0) des fiches Modes de chiffrement et AEAD, Principes fondamentaux, Chiffrement symétrique et asymétrique, MAC et dérivation de clés, Fonctions de hachage, Génération d'aléa. Ajouts : fonctionnement pas à pas, formules expliquées, schémas, exemples calculés, un second exercice par fiche ; deux erreurs corrigées sur le mode CBC.
+- `Certificats_RDP_et_802_1X_avec_AD_CS` (1.3) : procédure complète pour un prestataire externe hors domaine (CRL en HTTP, modèle, GPO, export et import de l'AC, connexion, dépannage)
+- Partage des clés : section « Que partager, et avec qui ? » dans `Formats_de_certificats_et_conversions` (1.3), avec contrôle d'un fichier avant envoi et conduite à tenir si un PFX a été transmis ; avertissement et renvoi ajoutés dans dix autres fiches de `09_Cryptographie_PKI`
+- Clés SSH, GnuPG, WireGuard et ACME : section « Que partager, et avec qui ? » dans `Guide_OpenSSH` et `Guide_GnuPG`, tableau commun à tous les outils dans `Formats_de_certificats_et_conversions` (1.4), rappel dans quatorze autres fiches
+- Cryptographie, lot 2 : cinq fiches approfondies (version 2.0), avec définitions, formules expliquées, schémas et exercices exécutés : échange de clés, signature électronique, protocoles, attaques célèbres, certificat X.509
+- Lot 3 de la révision en profondeur - 5 fiches PKI (infrastructure, types, cycle de vie, révocation, magasins) en version 2.0 : définitions, schémas et exercices exécutés
+- Lot 4 de la révision en profondeur - 5 fiches PKI (création selon l'outil, PKI avec OpenSSL, renouvellement d'une autorité, dépannage, aide-mémoire OpenSSL) en version 2.0
+- Lot 5 de la révision en profondeur - 4 fiches PKI (authentification mutuelle, ACME, environnement industriel, formats) en version 2.0
+- Lot 6 de la révision en profondeur - 6 fiches Recommandations (tailles de clés, données au repos, OpenPGP, algorithmes obsolètes, rotation des clés, post-quantique) en version 2.0
+- Lot 7 de la révision en profondeur - 3 fiches Signature (signature de code, PowerShell, Linux Git et conteneurs) en version 2.0 ; schéma « Cartographie » de la fiche PowerShell réparé
+- Lot 8 de la révision en profondeur - 7 fiches AD CS en version 2.0 ; mécanismes rejoués avec OpenSSL et Python, commandes Windows toujours « à vérifier »
+- Relecture des sources - 7 fiches AD CS et fiche PowerShell en version 2.1 : 16 références ajoutées, quatre explications corrigées, points non confirmés marqués
+- Relecture des sources des 33 autres fiches de `09_Cryptographie_PKI` : 32 passent en version 2.1 (explications corrigées ou sourcées, dont ordre des secrets hybrides, extensions de `openssl x509 -req`, limites de `gpgv`, effacement des HSM, AIA et Firefox, AKI et renouvellement d'une AC) ; `Modes_de_chiffrement_et_AEAD` relue sans changement.
+- Nouvelle fiche `07_Securite_offensive_lab/Acces/Se_connecter_a_une_cible.md` (vérifiée) - processus de connexion à distance pour débutants - SSH (mot de passe/clé, TOFU), RDP et pass-the-hash (mode Restricted Admin), WinRM (evil-winrm), VNC (tunnel SSH), avec schémas et procédures pas à pas.
+- État : 396 fiches de contenu, 310 vérifiées, 86 à vérifier ; contrôle à 0 erreur.
 
 ## [0.1.0] — 2026-12
 

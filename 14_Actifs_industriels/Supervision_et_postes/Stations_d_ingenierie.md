@@ -19,12 +19,12 @@ sources:
     version: "page consultée"
     date: 2026-08-19
     url: https://www.cisa.gov/news-events/cybersecurity-advisories/aa26-231a
-  - titre: "CVE-2020-12525 - Outils FDT : projet piégé"
+  - titre: "CVE-2020-12525 - Outils FDT - projet piégé"
     organisme: CERT@VDE
     version: "CVE"
     date: 2021-01-22
     url: https://cveawg.mitre.org/api/cve/CVE-2020-12525
-  - titre: "CVE-2021-21864 - CODESYS : projet piégé"
+  - titre: "CVE-2021-21864 - CODESYS - projet piégé"
     organisme: Talos
     version: "CVE"
     date: 2021-08-02

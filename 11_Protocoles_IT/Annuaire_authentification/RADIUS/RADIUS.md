@@ -44,7 +44,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://www.freeradius.org/security/
-  - titre: "RFC 9765 - RADIUS/1.1: Leveraging ALPN to Remove MD5"
+  - titre: "RFC 9765 - RADIUS/1.1 - Leveraging ALPN to Remove MD5"
     organisme: IETF
     version: "RFC 9765"
     date: 2025-04

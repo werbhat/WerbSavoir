@@ -6,8 +6,8 @@ sous_domaine: PKI
 niveau: Renforcé
 public: technicien
 statut: À vérifier
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "RFC 5280 - Internet X.509 PKI Certificate and CRL Profile"
     organisme: IETF
@@ -34,7 +34,7 @@ sources:
     version: "Standards Track"
     date: 2015-10
     url: https://www.rfc-editor.org/rfc/rfc7633.txt
-  - titre: "CRLite: Fast, private, and comprehensive certificate revocation checking in Firefox"
+  - titre: "CRLite - Fast, private, and comprehensive certificate revocation checking in Firefox"
     organisme: Mozilla
     version: "billet"
     date: 2025-08
@@ -71,6 +71,28 @@ sources:
 - Les adresses de publication sont **gravées dans chaque certificat** : prévoyez un nom DNS dédié et durable (avis). Publiez en HTTP : la RFC met en garde contre les dépendances circulaires créées par HTTPS [S1].
 - Sur Internet, la tendance s'inverse : Let's Encrypt a **arrêté OCSP** le 6 août 2025, notamment pour la vie privée, et ne publie plus que des CRL [S3]. En interne, OCSP garde son intérêt (avis).
 
+**Le problème résolu** : un certificat est un fichier signé, que l'on ne peut ni reprendre ni modifier. Des copies existent partout, et la signature reste bonne jusqu'à la date de fin. Si la clé est volée au deuxième mois, il faut donc **publier ailleurs** l'information « ne l'acceptez plus », et que le vérificateur pense à la consulter.
+
+**La révocation ne protège que si trois conditions sont réunies** : l'AC publie, le vérificateur télécharge, et il **refuse** en cas de doute.
+
+| Comportement | Si l'information est injoignable… | Conséquence |
+|---|---|---|
+| **Souple** (*soft-fail*) | Il accepte | Un attaquant qui bloque le trafic vers l'AC annule la protection |
+| **Strict** (*hard-fail*) | Il refuse | Une panne du serveur de CRL arrête tous les services |
+
+Il n'y a pas de bon choix universel : strict pour un VPN ou une ouverture de session, avec une publication redondante ; souple souvent ailleurs, avec des certificats courts.
+
+```mermaid
+flowchart LR
+    I["Clé volée"] --> S["Signalement"]
+    S --> R["Révocation<br/>dans l'AC"]
+    R --> P["Publication<br/>CRL"]
+    P --> T["Téléchargement<br/>par le client"]
+    T --> F["Refus"]
+```
+
+Chaque flèche prend du temps. Le délai réel est leur **somme**, et le maillon le plus long est presque toujours le cache du client.
+
 ### Révocation : annuler un certificat avant expiration
 
 | Mécanisme | Principe | Avantages | Limites |
@@ -100,6 +122,19 @@ La tendance de fond : **durées de vie courtes = la révocation devient moins cr
 | **Freshest CRL** | Dans une CRL de base : où trouver la CRL delta |
 | **Signature** | Clé de l'AC |
 
+**Comment un client s'en sert, pas à pas** :
+1. il lit l'adresse dans l'extension CDP du certificat ;
+2. il télécharge la CRL, ou prend celle de son cache si `nextUpdate` n'est pas passé ;
+3. il vérifie la **signature** de la liste et ses dates ;
+4. il cherche le **numéro de série** du certificat ;
+5. il recommence pour chaque intermédiaire de la chaîne.
+
+**La CRL ne contient ni nom ni certificat**, seulement des numéros de série. Elle n'est pas secrète et n'a pas besoin d'un canal protégé : sa signature suffit [S1].
+
+**Une entrée peut-elle disparaître ?** Oui, mais pas avant d'avoir figuré dans une CRL publiée **après** la fin de validité du certificat [S1]. Ensuite, le certificat est refusé par sa seule date. C'est ce qui empêche la liste de grossir sans fin.
+
+**Conséquence pour la signature de code** : une signature horodatée reste valable après l'expiration. L'autorité a donc intérêt à conserver ces révocations plus longtemps.
+
 #### Codes raison
 
 | Code | Raison | Usage |
@@ -115,6 +150,10 @@ La tendance de fond : **durées de vie courtes = la révocation devient moins cr
 | 9 | privilegeWithdrawn | Droits retirés |
 | 10 | aACompromise | Autorité d'attributs compromise (rare) |
 
+**Choisir la bonne raison change l'effet** : avec `keyCompromise`, toutes les signatures passées deviennent suspectes, et l'on indique si possible la **date** de la compromission. Avec `superseded` ou `cessationOfOperation`, le certificat est simplement retiré, et rien de ce qu'il a signé n'est remis en cause.
+
+**Pourquoi se méfier de `certificateHold`** : une suspension puis une levée ne laissent aucune trace dans la CRL complète suivante ; seule une delta la signale, avec la raison `removeFromCRL` [S1]. Il devient impossible de dire plus tard si une signature faite ce jour-là était valable. À réserver à une carte égarée que l'on pense retrouver.
+
 #### CRL de base, CRL delta et recouvrement
 
 ```text
@@ -127,9 +166,23 @@ Base CRL (1 semaine) ───────────────────�
 - **CRL delta** : seulement les révocations depuis la dernière base → révocation visible **en moins de 24 h** sans republier une grosse liste.
 - **Recouvrement (overlap)** : AD CS fixe `nextUpdate = date de publication + période + recouvrement`, tout en republiant **avant** l'expiration. Ainsi, une nouvelle CRL est disponible **avant** que l'ancienne n'expire dans les caches clients.
 
+**Exemple chiffré** avec une base hebdomadaire et une delta quotidienne :
+
+| Moment | Événement |
+|---|---|
+| Lundi 08 h 00 | Publication de la base, `nextUpdate` au lundi suivant |
+| Mardi 08 h 00 | Delta n° 1 ; un client la met en cache |
+| Mardi 09 h 00 | Clé volée, certificat **révoqué** dans l'AC, sans publication forcée |
+| Mercredi 08 h 00 | Delta n° 2 : la révocation est **publiée** |
+| Mercredi, selon le cache | Le client la télécharge et **refuse** |
+
+Près de 24 heures d'exposition avec delta, jusqu'à **6 jours** sans elle. `certutil -crl` supprime l'attente de publication, mais **pas** celle du cache des clients.
+
 > ⚠️ **Le piège n° 1 des PKI** : une **CRL expirée** (surtout celle de la **racine hors ligne**) fait échouer la vérification de **tous** les certificats de la chaîne → LDAPS, 802.1X, VPN, cartes à puce, RDP… tombent d'un coup. Erreur typique : `0x80092013 CRYPT_E_REVOCATION_OFFLINE`.
 
 > ⚠️ **Mise en cache** : un client Windows garde une CRL jusqu'à son `nextUpdate`. Une révocation n'est donc vue qu'à la prochaine CRL **téléchargée** par le client → c'est l'intérêt des delta CRL et d'OCSP pour les certificats sensibles.
+
+**Combien pèse une CRL ?** Mesuré dans l'exercice 2 : environ 49 octets par révocation avec son code raison. Mille entrées font 49 Ko, un million en ferait près de 50 Mo, à télécharger par chaque client. C'est la raison des delta, des CRL découpées par AC, et d'OCSP.
 
 #### Révoquer — Windows (AD CS)
 Codes acceptés par `certutil -revoke`, dont `-1` pour lever une suspension : [S8].
@@ -295,6 +348,37 @@ curl -s http://pki.exemple.lan/CertEnroll/Exemple-Issuing-CA.crl | openssl crl -
 
 ### OCSP — le répondeur en ligne
 
+**Le principe** : au lieu de télécharger toute la liste, le client demande « que vaut le numéro 4F2A ? ». Le répondeur renvoie une réponse **signée et datée** [S2].
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Serveur web
+    participant O as Répondeur OCSP
+    Note over C,O: OCSP simple
+    C->>S: Connexion TLS
+    S->>C: Certificat
+    C->>O: Numéro de série ?
+    O->>C: good, signé et daté
+    Note over C,O: Avec agrafage (stapling)
+    S->>O: Mon numéro de série ?
+    O->>S: good, signé et daté
+    S->>C: Certificat + réponse agrafée
+```
+
+**Les trois réponses, à lire avec attention** [S2] :
+- `good` : **aucun certificat portant ce numéro n'est révoqué**. Cela ne prouve **pas** que ce certificat a été émis. Un faux certificat fabriqué avec une clé d'AC volée peut donc recevoir `good` ;
+- `revoked` : révoqué, avec la date et la raison ;
+- `unknown` : le répondeur ne connaît pas ce certificat, le plus souvent parce qu'il ne s'occupe pas de cette AC.
+
+Les **erreurs** (`tryLater`, `unauthorized`…) ne sont **pas signées** [S2] : un attaquant placé sur le trajet peut les fabriquer. Un client souple les traite comme une absence de réponse, et accepte.
+
+**Pourquoi l'agrafage est meilleur** : le client ne révèle plus à l'AC les sites qu'il visite, il économise une connexion, et le serveur ne peut pas tricher puisque la réponse est signée par l'AC. Le serveur peut seulement **omettre** de la joindre ; c'est ce qu'interdit *Must-Staple*.
+
+**Le rejeu** : une réponse `good` reste valable jusqu'à sa propre date de fin. Un attaquant peut représenter une ancienne réponse après la révocation [S2]. Le **nonce**, valeur aléatoire recopiée dans la réponse, l'empêche, mais interdit au répondeur de préparer ses réponses d'avance.
+
+**Qui vérifie le certificat du répondeur ?** On ne peut pas demander à OCSP de se valider lui-même. L'AC y place l'extension `ocsp-nocheck` : « ne vérifiez pas ». En contrepartie, le vol de cette clé est aussi grave que celui d'une clé qui signe les CRL, et la norme conseille une durée très courte [S2].
+
 #### Windows : rôle « Online Responder »
 
 ```powershell
@@ -381,6 +465,37 @@ kill %1
 2. Combien de temps une révocation peut-elle rester invisible avec cette configuration ?
 
 Exercice exécuté dans un conteneur Debian le 2026-12-26.
+
+### Exercice 2 : peser une CRL et mesurer la fenêtre d'exposition
+
+Celui-ci est autonome : il n'a pas besoin de la PKI de l'exercice 1.
+
+```bash
+cd "$(mktemp -d)"
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes -keyout ca.key -out ca.crt -days 30 -subj "/CN=AC" 2>/dev/null
+printf '[ca]\ndefault_ca=d\n[d]\ndatabase=index.txt\ncertificate=ca.crt\nprivate_key=ca.key\ndefault_md=sha384\ndefault_crl_days=7\ncrlnumber=n\n' > c.cnf
+for N in 0 1000 10000; do
+  echo 01 > n
+  python3 -c "
+import sys, secrets
+for i in range($N): print('R', '301231235959Z', '261230080000Z,keyCompromise', '4' + secrets.token_hex(16)[1:].upper(), 'unknown', '/CN=test%d' % i, sep='\t')" | tr -d '\r' > index.txt
+  openssl ca -config c.cnf -gencrl -out l.pem 2>/dev/null; openssl crl -in l.pem -outform DER -out l.crl
+  echo "$N révocations : $(wc -c < l.crl) octets"
+done
+python3 - <<'P'
+# Révocation à l'heure 25 (mardi 9 h) ; client qui a rafraîchi son cache à la dernière publication
+from math import ceil
+for nom, periode in (("base seule, 7 jours", 168), ("delta, 1 jour", 24), ("delta, 1 heure", 1)):
+    refus = ceil(25 / periode) * periode + (periode if 25 % periode == 0 else 0)
+    print(f"{nom:<20} : refus au plus tôt {refus - 25} h après la révocation")
+P
+```
+
+3. Combien pèserait la CRL de votre organisation si tous ses certificats étaient révoqués le même jour ?
+4. La période d'une heure semble idéale. Quel est son prix pour les clients et pour la disponibilité ?
+5. Un répondeur OCSP répond `good` pour un numéro de série que l'AC n'a jamais émis. Est-ce un bogue ?
+
+Exercice exécuté le 2026-12-30 avec OpenSSL 3.5.5 et Python 3.
 
 ## Fiches liées
 - [[Cycle_de_vie_des_certificats]]

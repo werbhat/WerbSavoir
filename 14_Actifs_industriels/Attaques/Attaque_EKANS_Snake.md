@@ -19,7 +19,7 @@ sources:
     version: "page consultée"
     date: 2020-06-09
     url: https://www.malwarebytes.com/blog/news/2020/06/honda-and-enel-impacted-by-cyber-attack-suspected-to-be-ransomware
-  - titre: "Ransomware Against the Machine: How Adversaries are Learning to Disrupt Industrial Production"
+  - titre: "Ransomware Against the Machine - How Adversaries are Learning to Disrupt Industrial Production"
     organisme: Mandiant (Google Cloud)
     version: "page consultée"
     date: 2020-02-24

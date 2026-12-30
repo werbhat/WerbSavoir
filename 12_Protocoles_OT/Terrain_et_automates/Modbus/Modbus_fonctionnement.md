@@ -24,7 +24,7 @@ sources:
     version: "V1.02"
     date: 2006-12-20
     url: https://www.modbus.org/file/secure/modbusoverserial.pdf
-  - titre: "Display Filter Reference: Modbus"
+  - titre: "Display Filter Reference - Modbus"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

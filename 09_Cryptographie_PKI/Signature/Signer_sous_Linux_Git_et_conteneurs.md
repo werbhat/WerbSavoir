@@ -6,8 +6,8 @@ sous_domaine: Signature
 niveau: Renforcé
 public: technicien
 statut: Vérifiée
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "ssh-keygen(1)"
     organisme: OpenBSD
@@ -39,7 +39,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://raw.githubusercontent.com/sigstore/fulcio/main/README.md
-  - titre: "fs-verity: read-only file-based authenticity protection"
+  - titre: "fs-verity - read-only file-based authenticity protection"
     organisme: Noyau Linux
     version: "page consultée"
     date: 2026-12-26
@@ -109,7 +109,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://go.dev/ref/mod
-  - titre: "crates.io: development update"
+  - titre: "crates.io - development update"
     organisme: Rust
     version: "billet"
     date: 2025-07-11
@@ -119,6 +119,26 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://wiki.debian.org/SecureBoot
+  - titre: "apt-secure(8)"
+    organisme: Debian
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://manpages.debian.org/bookworm/apt/apt-secure.8.en.html
+  - titre: "dpkg(1)"
+    organisme: Debian
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://manpages.debian.org/bookworm/dpkg/dpkg.1.en.html
+  - titre: "Pro Git - Git Objects"
+    organisme: Git
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://git-scm.com/book/en/v2/Git-Internals-Git-Objects
+  - titre: "OCI Content Descriptors"
+    organisme: Open Container Initiative
+    version: "branche main"
+    date: 2026-12-30
+    url: https://raw.githubusercontent.com/opencontainers/image-spec/main/descriptor.md
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Signer sous Linux, dans Git et pour les conteneurs
@@ -130,6 +150,36 @@ sources:
 
 ## Fonctionnement
 La signature GPG détachée est détaillée dans [[OpenPGP_avec_GnuPG]].
+
+### Les définitions à connaître
+
+- **Artefact** : tout ce qu'une chaîne de construction produit : archive, image, paquet.
+- **Empreinte** (*digest*) : hachage du contenu. Elle désigne **ce** contenu, pour toujours.
+- **Étiquette** (*tag*) : nom pratique, comme `1.4` ou `latest`. Le propriétaire du dépôt peut la faire pointer ailleurs, **sans prévenir**.
+- **Attestation** : déclaration signée **à propos** d'un artefact : « construit par ce pipeline, depuis ce commit ».
+- **SBOM** (*Software Bill of Materials*) : liste des composants d'un logiciel.
+- **Provenance** : attestation qui dit où, quand et comment l'artefact a été construit.
+- **Sans clé** (*keyless*) : une clé est créée pour **une** signature, puis détruite. Ce qui compte n'est plus la clé, mais l'**identité** qui l'a demandée.
+
+**Les trois décisions du vérificateur**, dans l'ordre. Un « oui » à la première seule est l'erreur la plus fréquente :
+
+```mermaid
+flowchart LR
+    A["1. La signature<br/>est-elle juste ?"] --> B["2. Ce signataire<br/>est-il autorisé ?"]
+    B --> C["3. Pour cet<br/>usage-là ?"]
+    C --> D["Exécuter la copie<br/>vérifiée"]
+```
+
+Exemple de la question 3 : la clé qui signe la **documentation** ne doit pas pouvoir valider un **installateur**. C'est le rôle du paramètre `-n file` de `ssh-keygen -Y` : un espace de noms inscrit dans la signature.
+
+**Comment fonctionne le mode sans clé, étape par étape** :
+1. L'outil crée une paire de clés temporaire.
+2. Vous vous identifiez (GitHub, Google…) ; il reçoit un jeton qui prouve qui vous êtes.
+3. L'autorité **Fulcio** vérifie ce jeton et délivre un certificat de 10 minutes [S6] liant l'identité à la clé.
+4. La signature est faite, puis inscrite dans le journal public **Rekor**, avec sa date.
+5. La clé privée est effacée.
+
+Des années après, le certificat est expiré, mais le journal prouve que la signature a eu lieu **pendant** ces 10 minutes. C'est l'équivalent de l'horodatage. **La contrepartie** : votre identité et le nom du projet deviennent publics.
 
 ### Scripts et fichiers sous Linux / macOS (shell, Python, config…)
 
@@ -230,8 +280,12 @@ echo "deb [signed-by=/etc/apt/keyrings/exemple.gpg] https://repo.exemple.test st
 ```
 Une clé de dépôt n'est valable **que pour ce dépôt** grâce à `signed-by` (évite qu'une clé tierce valide l'ensemble de vos sources).
 
+**Ce que protège la signature d'un dépôt APT** : elle porte sur le fichier `Release`, qui contient les empreintes des listes de paquets, qui contiennent les empreintes des paquets. Une seule signature couvre ainsi des milliers de fichiers [S23]. Le paquet `.deb` lui-même n'est en général pas signé, car la signature du mainteneur est retirée à l'entrée dans l'archive [S23]. Installé à la main avec `dpkg -i`, il n'est donc **pas** contrôlé, sauf si vous avez mis en place la vérification facultative des paquets, que l'option `--no-debsig` désactive [S24].
+
 ### Git : commits et tags signés
 Signature SSH et fichier des signataires : [S12]. `gitsign` : [S13]. Méthode SSH essayée le 2026-12-26 avec Git 2.47.
+
+> 🔒 Le fichier des signataires ne contient que des clés **publiques** (`.pub`) : on peut le partager avec toute l'équipe. Chacun signe avec **sa** clé privée, qui ne va jamais dans le dépôt. Voir [[Guide_OpenSSH]], « Que partager, et avec qui ? ».
 
 ```bash
 # --- Méthode SSH (la plus simple si vous avez déjà une clé Ed25519) ---
@@ -253,6 +307,12 @@ git config --local gpg.x509.program gitsign
 git config --local gpg.format x509
 git config --local commit.gpgsign true
 ```
+**Ce que signe un commit** : le message, l'auteur, la date, l'empreinte de l'**arborescence complète** des fichiers et celle du commit **parent** [S25]. Signer un commit couvre donc tout l'état du projet et, par les parents, son histoire.
+
+**Ce que cela apporte** : sans signature, le nom de l'auteur est une simple déclaration : `git config user.name` accepte n'importe quoi. N'importe qui peut écrire un commit « de votre part ».
+
+**Ce que cela n'apporte pas** : une preuve que le code a été relu, ni qu'il est sain.
+
 GitHub/GitLab affichent « Verified » si la clé publique est enregistrée sur le compte ; combinez avec la **protection de branche « commits signés requis »**.
 
 ### Conteneurs, supply chain, langages
@@ -273,6 +333,8 @@ cosign verify registry.exemple.test/app@sha256:<DIGEST> \
 cosign attest --yes --predicate sbom.spdx.json --type spdxjson registry.exemple.test/app@sha256:<DIGEST>
 ```
 **Imposer côté cluster** : Kyverno `verifyImages`, Sigstore **policy-controller**, Ratify, Connaisseur. *Alternative X.509* : **Notation** (`notation sign`, `notation verify`, politique de confiance JSON). *Docker Content Trust* (Notary v1) est **en cours de retrait** [S14] : ne bâtissez rien de neuf dessus.
+
+**Pourquoi signer l'empreinte, et pas l'étiquette ?** Vous vérifiez `app:1.4` à 10 h. À 10 h 05, quelqu'un publie une autre image sous le même nom. À 10 h 06, le cluster télécharge `app:1.4` : ce n'est plus celle que vous avez vérifiée. Avec `app@sha256:…`, le contenu reçu est comparé à l'empreinte demandée, contrôle que la norme OCI recommande [S26] : un contenu différent est refusé. L'exercice 2 rejoue ce scénario.
 
 #### Java, Android, macOS
 Android : [S15], et la clé de distribution gardée par Google [S16].
@@ -371,6 +433,40 @@ echo "echo ajout" >> deploy.sh; v && sh deploy.sh || echo "refus d'exécuter"
 
 Exercice exécuté dans un conteneur Debian le 2026-12-26.
 
+### Exercice 2 : l'étiquette qui bouge, et le commit falsifié
+
+```bash
+cd "$(mktemp -d)"; export LC_ALL=C HOME=$PWD; mkdir depot
+ssh-keygen -q -t ed25519 -N "" -f cle -C alice; echo "alice@exemple.test $(cat cle.pub)" > autorises
+publier() { d=$(printf '%s' "$2" | sha256sum | cut -d' ' -f1); printf '%s' "$2" > depot/$d; echo $d > depot/$1; }     # étiquette -> empreinte
+publier app-1.4 "programme sain"; D=$(cat depot/app-1.4)
+printf '%s' $D | ssh-keygen -q -Y sign -f cle -n image - > sig 2>/dev/null
+ok() { printf '%s' $1 | ssh-keygen -Y verify -f autorises -I alice@exemple.test -n ${2:-image} -s sig >/dev/null 2>&1 && echo acceptee || echo refusee; }
+echo "étiquette, à 10 h 00     : $(ok $(cat depot/app-1.4)), contenu « $(cat depot/$(cat depot/app-1.4)) »"
+publier app-1.4 "programme piege"                                     # même étiquette, autre contenu
+echo "étiquette, sans contrôle : contenu « $(cat depot/$(cat depot/app-1.4)) »"
+echo "étiquette, avec contrôle : $(ok $(cat depot/app-1.4))"
+echo "empreinte figée          : $(ok $D), contenu « $(cat depot/$D) »"
+echo "même signature, autre usage : $(ok $D document)"
+echo "--- Git"
+git init -q p; cd p; git config user.name Alice; git config user.email alice@exemple.test; git config core.autocrlf false
+git config gpg.format ssh; git config user.signingkey ../cle.pub; git config gpg.ssh.allowedSignersFile ../autorises
+echo v1 > a.txt; git add a.txt; git commit -q -S -m "version 1"
+git cat-file -p HEAD | sed -n '/^gpgsig/,/END SSH/d;p'
+etat() { git log -1 --format=%G? $1; }                                # G = bonne, B = mauvaise, N = aucune
+echo "commit d'origine         : $(etat HEAD)"
+faux=$(git cat-file commit HEAD | sed 's/version 1/version 1 relue/' | git hash-object -t commit -w --stdin)
+echo "message modifié          : $(etat $faux)"
+git commit -q --allow-empty --no-gpg-sign --author="Directeur <chef@exemple.test>" -m "urgent"
+echo "auteur inventé           : $(etat HEAD), signé « $(git log -1 --format=%an) »"
+```
+
+3. Quelle ligne du commit protège le contenu des fichiers ?
+4. Le dernier commit porte le nom du directeur. Quel réglage du serveur l'aurait refusé ?
+5. Pourquoi la signature « image » est-elle refusée pour l'usage « document », alors que l'empreinte est la bonne ?
+
+Exercice exécuté le 2026-12-30 sous Git Bash, avec OpenSSH 10.2.
+
 ## Fiches liées
 - [[Signature_de_code_et_horodatage]]
 - [[OpenPGP_avec_GnuPG]]
@@ -401,3 +497,7 @@ Exercice exécuté dans un conteneur Debian le 2026-12-26.
 - [S20] *Go Modules Reference*, Go, version page consultée, 2026-12-26 — https://go.dev/ref/mod
 - [S21] *crates.io: development update*, Rust, version billet, 2025-07-11 — https://blog.rust-lang.org/2025/07/11/crates-io-development-update-2025-07/
 - [S22] *SecureBoot (wiki)*, Debian, version page consultée, 2026-12-26 — https://wiki.debian.org/SecureBoot
+- [S23] *apt-secure(8)*, Debian, version page consultée, 2026-12-30 — https://manpages.debian.org/bookworm/apt/apt-secure.8.en.html
+- [S24] *dpkg(1)*, Debian, version page consultée, 2026-12-30 — https://manpages.debian.org/bookworm/dpkg/dpkg.1.en.html
+- [S25] *Pro Git - Git Objects*, Git, version page consultée, 2026-12-30 — https://git-scm.com/book/en/v2/Git-Internals-Git-Objects
+- [S26] *OCI Content Descriptors*, Open Container Initiative, version branche main, 2026-12-30 — https://raw.githubusercontent.com/opencontainers/image-spec/main/descriptor.md

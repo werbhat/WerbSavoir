@@ -29,12 +29,12 @@ sources:
     version: "1.0"
     date: 2021-06-15
     url: https://plc-security.com/content/Top_20_Secure_PLC_Coding_Practices_V1.0.pdf
-  - titre: "CVE-2023-6448 - Unitronics : mot de passe par défaut"
+  - titre: "CVE-2023-6448 - Unitronics - mot de passe par défaut"
     organisme: CISA
     version: "CVE"
     date: 2023-12-05
     url: https://cveawg.mitre.org/api/cve/CVE-2023-6448
-  - titre: "CVE-2011-4510 - WinCC et pupitres : script injecté"
+  - titre: "CVE-2011-4510 - WinCC et pupitres - script injecté"
     organisme: ICS-CERT
     version: "CVE"
     date: 2012-02-03

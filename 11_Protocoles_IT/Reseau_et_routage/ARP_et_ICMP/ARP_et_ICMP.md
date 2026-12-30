@@ -34,7 +34,7 @@ sources:
     version: "RFC 5927"
     date: 2010-07
     url: https://www.rfc-editor.org/rfc/rfc5927.txt
-  - titre: "Display Filter Reference: Address Resolution Protocol"
+  - titre: "Display Filter Reference - Address Resolution Protocol"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

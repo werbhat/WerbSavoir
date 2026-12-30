@@ -49,7 +49,7 @@ sources:
     version: "page consultée"
     date: 2024-08-01
     url: https://www.cisa.gov/news-events/ics-advisories/icsa-24-214-09
-  - titre: "The Old Switcheroo: Hiding Code on Rockwell Automation PLCs"
+  - titre: "The Old Switcheroo - Hiding Code on Rockwell Automation PLCs"
     organisme: Claroty Team82
     version: "page consultée"
     date: 2022-03-31

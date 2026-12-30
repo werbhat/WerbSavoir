@@ -19,7 +19,7 @@ sources:
     version: "v20"
     date: 2026-12-26
     url: https://attack.mitre.org/software/S0372/
-  - titre: "Ransomware Against the Machine: How Adversaries are Learning to Disrupt Industrial Production"
+  - titre: "Ransomware Against the Machine - How Adversaries are Learning to Disrupt Industrial Production"
     organisme: Mandiant (Google Cloud)
     version: "page consultée"
     date: 2020-02-24

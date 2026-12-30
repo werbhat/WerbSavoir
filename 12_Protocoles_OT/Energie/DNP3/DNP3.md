@@ -29,12 +29,12 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.csv
-  - titre: "Display Filter Reference: Distributed Network Protocol 3.0"
+  - titre: "Display Filter Reference - Distributed Network Protocol 3.0"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26
     url: https://www.wireshark.org/docs/dfref/d/dnp3.html
-  - titre: "Unauthorized Message: Command Message (T1692.001)"
+  - titre: "Unauthorized Message - Command Message (T1692.001)"
     organisme: MITRE ATT&CK for ICS
     version: "v20"
     date: 2026-10-13

@@ -44,12 +44,12 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://docs.kernel.org/networking/can.html
-  - titre: "Display Filter Reference: CANopen"
+  - titre: "Display Filter Reference - CANopen"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26
     url: https://www.wireshark.org/docs/dfref/c/canopen.html
-  - titre: "Unauthorized Message: Command Message (T1692.001)"
+  - titre: "Unauthorized Message - Command Message (T1692.001)"
     organisme: MITRE ATT&CK for ICS
     version: "v20"
     date: 2026-10-13

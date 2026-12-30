@@ -6,15 +6,15 @@ sous_domaine: Administration_distante/SSH
 niveau: Renforcé
 public: technicien
 statut: Vérifiée
-version: 1.0
-date_verification: 2026-12-26
+version: 1.1
+date_verification: 2026-12-30
 sources:
   - titre: "RFC 9142 - Key Exchange (KEX) Method Updates and Recommendations for SSH"
     organisme: IETF
     version: "RFC 9142"
     date: 2022-01
     url: https://www.rfc-editor.org/rfc/rfc9142.txt
-  - titre: "OpenSSH: Post-Quantum Cryptography"
+  - titre: "OpenSSH - Post-Quantum Cryptography"
     organisme: OpenSSH
     version: "page consultée"
     date: 2026-12-26
@@ -29,7 +29,7 @@ sources:
     version: "RFC 4253"
     date: 2006-01
     url: https://www.rfc-editor.org/rfc/rfc4253.txt
-  - titre: "Display Filter Reference: SSH Protocol"
+  - titre: "Display Filter Reference - SSH Protocol"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26
@@ -94,12 +94,16 @@ L'exercice contrôle la présence du *strict kex* : `kex-strict-c-v00` et `kex-s
 | Une clé par personne **et** par poste ? | Oui : on retire celle d'un poste perdu |
 | Clé d'automate ? | `command="…"`, `from="10.0.0.5"`, `restrict` |
 | Départ d'une personne ? | Retrait le jour même |
+| Que demander à un nouvel utilisateur ou à un prestataire ? | Son fichier **`.pub`**, créé par lui. Ne jamais lui envoyer une clé privée |
+| Clé commune à une équipe ? | Non : aucune trace nominative, et retrait impossible pour une seule personne |
 | Plus de 20 serveurs ? | **Certificats SSH** d'une durée de quelques heures |
 
 ```text
 # authorized_keys d'un compte de sauvegarde : une seule commande, une seule origine
 restrict,from="10.0.0.5",command="/usr/local/bin/envoyer-sauvegarde" ssh-ed25519 AAAA… sauvegarde
 ```
+
+> 🔒 Une clé privée envoyée par erreur doit être retirée de tous les serveurs et remplacée. Voir [[Guide_OpenSSH]], « Que partager, et avec qui ? ».
 
 ### Changer sans s'enfermer dehors
 1. Garder **une session ouverte**.

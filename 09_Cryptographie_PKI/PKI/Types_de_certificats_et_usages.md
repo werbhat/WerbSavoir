@@ -6,8 +6,8 @@ sous_domaine: PKI
 niveau: Essentiel
 public: technicien
 statut: Vérifiée
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "RFC 5280 - Internet X.509 PKI Certificate and CRL Profile"
     organisme: IETF
@@ -59,6 +59,21 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://cabforum.org/working-groups/smime/requirements/
+  - titre: "sshd_config(5)"
+    organisme: OpenBSD
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://man.openbsd.org/sshd_config
+  - titre: "RFC 4556 - Public Key Cryptography for Initial Authentication in Kerberos (PKINIT)"
+    organisme: IETF
+    version: "Standards Track"
+    date: 2006-06
+    url: https://www.rfc-editor.org/rfc/rfc4556.txt
+  - titre: "Web Authentication Level 3"
+    organisme: W3C
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://www.w3.org/TR/webauthn-3/
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Types de certificats et usages
@@ -70,6 +85,22 @@ sources:
 
 ## Fonctionnement
 La structure commune est décrite dans [[Certificat_X509_et_chaine_de_confiance]].
+
+### Ce qui fait le « type » d'un certificat
+
+Il n'existe pas de champ « type ». Un certificat de serveur et un certificat de signature de code ont le **même format**. Ce qui les distingue :
+
+| Élément | Question à laquelle il répond | Exemple |
+|---|---|---|
+| **EKU** | Pour quelle **application** ? | `serverAuth`, `codeSigning` |
+| **KU** | Pour quelle **opération** ? | `digitalSignature`, `keyCertSign` |
+| **Forme du nom** | Qui est identifié ? | Nom DNS, adresse IP, adresse électronique, UPN |
+| **Contrainte de base** | A-t-il le droit d'en signer d'autres ? | `CA:FALSE` |
+| **Émetteur** | Qui va lui faire confiance ? | AC publique ou interne |
+
+**Exemple** : le certificat d'un serveur porte `serverAuth` et `DNS:www.exemple.test`. Présenté pour signer un programme, il est refusé : l'usage `codeSigning` manque. Sa clé fonctionne parfaitement, mais elle n'est pas **autorisée** à cela.
+
+> **Sans EKU, tout est permis.** Quand l'extension est absente, aucune restriction d'application ne s'applique [S1]. L'usage `anyExtendedKeyUsage` a presque le même effet. **Nuance** : la norme laisse une application libre d'exiger un usage précis [S1] ; certaines refusent donc ces deux cas. Un certificat interne sans EKU, dont la clé est volée, peut donc servir de serveur, de client et parfois d'ouverture de session.
 
 ### Catalogue des types de certificats et de leurs usages
 
@@ -137,11 +168,25 @@ Voir [[PKI_infrastructure_de_gestion_de_cles]]. **DV + ACME** couvre presque tou
 | **Multi-SAN** | Un fichier pour N noms | Révélation de la liste des noms ; renouvellement groupé |
 | **1 cert / service** (recommandé avec ACME) | Isolation, rotation indépendante, blast-radius minimal | Nécessite automatisation |
 
+**La règle exacte du joker** [S2] : l'étoile remplace **un seul** niveau, le plus à gauche.
+
+| Nom visité | `*.exemple.test` | Pourquoi |
+|---|---|---|
+| `www.exemple.test` | ✅ | Un niveau |
+| `exemple.test` | ❌ | Aucun niveau à remplacer : il faut l'ajouter au SAN |
+| `a.b.exemple.test` | ❌ | Deux niveaux |
+
+**« Un vol = tous les hôtes », concrètement** : la même clé privée est copiée sur le site, la messagerie et le serveur de test. Le serveur de test, le moins surveillé, suffit à l'attaquant pour imiter la messagerie. Avec un certificat par service, il n'aurait obtenu que le serveur de test.
+
 ##### Certificats pour IP et noms internes
 - **Noms internes non publics** (`srv.local`, `app.corp`) : les autorités publiques n'ont plus le droit d'en émettre [S4] → **PKI privée**.
 - **Adresses IP** : possibles via certaines CA publiques (dont Let's Encrypt depuis janvier 2026, avec des certificats de 6 jours environ [S8]) ; sinon PKI privée avec `subjectAltName=IP:10.0.0.5`.
 
 #### Signature de code
+
+**Définition** : une signature jointe à un programme. Elle permet au système de vérifier **qui** l'a publié et qu'il n'a **pas changé** depuis. Elle ne dit pas que le programme est inoffensif : un éditeur malveillant peut signer aussi.
+
+Trois éléments sont toujours en jeu : l'**empreinte** du fichier, le **certificat** de l'éditeur, et l'**horodatage**, qui prouve que la signature a été faite pendant la validité du certificat ([[Signature_de_code_et_horodatage]]).
 
 | Cible | Mécanisme | Outil |
 |-------|-----------|-------|
@@ -159,6 +204,17 @@ Voir [[PKI_infrastructure_de_gestion_de_cles]]. **DV + ACME** couvre presque tou
 
 #### S/MIME (mail)
 
+**Deux usages, deux clés, dans des sens opposés** :
+
+| Je veux… | J'utilise | L'autre utilise |
+|---|---|---|
+| Signer un courriel | **Ma** clé privée | Mon certificat, pour vérifier |
+| Envoyer un courriel chiffré à Bob | Le certificat **de Bob** | Sa clé privée, pour lire |
+
+On ne peut donc pas écrire chiffré à quelqu'un dont on n'a pas le certificat. Le plus simple est qu'il envoie d'abord un message **signé** : son certificat y est joint.
+
+**Pourquoi l'archivage est interdit pour la clé de signature et utile pour l'autre ?** Perdre la clé de chiffrement rend les anciens messages illisibles : une copie de secours se justifie. Perdre la clé de signature n'empêche pas de vérifier l'ancien ; et si l'entreprise en détenait une copie, elle pourrait signer à votre place, ce qui détruirait la preuve. Il faut donc **deux certificats**.
+
 - **Signature** : prouve l'expéditeur + intégrité. **Chiffrement** : le destinataire doit posséder votre cert (clé publique) pour vous écrire chiffré.
 - Cert avec `emailProtection` + SAN `rfc822Name`.
 - Niveaux du CA/Browser Forum [S10] : **Mailbox-validated, Organization-validated, Sponsor-validated, Individual-validated**, profils *Legacy / Multipurpose / Strict*.
@@ -169,7 +225,7 @@ Voir [[PKI_infrastructure_de_gestion_de_cles]]. **DV + ACME** couvre presque tou
 Ce n'est **pas du X.509**. Une CA SSH signe la clé publique d'un utilisateur ou d'un hôte : fini les `authorized_keys`/`known_hosts` à maintenir.
 
 ```bash
-# Créer la CA SSH
+# Créer la CA SSH : ssh_ca = clé PRIVÉE de l'autorité, hors ligne ; ssh_ca.pub = à distribuer aux serveurs
 ssh-keygen -t ed25519 -f ssh_ca -C "CA SSH interne"
 
 # Signer la clé d'un utilisateur : identité alice, principal "alice" et "ops", valable 8h
@@ -186,7 +242,32 @@ ssh-keygen -s ssh_ca -I srv1 -h -n srv1.exemple.test,10.0.0.5 -V +52w /etc/ssh/s
 ssh-keygen -L -f id_ed25519-cert.pub
 ```
 
+> 🔒 L'utilisateur envoie son **`.pub`** à l'autorité et reçoit un `-cert.pub` : sa clé privée ne circule pas. Avec le fichier `ssh_ca`, n'importe qui se donnerait accès à tous les serveurs. Voir [[Guide_OpenSSH]], « Que partager, et avec qui ? ».
+
+**Les champs d'un certificat SSH** [S3] :
+
+| Champ | Rôle |
+|---|---|
+| **Type** | Utilisateur ou hôte |
+| **Key ID** (`-I`) | Texte libre écrit dans les journaux : qui s'est connecté |
+| **Principals** (`-n`) | Noms de comptes (ou d'hôtes) autorisés |
+| **Valid** (`-V`) | Début et fin |
+| **Critical options** | Restrictions que le serveur doit comprendre, comme `source-address` ou `force-command` |
+| **Extensions** | Droits accordés : terminal, transfert de port… |
+
+**Pourquoi c'est mieux que `authorized_keys`** : avec 50 administrateurs et 200 serveurs, les fichiers représentent jusqu'à 10 000 lignes à tenir à jour. Avec une AC SSH, chaque serveur ne connaît qu'**une** clé, celle de l'autorité. Le départ d'un administrateur ne demande rien : son certificat expire le soir même.
+
+**La limite** : il n'y a ni CRL téléchargée ni OCSP. La révocation passe par un fichier (`RevokedKeys` [S11]) à distribuer. S'il devient illisible, le serveur refuse **toutes** les connexions par clé : testez sa mise à jour. D'où l'intérêt de durées de quelques heures.
+
+**La première connexion est réglée aussi** : un certificat d'**hôte** supprime la question « faites-vous confiance à cette empreinte ? », à laquelle presque tout le monde répond oui sans regarder.
+
 #### Autres : IPsec, 802.1X, EAP-TLS, Kerberos PKINIT, WebAuthn
+
+Pour chacun, la question est la même : **qui** présente le certificat, et **à qui** ?
+
+- **802.1X EAP-TLS** : le poste présente le sien au serveur RADIUS **avant** d'obtenir le réseau, et vérifie celui du serveur. Si l'on oublie ce second contrôle, une fausse borne Wi-Fi est acceptée.
+- **PKINIT** [S12] : le certificat remplace le mot de passe à la première étape de Kerberos. Le lien entre le certificat et le compte est donc aussi sensible qu'un mot de passe ([[Durcissement_AD_CS]]).
+- **WebAuthn** [S13] : le site reçoit une clé publique créée **pour lui seul**. Aucune autorité n'est nécessaire, car le site n'a pas à savoir qui vous êtes, seulement que c'est la même clé qu'à l'inscription.
 
 | Contexte | Rôle du certificat |
 |----------|-------------------|
@@ -247,6 +328,26 @@ done
 
 Exercice exécuté dans un conteneur Debian le 2026-12-26.
 
+### Exercice 2 : joker et certificat SSH
+
+```bash
+cd "$(mktemp -d)"
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes -keyout j.key -out j.crt -days 5 -subj "/CN=joker" -addext "subjectAltName=DNS:*.exemple.test" 2>/dev/null
+for n in www.exemple.test exemple.test a.b.exemple.test www.autre.test; do
+  openssl verify -CAfile j.crt -verify_hostname $n j.crt >/dev/null 2>&1 && r=accepté || r=refusé; echo "$n : $r"
+done
+# Une autorité SSH signe la clé PUBLIQUE d'alice, pour 8 heures et depuis un seul réseau
+ssh-keygen -q -t ed25519 -N "" -f ssh_ca -C "CA SSH de test"; ssh-keygen -q -t ed25519 -N "" -f alice
+ssh-keygen -q -s ssh_ca -I alice@labo -n alice,ops -V +8h -O source-address=192.0.2.0/24 -O no-port-forwarding alice.pub
+ls; ssh-keygen -L -f alice-cert.pub | grep -vE "^alice|Public key|Signing CA"
+```
+
+3. Quel fichier Alice a-t-elle envoyé à l'autorité, et lequel a-t-elle reçu ? Lequel ne circule jamais ?
+4. Que se passe-t-il si Alice utilise ce certificat depuis `198.51.100.7` ?
+5. Quels noms faut-il mettre dans le SAN pour couvrir le site avec et sans `www` ?
+
+Exercice exécuté le 2026-12-30 avec OpenSSL 3.5.5 et OpenSSH 10.2.
+
 ## Fiches liées
 - [[Certificat_X509_et_chaine_de_confiance]]
 - [[Authentification_mutuelle_TLS]]
@@ -265,3 +366,6 @@ Exercice exécuté dans un conteneur Debian le 2026-12-26.
 - [S8] *6-day and IP Address Certificates are Generally Available*, Let's Encrypt, version annonce, 2026-01-15 — https://letsencrypt.org/2026/01/15/6day-and-ip-general-availability
 - [S9] *Application signing*, Android Open Source Project, version page consultée, 2026-12-26 — https://source.android.com/docs/security/features/apksigning
 - [S10] *S/MIME Baseline Requirements*, CA/Browser Forum, version page consultée, 2026-12-26 — https://cabforum.org/working-groups/smime/requirements/
+- [S11] *sshd_config(5)*, OpenBSD, version page consultée, 2026-12-30 — https://man.openbsd.org/sshd_config
+- [S12] *RFC 4556 - Public Key Cryptography for Initial Authentication in Kerberos (PKINIT)*, IETF, version Standards Track, 2006-06 — https://www.rfc-editor.org/rfc/rfc4556.txt
+- [S13] *Web Authentication Level 3*, W3C, version page consultée, 2026-12-30 — https://www.w3.org/TR/webauthn-3/

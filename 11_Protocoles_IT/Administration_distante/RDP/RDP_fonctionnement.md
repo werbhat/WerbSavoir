@@ -24,7 +24,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpbcgr/1b3920e7-0116-4345-bc45-f2c4ad012761
-  - titre: "[MS-RDPBCGR] Remote Desktop Protocol: Basic Connectivity and Graphics Remoting"
+  - titre: "[MS-RDPBCGR] Remote Desktop Protocol - Basic Connectivity and Graphics Remoting"
     organisme: Microsoft
     version: "page consultée"
     date: 2026-12-26
@@ -44,7 +44,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/clients/remote-desktop-allow-access
-  - titre: "Display Filter Reference: Remote Desktop Protocol"
+  - titre: "Display Filter Reference - Remote Desktop Protocol"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

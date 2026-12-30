@@ -29,7 +29,7 @@ sources:
     version: "RFC 6409"
     date: 2011-11
     url: https://www.rfc-editor.org/rfc/rfc6409.txt
-  - titre: "RFC 8314 - Cleartext Considered Obsolete: Use of TLS for Email Submission and Access"
+  - titre: "RFC 8314 - Cleartext Considered Obsolete - Use of TLS for Email Submission and Access"
     organisme: IETF
     version: "RFC 8314"
     date: 2018-01
@@ -39,7 +39,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://support.google.com/a/answer/81126?hl=en
-  - titre: "Display Filter Reference: SMTP"
+  - titre: "Display Filter Reference - SMTP"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

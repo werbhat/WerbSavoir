@@ -9,7 +9,7 @@ statut: Vérifiée
 version: 1.0
 date_verification: 2026-12-26
 sources:
-  - titre: "RFC 4513 - LDAP: Authentication Methods and Security Mechanisms"
+  - titre: "RFC 4513 - LDAP - Authentication Methods and Security Mechanisms"
     organisme: IETF
     version: "RFC 4513"
     date: 2006-06
@@ -39,7 +39,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://cheatsheetseries.owasp.org/cheatsheets/LDAP_Injection_Prevention_Cheat_Sheet.html
-  - titre: "Display Filter Reference: Lightweight Directory Access Protocol"
+  - titre: "Display Filter Reference - Lightweight Directory Access Protocol"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

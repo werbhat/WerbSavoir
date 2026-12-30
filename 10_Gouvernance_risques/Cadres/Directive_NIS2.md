@@ -14,7 +14,7 @@ sources:
     version: "JO L 333"
     date: 2022-12-14
     url: http://publications.europa.eu/resource/celex/32022L2555
-  - titre: "Cybersécurité des collectivités : la loi du 23 décembre 2026 (analyse, source secondaire)"
+  - titre: "Cybersécurité des collectivités - la loi du 23 décembre 2026 (analyse, source secondaire)"
     organisme: Landot & associés
     version: "article"
     date: 2026-12-25

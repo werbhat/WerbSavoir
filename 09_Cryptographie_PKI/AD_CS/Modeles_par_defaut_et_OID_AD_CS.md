@@ -6,8 +6,8 @@ sous_domaine: AD_CS
 niveau: Renforcé
 public: expert
 statut: À vérifier
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "Certificate template concepts"
     organisme: Microsoft
@@ -19,7 +19,7 @@ sources:
     version: "page"
     date: 2023-01-11
     url: https://learn.microsoft.com/en-us/windows-server/networking/core-network-guide/cncg/server-certs/prepare-the-capolicy-inf-file
-  - titre: "[MS-CRTD] Appendix A: Product Behavior"
+  - titre: "[MS-CRTD] Appendix A - Product Behavior"
     organisme: Microsoft
     version: "page"
     date: 2026-08-24
@@ -29,6 +29,11 @@ sources:
     version: "page"
     date: 2025-02-25
     url: https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/deploy/on-premises-cert-trust
+  - titre: "[MS-CRTD] msPKI-Template-Schema-Version Attribute"
+    organisme: Microsoft
+    version: "page"
+    date: 2025-04-07
+    url: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-crtd/bf5bd40c-0d4d-44bd-870e-8a6bdea3ca88
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # AD CS : modèles par défaut et OID
@@ -51,6 +56,35 @@ Fiche de référence, à garder ouverte pendant la configuration décrite dans [
 > Les noms affichés en français peuvent légèrement varier selon la version de Windows Server ; le **nom technique** est celui à utiliser dans `certreq`, `Get-Certificate` ou une GPO.
 >
 > **Contrôle du 2026-12-26** : version et usages des 33 modèles comparés un à un à la spécification de Microsoft [S3], sans écart. Les OID ont aussi été relus avec Windows 11.
+
+#### Qu'est-ce qu'un OID ?
+
+**Définition** : un **OID** (*Object Identifier*) est un nom écrit en nombres, unique au monde. Chaque nombre descend d'un niveau dans un arbre, et chaque branche appartient à quelqu'un, qui la découpe à sa guise.
+
+```mermaid
+flowchart LR
+    A["1.3.6.1<br/>Internet"] --> B["5.5.7.3<br/>usages standard"]
+    A --> C["4.1<br/>entreprises"]
+    B --> D[".1 serveur<br/>.2 client<br/>.3 code"]
+    C --> E["311<br/>Microsoft"]
+    E --> F["54.1.2 RDP<br/>20.2.2 carte à puce"]
+```
+
+**Pourquoi des nombres ?** Un nom affiché change avec la langue de Windows. `1.3.6.1.5.5.7.3.1` signifie « authentification du serveur » en français comme en japonais. Dans un script ou un audit, comparez donc toujours l'OID, jamais le libellé.
+
+**Comment lire les tableaux** : les OID qui commencent par `1.3.6.1.5.5.7.3` sont compris par **tous** les logiciels. Ceux de `1.3.6.1.4.1.311` viennent de Microsoft : un serveur Linux ne saura pas quoi en faire.
+
+**Comment un usage est appliqué**
+
+| Ce que contient le certificat | Interprétation |
+|---|---|
+| Une liste d'usages | **Seulement** ceux-là |
+| L'usage « tous » (`2.5.29.37.0`) | Tout |
+| **Aucune** liste | **Tout** : l'absence n'est pas une interdiction |
+
+La dernière ligne surprend toujours. Un modèle dont on a vidé la liste des usages n'est pas « neutre » : c'est le **plus** permissif. C'est le cas ESC2 ([[Durcissement_AD_CS]]).
+
+**Et les versions de schéma ?** Elles disent ce que le modèle **sait** exprimer : V1, seuls les droits se règlent ; V2, réglages complets et inscription automatique ; V3, algorithmes plus récents (*Suite B*) [S1]. La spécification admet aussi la valeur 4 [S5] ; ses apports précis restent **À VÉRIFIER**. Un V1 ne se modifie pas, mais sa copie, elle, se règle : c'est **la** raison de la règle « ne pas modifier, dupliquer ».
 
 #### Ordinateurs et serveurs
 
@@ -174,6 +208,39 @@ Consoles : `certtmpl.msc` (gestion des modèles) · `certsrv.msc` → *Modèles 
 
 **À VÉRIFIER** : la colonne « Publié ». Microsoft écrit seulement qu'une **partie** des modèles est publiée à l'installation [S2] ; la liste exacte n'a pas été retrouvée dans une source officielle. Contrôlez-la avec `certutil -catemplates`. Exercice non exécuté (aucun Windows Server de test disponible).
 
+### Exercice 2 : écrire un OID en octets, et tester les usages
+
+```bash
+cd "$(mktemp -d)"; export MSYS_NO_PATHCONV=1
+cat > oid.py <<'P'
+import sys
+def coder(oid):
+    n = [int(x) for x in oid.split(".")]; s = bytes([40 * n[0] + n[1]])        # les deux premiers tiennent dans un octet
+    for v in n[2:]:
+        b = [v & 127]                                                          # puis 7 bits utiles par octet
+        while v := v >> 7: b.append(v & 127 | 128)                             # bit de tête à 1 : « la suite arrive »
+        s += bytes(reversed(b))
+    return bytes([6, len(s)]) + s
+for o in sys.argv[1:]: print(f"{o:<24} {coder(o).hex(' ')}")
+P
+python3 oid.py 1.3.6.1.5.5.7.3.1 1.3.6.1.4.1.311.54.1.2 2.5.29.37.0
+openssl asn1parse -genstr OID:1.3.6.1.4.1.311.54.1.2 -noout -out o.der; echo "OpenSSL, pour l'OID RDP   $(od -An -tx1 o.der | tr -d '\n')"
+EC="-newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes"
+openssl req -x509 $EC -keyout ca.key -out ca.crt -days 30 -subj "/CN=Labo AC" 2>/dev/null
+essai() { openssl req -new $EC -keyout k -out r -subj "/CN=essai" 2>/dev/null; printf "basicConstraints=CA:FALSE\n$2" > e
+  openssl x509 -req -in r -CA ca.crt -CAkey ca.key -days 9 -extfile e -out c.crt 2>/dev/null; printf '%-18s' "$1"
+  for p in sslserver sslclient codesign; do openssl verify -CAfile ca.crt -purpose $p c.crt >/dev/null 2>&1 && printf ' %s:oui' $p || printf ' %s:non' $p; done; echo; }
+essai "serveur seul" 'extendedKeyUsage=serverAuth\n'
+essai "RDP seul" 'extendedKeyUsage=1.3.6.1.4.1.311.54.1.2\n'
+essai "aucun usage" ''
+```
+
+4. Retrouvez `311` dans les octets de l'OID RDP : `82 37` signifie `2 × 128 + 55`.
+5. Le certificat sans usage est refusé pour la signature de code par OpenSSL. Est-ce une raison pour le laisser dans votre autorité ?
+6. Quels usages un certificat RDP ne doit-il **pas** avoir ? Pourquoi ?
+
+Exercice exécuté le 2026-12-30 avec OpenSSL 3.5.5 et Python 3.
+
 ## Fiches liées
 - [[Modeles_et_inscription_automatique_AD_CS]]
 - [[Durcissement_AD_CS]]
@@ -185,3 +252,4 @@ Consoles : `certtmpl.msc` (gestion des modèles) · `certsrv.msc` → *Modèles 
 - [S2] *Prepare the CAPolicy.inf file*, Microsoft, version page, 2023-01-11 — https://learn.microsoft.com/en-us/windows-server/networking/core-network-guide/cncg/server-certs/prepare-the-capolicy-inf-file
 - [S3] *[MS-CRTD] Appendix A: Product Behavior*, Microsoft, version page, 2026-08-24 — https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-crtd/b117a8df-469f-441c-8015-da8674defe64
 - [S4] *Windows Hello for Business on-premises certificate trust deployment guide*, Microsoft, version page, 2025-02-25 — https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/deploy/on-premises-cert-trust
+- [S5] *[MS-CRTD] msPKI-Template-Schema-Version Attribute*, Microsoft, version page, 2025-04-07 — https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-crtd/bf5bd40c-0d4d-44bd-870e-8a6bdea3ca88

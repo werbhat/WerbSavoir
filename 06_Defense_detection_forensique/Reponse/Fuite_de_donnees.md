@@ -39,7 +39,7 @@ sources:
     version: "2.2"
     date: 2026-11-03
     url: https://attack.mitre.org/techniques/T1530/
-  - titre: "Email Collection: Email Forwarding Rule (T1114.003)"
+  - titre: "Email Collection - Email Forwarding Rule (T1114.003)"
     organisme: MITRE ATT&CK
     version: "1.4"
     date: 2026-11-03

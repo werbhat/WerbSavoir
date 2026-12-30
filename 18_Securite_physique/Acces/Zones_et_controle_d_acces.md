@@ -14,7 +14,7 @@ sources:
     version: "2.2"
     date: 2025-04-08
     url: https://messervices.cyber.gouv.fr/documents-guides/recommandations-sur-la-s%C3%A9curisation-des-syst%C3%A8mes-de-contr%C3%B4le-d_acces-physique-et-vid%C3%A9oprotection-v2.2.pdf
-  - titre: "Sécurité : protéger les locaux"
+  - titre: "Sécurité - protéger les locaux"
     organisme: CNIL
     version: "consultée le 2026-12-27"
     date: 2026-12-27

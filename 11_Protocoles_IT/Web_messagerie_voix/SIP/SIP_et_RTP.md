@@ -9,12 +9,12 @@ statut: Vérifiée
 version: 1.0
 date_verification: 2026-12-26
 sources:
-  - titre: "RFC 3261 - SIP: Session Initiation Protocol"
+  - titre: "RFC 3261 - SIP - Session Initiation Protocol"
     organisme: IETF
     version: "RFC 3261"
     date: 2002-06
     url: https://www.rfc-editor.org/rfc/rfc3261.txt
-  - titre: "RFC 3550 - RTP: A Transport Protocol for Real-Time Applications"
+  - titre: "RFC 3550 - RTP - A Transport Protocol for Real-Time Applications"
     organisme: IETF
     version: "RFC 3550"
     date: 2003-07
@@ -54,12 +54,12 @@ sources:
     version: "SP 800-58"
     date: 2005-01
     url: https://csrc.nist.gov/pubs/sp/800/58/final
-  - titre: "Display Filter Reference: SIP"
+  - titre: "Display Filter Reference - SIP"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26
     url: https://www.wireshark.org/docs/dfref/s/sip.html
-  - titre: "Display Filter Reference: RTP"
+  - titre: "Display Filter Reference - RTP"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

@@ -54,27 +54,27 @@ sources:
     version: "page du 2026-02-12"
     date: 2026-02-12
     url: https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/applying-group-policy-troubleshooting-guidance
-  - titre: "Domain or Tenant Policy Modification: Group Policy Modification (T1484.001)"
+  - titre: "Domain or Tenant Policy Modification - Group Policy Modification (T1484.001)"
     organisme: MITRE ATT&CK
     version: "2.0"
     date: 2026-05-12
     url: https://attack.mitre.org/techniques/T1484/001/
-  - titre: "Unsecured Credentials: Group Policy Preferences (T1552.006)"
+  - titre: "Unsecured Credentials - Group Policy Preferences (T1552.006)"
     organisme: MITRE ATT&CK
     version: "1.1"
     date: 2026-05-12
     url: https://attack.mitre.org/techniques/T1552/006/
-  - titre: "MS14-025: Vulnerability in Group Policy Preferences could allow elevation of privilege"
+  - titre: "MS14-025 - Vulnerability in Group Policy Preferences could allow elevation of privilege"
     organisme: Microsoft
     version: "MS14-025"
     date: 2014-05-13
     url: https://support.microsoft.com/en-us/topic/ms14-025-vulnerability-in-group-policy-preferences-could-allow-elevation-of-privilege-may-13-2014-60734e15-af79-26ca-ea53-8cd617073c30
-  - titre: "MS15-011: Vulnerability in Group Policy could allow remote code execution"
+  - titre: "MS15-011 - Vulnerability in Group Policy could allow remote code execution"
     organisme: Microsoft
     version: "MS15-011"
     date: 2015-02-10
     url: https://support.microsoft.com/en-us/topic/ms15-011-vulnerability-in-group-policy-could-allow-remote-code-execution-february-10-2015-91b4bda2-945d-455b-ebbb-01d1ec191328
-  - titre: "5136(S): A directory service object was modified"
+  - titre: "5136(S) - A directory service object was modified"
     organisme: Microsoft
     version: "page du 2021-09-08"
     date: 2021-09-08

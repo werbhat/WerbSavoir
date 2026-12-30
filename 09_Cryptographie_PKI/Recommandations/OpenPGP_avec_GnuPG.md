@@ -6,8 +6,8 @@ sous_domaine: Recommandations
 niveau: Essentiel
 public: technicien
 statut: Vérifiée
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "RFC 9580 - OpenPGP"
     organisme: IETF
@@ -39,6 +39,21 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://keys.openpgp.org/about/faq
+  - titre: "gpgv - Verify OpenPGP signatures"
+    organisme: GnuPG
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://www.gnupg.org/documentation/manuals/gnupg/gpgv.html
+  - titre: "Evil 32 - Check Your GPG Fingerprints"
+    organisme: evil32.com
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://evil32.com/
+  - titre: "GnuPG - Key related options"
+    organisme: GnuPG
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://www.gnupg.org/documentation/manuals/gnupg/GPG-Key-related-Options.html
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # OpenPGP avec GnuPG : chiffrer et signer des fichiers
@@ -61,11 +76,45 @@ sources:
 | Vérifier | `gpg --verify fichier.asc fichier` |
 | Déchiffrer | `gpg --decrypt fichier.gpg` |
 
+### Les définitions à connaître
+
+- **Clé OpenPGP** : ce n'est pas une clé, mais un **ensemble** : une clé principale, des sous-clés, une ou plusieurs identités, et des signatures qui lient le tout.
+- **Clé principale** : elle **certifie** : elle signe vos sous-clés, vos identités, et les clés des autres. La perdre, c'est perdre l'identité.
+- **Sous-clé** : clé de travail pour signer, chiffrer ou s'authentifier. Elle se remplace sans prévenir personne d'autre que ceux qui rafraîchissent votre clé.
+- **Identité** (*User ID*) : un simple texte, `Nom <adresse>`. **Rien ne le vérifie** : chacun écrit ce qu'il veut.
+- **Empreinte** : hachage de la clé publique principale. C'est le seul identifiant sûr.
+- **Trousseau** (*keyring*) : la collection des clés connues.
+- **Validité et confiance**, deux questions différentes : la *validité* répond à « cette clé est-elle bien celle d'Alice ? » ; la *confiance* à « est-ce que je crois Alice quand elle certifie la clé d'un autre ? ».
+
+```mermaid
+flowchart LR
+    M["Clé principale<br/>certifie"] --> I["Identité<br/>Nom, adresse"]
+    M --> S["Sous-clé<br/>signature"]
+    M --> C["Sous-clé<br/>chiffrement"]
+    M --> A["Sous-clé<br/>authentification"]
+```
+
+**Pourquoi séparer ?** Les sous-clés travaillent chaque jour sur un poste exposé. La clé principale peut rester sur un support hors ligne. Si le portable est volé, on révoque les sous-clés et l'on en crée d'autres : l'empreinte, connue des correspondants, **ne change pas**.
+
+**Ce que contient un message chiffré** : pour chaque destinataire, la même clé de session chiffrée avec sa clé publique, puis **une seule fois** le contenu. Ajouter un destinataire n'ajoute que quelques centaines d'octets. À noter : la liste des clés destinataires est **visible** ; un observateur sait à qui l'on écrit. L'option `--hidden-recipient` (`-R`) masque l'identifiant de la clé, protection que GnuPG qualifie de limitée [S9].
+
 ### GnuPG en pratique (OpenPGP)
 
 GnuPG (GPG) est l'implémentation libre d'**OpenPGP** : il chiffre, déchiffre et signe des fichiers et des messages, avec ses propres clés (pas de certificats X.509).
 
 **La toile de confiance (Web of Trust)** : au lieu d'une AC, chacun **signe les clés publiques** des personnes dont il a vérifié l'identité. Le point faible de toute cryptographie à clé publique est la **distribution des clés** : si un intrus vous fait accepter **sa** clé à la place de celle de votre interlocuteur, il lit tout (homme du milieu). D'où la règle : **comparer l'empreinte** (`fingerprint`) de la clé par un canal indépendant (téléphone, en personne) **avant** de la signer ou de lui faire confiance.
+
+**Comparer une empreinte, en pratique** : la totalité, pas les huit derniers caractères. Il est facile de fabriquer une clé dont la **fin** de l'empreinte est identique à celle d'une autre : quatre secondes sur une carte graphique, selon l'étude Evil 32 [S8]. L'identifiant court (`0x1234ABCD`) ne doit donc jamais servir à choisir une clé.
+
+**Trois modèles de confiance, comparés** :
+
+| Modèle | Qui garantit ? | Convient à |
+|---|---|---|
+| **Vérification directe** | Vous, en comparant l'empreinte | Quelques correspondants |
+| **Toile de confiance** | Des connaissances communes | Une communauté qui se rencontre |
+| **Trousseau dédié** (`gpgv`) | L'administrateur, qui a choisi les clés acceptées | Des machines, des scripts, des paquets |
+
+Pour un script, prenez le troisième, en connaissant sa limite : `gpgv` tient pour fiables **toutes** les clés du trousseau qu'on lui donne et **ne contrôle ni leur expiration ni leur révocation** [S7]. Retirez donc vous-même une clé révoquée de ce trousseau. Avec `gpg --verify`, **toute** clé présente dans le trousseau donne un code de retour favorable, y compris celle qu'un inconnu y a fait importer.
 
 Niveaux de confiance (`gpg --edit-key <id>` puis `trust`) :
 
@@ -87,7 +136,7 @@ gpg --quick-generate-key "Nom <mail@exemple.test>" ed25519 sign,cert 2y && \
 # Pour suivre le seuil de 384 bits de l'ANSSI : remplacer ed25519 et cv25519 par nistp384
 gpg --list-keys ; gpg --list-secret-keys ; gpg --list-sigs
 gpg --fingerprint <id>
-gpg --armor --export <id> > pub.asc       # publier sa clé publique (ASCII « armor »)
+gpg --armor --export <id> > pub.asc       # publier sa clé publique (ASCII « armor ») ; jamais --export-secret-keys
 gpg --import pub_contact.asc
 gpg --edit-key <id>                        # sign, trust, expire, adduid, passwd…
 gpg --gen-revoke <id> > revoke.asc         # certificat de révocation
@@ -109,8 +158,22 @@ gpg --detach-sign fichier     # signature séparée (.sig) — pour binaires, IS
 gpg --verify fichier.sig fichier
 ```
 
+> 🔒 On donne sa clé **publique** (`--export`) ; la commande `--export-secret-keys` ne sert qu'à sa propre sauvegarde. Les deux fichiers portent souvent la même extension `.asc`. Voir [[Guide_GnuPG]], « Que partager, et avec qui ? ».
+
 > ⚠️ **Mises à jour par rapport aux anciens guides GnuPG** : ne plus choisir DSA ni ElGamal 1024 bits. **Ed25519 et Curve25519** sont courants mais sous le seuil de 384 bits de l'ANSSI [S3] : prenez RSA ≥ 3072 ou `nistp384` pour le suivre ; installer GnuPG via le gestionnaire de paquets (inutile de le compiler ou de le rendre suid) ; les anciens serveurs de clés du réseau SKS sont à éviter → `keys.openpgp.org`, qui n'en fait pas partie [S6], ou WKD.
 > La sécurité de GPG dépend aussi du poste : un keylogger qui capture la phrase de passe annule tout. Pour une clé importante, conserver la clé maître **hors ligne** et utiliser des sous-clés, idéalement sur une **carte à puce / YubiKey** (`gpg --card-edit`).
+
+**Les trois formes de signature** :
+
+| Commande | Résultat | Quand |
+|---|---|---|
+| `--sign` | Un seul fichier binaire, contenu compressé et signature | Rarement utile |
+| `--clearsign` | Texte lisible entouré de la signature | Annonce, courriel |
+| **`--detach-sign`** | Le fichier **intact** + un petit `.sig` | Programmes, archives, scripts |
+
+**Un piège du mode *clearsign*** : seul le texte **entre** les marques est signé. Une phrase ajoutée au-dessus ou au-dessous s'affiche dans le même fichier et semble couverte.
+
+**OpenPGP n'a pas de confidentialité persistante** : la même clé ouvre tous les messages reçus depuis des années. Si elle est volée, tout le courrier archivé devient lisible. Limitez cet effet en renouvelant la sous-clé de chiffrement chaque année, et n'employez pas OpenPGP pour de la messagerie instantanée ([[Protocoles_cryptographiques]]).
 
 ### GPG (détaché)
 *Commandes et gabarit essayés le 2026-12-26 avec GnuPG 2.4.7.* `gpgv` s'installe à part sur certains systèmes.
@@ -143,6 +206,8 @@ if ! gpgv --keyring /etc/exemple/trusted.gpg "$tmp/script.asc" "$tmp/script" 2>/
 fi
 bash "$tmp/script" "$@"     # sans « exec », sinon la copie temporaire n'est jamais effacée
 ```
+**La course TOCTOU, expliquée** (*time of check, time of use*) : le script est vérifié, puis lancé. Entre les deux, un attaquant qui peut écrire dans le dossier **remplace** le fichier. La vérification était juste, l'exécution porte sur autre chose. La parade : copier d'abord dans un dossier que lui ne peut pas modifier, puis vérifier **et** exécuter cette copie.
+
 Modèle équivalent pour des **fichiers de hash** : signer un `SHA256SUMS` (`sha256sum *.tar.gz > SHA256SUMS; gpg --detach-sign SHA256SUMS`) ; le consommateur vérifie la signature **puis** `sha256sum -c`.
 
 ## Risques et attaques
@@ -184,6 +249,29 @@ ls $GNUPGHOME/openpgp-revocs.d
 
 Exercice exécuté dans un conteneur Debian le 2026-12-26.
 
+### Exercice 2 : deux « Alice », une seule vraie
+
+```bash
+cd "$(mktemp -d)"; export LC_ALL=C; T=$PWD
+cle() { mkdir -m 700 $1; gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key "Alice <alice@exemple.test>" rsa3072 sign 1y 2>/dev/null; gpg --homedir $1 --batch --export > $1.pub; }
+cle vraie; cle fausse
+echo "installer.sh v1" > f.txt
+for a in vraie fausse; do gpg --homedir $a --batch --detach-sign -o f.$a.sig f.txt 2>/dev/null; done
+mkdir -m 700 client; gpg --homedir client --batch --quiet --import vraie.pub fausse.pub 2>/dev/null
+echo "--- gpg --verify, les deux clés sont dans le trousseau"
+for a in vraie fausse; do gpg --homedir client --batch --verify f.$a.sig f.txt > v 2>&1; echo "$a : code $?, $(grep -o 'Good signature from .*' v | cut -c1-55)"; done
+echo "--- gpgv, trousseau limité à la vraie clé"
+for a in vraie fausse; do gpgv --homedir client --keyring $T/vraie.pub f.$a.sig f.txt > v 2>&1; echo "$a : code $?"; done
+echo "--- ce qui les distingue"; gpg --homedir client --batch --with-colons --list-keys 2>/dev/null | awk -F: '/^fpr/{print substr($10,1,20) "…"}'
+for a in vraie fausse client; do gpgconf --homedir $a --kill all 2>/dev/null; done
+```
+
+3. Pourquoi `gpg --verify` accepte-t-il les deux signatures ? A-t-il tort ?
+4. Un script teste le code de retour de `gpg --verify` : que risque-t-il ? Que faut-il employer ?
+5. Quelle information devez-vous obtenir d'Alice, et par quel moyen ?
+
+Exercice exécuté le 2026-12-30 avec GnuPG 2.4.9.
+
 ## Fiches liées
 - [[Signature_electronique]]
 - [[Chiffrement_symetrique_et_asymetrique]]
@@ -198,3 +286,6 @@ Exercice exécuté dans un conteneur Debian le 2026-12-26.
 - [S4] *LibrePGP*, Projet LibrePGP, version page consultée, 2026-12-26 — https://librepgp.org/
 - [S5] *GnuPG - NEWS*, GnuPG, version branche master, 2026-12-26 — https://raw.githubusercontent.com/gpg/gnupg/master/NEWS
 - [S6] *keys.openpgp.org - FAQ*, keys.openpgp.org, version page consultée, 2026-12-26 — https://keys.openpgp.org/about/faq
+- [S7] *gpgv - Verify OpenPGP signatures*, GnuPG, version page consultée, 2026-12-30 — https://www.gnupg.org/documentation/manuals/gnupg/gpgv.html
+- [S8] *Evil 32 - Check Your GPG Fingerprints*, evil32.com, version page consultée, 2026-12-30 — https://evil32.com/
+- [S9] *GnuPG - Key related options*, GnuPG, version page consultée, 2026-12-30 — https://www.gnupg.org/documentation/manuals/gnupg/GPG-Key-related-Options.html

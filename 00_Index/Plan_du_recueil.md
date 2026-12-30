@@ -91,6 +91,7 @@ Légende : niveau d'exigence **E** Essentiel · **R** Renforcé · **É** Élev�
 | `Cadre` | Cadre légal et autorisations · Monter un laboratoire isolé | E | D–T |
 | `Methode` | Déroulé d'un test d'intrusion · Reconnaissance et cartographie (lab) · Rédiger un rapport de test | R | T–X |
 | `Exercices` | Exploitation d'une vulnérabilité connue en lab · Élévation de privilèges en lab | É | X |
+| `Acces` | Se connecter à une cible - SSH, RDP, WinRM, VNC (lab) | R | T |
 
 ## 08_Cloud_conteneurs_VM
 > Section renommée et complétée le 26/12/2026 à la demande de l'utilisateur (sous-dossier `Virtualisation`, LXC/LXD/Incus, Podman).

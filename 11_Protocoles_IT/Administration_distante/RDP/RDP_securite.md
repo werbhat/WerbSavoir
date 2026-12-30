@@ -9,7 +9,7 @@ statut: Vérifiée
 version: 1.0
 date_verification: 2026-12-26
 sources:
-  - titre: "Remote Services: Remote Desktop Protocol (T1021.001)"
+  - titre: "Remote Services - Remote Desktop Protocol (T1021.001)"
     organisme: MITRE ATT&CK
     version: "page consultée"
     date: 2026-12-26
@@ -19,7 +19,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://learn.microsoft.com/en-us/windows/security/identity-protection/remote-credential-guard
-  - titre: "Remote Service Session Hijacking: RDP Hijacking (T1563.002)"
+  - titre: "Remote Service Session Hijacking - RDP Hijacking (T1563.002)"
     organisme: MITRE ATT&CK
     version: "page consultée"
     date: 2026-12-26

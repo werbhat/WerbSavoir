@@ -9,7 +9,7 @@ statut: Vérifiée
 version: 1.0
 date_verification: 2026-12-26
 sources:
-  - titre: "Industroyer2: Industroyer reloaded"
+  - titre: "Industroyer2 - Industroyer reloaded"
     organisme: ESET Research
     version: "page consultée"
     date: 2022-04-12
@@ -44,7 +44,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://github.com/mz-automation/lib60870/blob/master/user_guide.adoc
-  - titre: "Unauthorized Message: Command Message (T1692.001)"
+  - titre: "Unauthorized Message - Command Message (T1692.001)"
     organisme: MITRE ATT&CK for ICS
     version: "v20"
     date: 2026-10-13

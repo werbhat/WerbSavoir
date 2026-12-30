@@ -69,7 +69,7 @@ sources:
     version: "enregistrement CVE"
     date: 2024-01-31
     url: https://cveawg.mitre.org/api/cve/CVE-2024-21917
-  - titre: "The Old Switcheroo: Hiding Code on Rockwell Automation PLCs"
+  - titre: "The Old Switcheroo - Hiding Code on Rockwell Automation PLCs"
     organisme: Claroty Team82
     version: "page consultée"
     date: 2022-03-31

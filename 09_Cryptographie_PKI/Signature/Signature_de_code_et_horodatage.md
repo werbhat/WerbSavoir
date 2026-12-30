@@ -6,8 +6,8 @@ sous_domaine: Signature
 niveau: Renforcé
 public: technicien
 statut: Vérifiée
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "RFC 3161 - Internet X.509 PKI Time-Stamp Protocol (TSP)"
     organisme: IETF
@@ -49,7 +49,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://learn.microsoft.com/en-us/azure/artifact-signing/how-to-signing-integrations
-  - titre: "Quickstart: Set up Artifact Signing"
+  - titre: "Quickstart - Set up Artifact Signing"
     organisme: Microsoft
     version: "page consultée"
     date: 2026-12-26
@@ -69,6 +69,16 @@ sources:
     version: "alerte"
     date: 2023-03-30
     url: https://www.cisa.gov/news-events/alerts/2023/03/30/supply-chain-attack-against-3cxdesktopapp
+  - titre: "PE Format"
+    organisme: Microsoft
+    version: "page"
+    date: 2026-12-17
+    url: https://learn.microsoft.com/en-us/windows/win32/debug/pe-format
+  - titre: "Time Stamping Authenticode Signatures"
+    organisme: Microsoft
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://learn.microsoft.com/en-us/windows/win32/seccrypto/time-stamping-authenticode-signatures
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Signature de code et horodatage
@@ -91,6 +101,31 @@ sources:
 
 **Certificats publics de signature de code** : leur durée maximale est passée de 39 mois à **460 jours** le 1er mars 2026 [S3]. Sans horodatage, les fichiers signés deviennent invalides à l'échéance.
 
+### Les définitions à connaître
+
+- **Signature de code** : signature électronique d'un programme par son éditeur. Le mécanisme est celui de [[Signature_electronique]] ; ce qui change, c'est **qui vérifie** : le système, avant d'exécuter.
+- **Signature intégrée** : rangée **dans** le fichier (Authenticode). Elle voyage avec lui.
+- **Signature détachée** : fichier à côté (`.sig`, `.p7s`). Elle convient à tous les formats, mais peut se perdre.
+- **Catalogue** (`.cat`) : liste signée d'empreintes. Une seule signature couvre des centaines de fichiers.
+- **Autorité d'horodatage** (*TSA*) : tiers qui atteste « j'ai vu cette empreinte à telle heure ».
+- **Éditeur approuvé** : signataire que la machine accepte. C'est une décision **locale**, distincte de la validité du certificat.
+
+**Signer un fichier en y ajoutant quelque chose : comment est-ce possible ?** Ajouter la signature modifie le fichier, donc son empreinte. Authenticode calcule donc l'empreinte en **sautant** certaines zones : la somme de contrôle de l'en-tête, l'entrée qui pointe vers les certificats, et les certificats eux-mêmes [S13].
+
+```mermaid
+flowchart LR
+    F["Programme"] -->|"sauf zones exclues"| H["Empreinte"]
+    H --> S["Signature<br/>+ certificats"]
+    S --> T["Jeton<br/>d'horodatage"]
+    T --> R["Rangés dans<br/>le fichier"]
+```
+
+**Deux conséquences** :
+- on peut ajouter un horodatage ou une seconde signature **après coup**, sans casser la première ;
+- l'empreinte SHA-256 du **fichier** change quand on le signe, alors que son code est le même. Publier « le SHA-256 du programme » oblige donc à dire **avant ou après** signature.
+
+> Le contenu ajouté dans une zone exclue n'est pas protégé. Une signature valide ne garantit donc pas que **chaque octet** du fichier vient de l'éditeur.
+
 ### Horodatage (timestamping, RFC 3161)
 
 Une signature de code est valide *tant que le certificat l'est*. Après expiration, la signature serait invalide… sauf si elle a été **contre-signée par une autorité d'horodatage (TSA)** prouvant « cette signature existait à l'instant T, alors que le certificat était valide ».
@@ -104,6 +139,23 @@ flowchart LR
 ```
 
 **Règle d'or : toujours horodater une signature de code** (`/tr` + `/td sha256` avec signtool, `-TimestampServer` en PowerShell, `--timestamp` ailleurs). Exemples d'autorités publiques, qui ont toutes répondu à une demande d'essai le 2026-12-26 : `http://timestamp.digicert.com`, `http://timestamp.sectigo.com`, `http://timestamp.globalsign.com/tsa/r6advanced1`, `http://time.certum.pl`.
+
+**Ce que contient le jeton** [S1] : l'empreinte reçue, la date, un numéro de série, la politique de l'autorité, le tout signé par elle. L'autorité ne voit **jamais** le fichier, seulement 32 octets.
+
+**Ce que vérifie le client, longtemps après** :
+1. Le jeton porte-t-il sur **cette** signature ?
+2. Le certificat de l'autorité d'horodatage est-il de confiance ?
+3. À la date **du jeton**, le certificat du signataire était-il valide ?
+
+La question n'est plus « le certificat est-il valide aujourd'hui ? », mais « l'était-il **ce jour-là** ? ». Microsoft le confirme pour Authenticode, y compris quand le certificat a expiré ou a été révoqué depuis [S14].
+
+**Et si la clé a été volée ?** L'horodatage permet de trier : la révocation porte une date d'invalidité. Ce qui a été horodaté **avant** reste accepté, ce qui vient **après** est refusé. Sans horodatage, il faudrait tout refuser ou tout accepter.
+
+| Situation | Sans horodatage | Avec horodatage |
+|---|---|---|
+| Certificat expiré | Refusé | **Accepté** |
+| Révoqué, signature antérieure au vol | Refusé | **Accepté** |
+| Révoqué, signature postérieure au vol | Refusé | Refusé |
 
 ### Vue d'ensemble : une chaîne de signature fiable
 
@@ -126,11 +178,13 @@ Trois questions à trancher pour chaque cas :
 ### Binaires Windows : `signtool` et alternatives
 Options décrites dans la documentation de SignTool [S6].
 
+> 🔒 **Ceux qui vérifient** reçoivent le `.cer`. **Celui qui signe** garde la clé, de préférence sur un support matériel. Pour qu'une équipe signe, on lui donne accès à un **service de signature**, pas une copie du PFX. Voir [[Formats_de_certificats_et_conversions]], « Que partager, et avec qui ? ».
+
 ```powershell
 # Certificat dans le magasin (par empreinte) — recommandé : la clé n'est jamais extraite
 signtool sign /fd SHA256 /sha1 <THUMBPRINT> /tr http://timestamp.digicert.com /td SHA256 /d "Mon App" app.exe
 
-# Depuis un PFX (labo)
+# Depuis un PFX (labo) : il contient la clé privée, il ne se partage pas entre développeurs et ne va pas dans Git
 signtool sign /fd SHA256 /f codesign.pfx /p "mdp" /tr http://timestamp.digicert.com /td SHA256 app.exe
 
 # Plusieurs fichiers
@@ -257,6 +311,34 @@ ssh-keygen -Y verify -f autorises -I dev@labo.test -n file -s script.sh.sig < sc
 
 Exercice exécuté dans un conteneur Debian le 2026-12-26.
 
+### Exercice 2 : relire une signature un an après
+
+```bash
+cd "$(mktemp -d)"; EC="-newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes"; export MSYS_NO_PATHCONV=1
+openssl req -x509 $EC -keyout ca.key -out ca.crt -days 3650 -subj "/CN=Labo CA" 2>/dev/null
+certif() { openssl req -new $EC -keyout $1.key -out $1.csr -subj "/CN=Labo $1" 2>/dev/null
+  printf 'keyUsage=critical,digitalSignature\nextendedKeyUsage=%s\n' "$2" > $1.ext
+  openssl x509 -req -in $1.csr -CA ca.crt -CAkey ca.key -days $3 -extfile $1.ext -out $1.crt 2>/dev/null; }
+certif code codeSigning 30; certif tsa critical,timeStamping 3650
+printf '[tsa]\ndefault_tsa=t\n[t]\nserial=./n\nsigner_digest=sha256\ndefault_policy=1.2.3.4.1\ndigests=sha256,sha384\ness_cert_id_alg=sha256\n' > tsa.cnf
+echo 'echo bonjour' > script.sh
+openssl cms -sign -binary -in script.sh -signer code.crt -inkey code.key -md sha384 -outform DER -out s.p7s
+openssl ts -query -data s.p7s -sha384 -cert -out q 2>/dev/null
+openssl ts -reply -config tsa.cnf -queryfile q -signer tsa.crt -inkey tsa.key -out jeton 2>/dev/null
+echo "envoyé à l'autorité : $(wc -c < q) octets"
+v() { openssl cms -verify -binary -content script.sh -inform DER -in s.p7s -CAfile ca.crt -purpose any -attime $1 -out sortie 2>&1 | grep -oE "Verification successful|certificate has expired" | head -1; }
+unan=$(( $(date +%s) + 365*86400 ))
+echo "dans un an, sans jeton  : $(v $unan)"
+openssl ts -verify -data s.p7s -in jeton -CAfile ca.crt -attime $unan 2>&1 | grep -o "Verification: OK"
+d=$(openssl ts -reply -in jeton -text 2>/dev/null | sed -n 's/^Time stamp: //p'); echo "date attestée           : $d"
+echo "à la date du jeton      : $(v $(date -d "$d" +%s))"
+```
+
+4. Le jeton est vérifié **avant** d'utiliser sa date : pourquoi cet ordre est-il obligatoire ?
+5. Le certificat de l'autorité d'horodatage expirera aussi. Que faire pour une archive de trente ans ?
+
+Exercice exécuté le 2026-12-30 avec OpenSSL 3.5.5.
+
 ## Fiches liées
 - [[Signature_electronique]]
 - [[Signer_des_scripts_PowerShell]]
@@ -277,3 +359,5 @@ Exercice exécuté dans un conteneur Debian le 2026-12-26.
 - [S10] *osslsigncode - README*, osslsigncode, version page consultée, 2026-12-26 — https://raw.githubusercontent.com/mtrojnar/osslsigncode/master/README.md
 - [S11] *Advanced Persistent Threat Compromise of Government Agencies (AA20-352A)*, CISA, version AA20-352A, 2026-12-26 — https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a
 - [S12] *Supply Chain Attack Against 3CXDesktopApp*, CISA, version alerte, 2023-03-30 — https://www.cisa.gov/news-events/alerts/2023/03/30/supply-chain-attack-against-3cxdesktopapp
+- [S13] *PE Format*, Microsoft, version page, 2026-12-17 — https://learn.microsoft.com/en-us/windows/win32/debug/pe-format
+- [S14] *Time Stamping Authenticode Signatures*, Microsoft, version page consultée, 2026-12-30 — https://learn.microsoft.com/en-us/windows/win32/seccrypto/time-stamping-authenticode-signatures

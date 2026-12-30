@@ -6,8 +6,8 @@ sous_domaine: PKI
 niveau: Renforcé
 public: technicien
 statut: Vérifiée
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "RFC 5280 - Internet X.509 PKI Certificate and CRL Profile"
     organisme: IETF
@@ -47,6 +47,31 @@ sources:
 La commande `openssl ca` tient une petite base des certificats émis (`index.txt`), nécessaire pour révoquer. Sa documentation la présente comme une application **minimale**, à employer avec prudence en production [S2].
 
 Avec `copy_extensions = copy`, l'autorité reprend les noms demandés dans la CSR : **relisez chaque demande** avant de la signer.
+
+#### Ce que contient le dossier d'une autorité
+
+| Fichier | Rôle | S'il est perdu | S'il est volé |
+|---|---|---|---|
+| `private/*.key` | **La clé de l'AC** | L'AC ne peut plus rien signer | Tout est à refaire |
+| `certs/*.crt` | Son certificat | Se récupère chez les clients | Rien : il est public |
+| `index.txt` | Le registre : tout ce qui a été émis ou révoqué | On ne sait plus quoi révoquer | Révèle les noms internes |
+| `serial` | Prochain numéro de série | Risque de doublon | Sans effet |
+| `crlnumber` | Prochain numéro de CRL | Des clients peuvent refuser une liste « plus ancienne » | Sans effet |
+| `newcerts/` | Copie de chaque certificat | Preuves perdues | Sans effet |
+
+**Lire une ligne d'`index.txt`** : les champs sont séparés par des tabulations.
+
+```text
+R    270629120000Z    261230101500Z,keyCompromise    1003    unknown    /CN=web03.labo.test
+│    │                │                              │       │          └ sujet
+│    │                │                              │       └ fichier (toujours « unknown »)
+│    │                │                              └ numéro de série
+│    │                └ date et raison de révocation (vide si V)
+│    └ fin de validité, AAMMJJHHMMSS en temps universel
+└ V valide, R révoqué, E expiré
+```
+
+**Le numéro de série** : `1000`, puis `1001`… convient à un laboratoire. Une AC réelle emploie des numéros **aléatoires** : avec un ancien algorithme comme MD5, un numéro prévisible a permis de préparer une collision et d'obtenir une fausse autorité ([[Attaques_celebres_et_lecons]]). La ligne `rand_serial = yes` de la configuration en produit, comme dans l'exercice 2.
 
 ### Certificat auto-signé (labo)
 
@@ -164,6 +189,18 @@ authorityInfoAccess    = caIssuers;URI:http://pki.exemple.lan/root.crt
 > `pathlen:0` sur l'intermédiaire : elle ne peut signer que des feuilles.
 > `nameConstraints` : même si l'intermédiaire est compromise, elle ne pourra pas émettre pour `un-autre-domaine.test`. **Option conseillée** pour une CA interne (avis). OpenSSL refuse alors le certificat avec l'erreur 47, `permitted subtree violation`. Vérifiez que vos autres clients la respectent.
 
+**Comprendre la section `policy`** [S2] : elle compare le sujet de la demande à celui de l'AC.
+
+| Mot | Signification |
+|---|---|
+| `match` | Doit être **identique** à la valeur de l'AC |
+| `supplied` | Doit être présent, quelle que soit la valeur |
+| `optional` | Peut manquer |
+
+Un champ absent de cette section est **retiré** du certificat, sans message, sauf avec l'option `-preserveDN` [S2]. La racine emploie une politique stricte, car elle ne signe que des autorités de la même organisation.
+
+**Pourquoi une section d'extensions par usage** : l'AC applique **sa** section, choisie par `-extensions`. C'est la version artisanale des modèles d'AD CS : le demandeur ne choisit pas l'usage de son certificat, il choisit seulement à quelle porte frapper.
+
 #### Créer la clé et le certificat racine
 ```bash
 # Clé ECDSA P-384 chiffrée (AES-256) — la passphrase protège la clé au repos
@@ -228,7 +265,7 @@ basicConstraints       = critical, CA:FALSE
 keyUsage               = critical, digitalSignature, keyEncipherment
 extendedKeyUsage       = serverAuth
 subjectKeyIdentifier   = hash
-authorityKeyIdentifier = keyid,issuer:always
+authorityKeyIdentifier = keyid,issuer
 crlDistributionPoints  = URI:http://pki.exemple.lan/intermediate.crl
 authorityInfoAccess    = caIssuers;URI:http://pki.exemple.lan/intermediate.crt
 
@@ -255,6 +292,8 @@ extendedKeyUsage       = critical, OCSPSigning
 subjectKeyIdentifier   = hash
 authorityKeyIdentifier = keyid,issuer
 ```
+> **`authorityKeyIdentifier = keyid,issuer`, sans `:always`** : avec `issuer:always`, le certificat contient aussi le numéro de série de son AC. Renouveler l'AC, même avec la même clé, rendrait alors ses certificats invalides ([[Renouveler_une_autorite_de_certification]]).
+
 > ⚠️ `copy_extensions = copy` recopie les extensions **demandées dans la CSR** (utile pour le SAN) **sauf** celles déjà définies dans la section `-extensions` de la CA, qui **prévalent** (`basicConstraints`, `keyUsage`, EKU sont donc imposés par la CA). Contrôlez néanmoins toujours la CSR avant de signer (`openssl req -noout -text`) : en production, une RA doit filtrer les noms demandés.
 
 #### Créer l'intermédiaire (clé → CSR → signée par la racine)
@@ -317,7 +356,7 @@ openssl req -new -key leafs/alice.key -out leafs/alice.csr \
   -addext "subjectAltName=email:alice@exemple.lan"
 openssl ca -config intermediate/intermediate.cnf -extensions client_cert \
   -days 365 -notext -md sha256 -batch -in leafs/alice.csr -out leafs/alice.crt
-# Pour importer dans un navigateur / Windows / macOS : conteneur PFX
+# Pour importer dans un navigateur / Windows / macOS : conteneur PFX, clé PRIVÉE d'Alice incluse, pour Alice seule
 openssl pkcs12 -export -inkey leafs/alice.key -in leafs/alice.crt \
   -certfile intermediate/certs/ca-chain.crt -name "Alice" -out leafs/alice.pfx
 
@@ -330,6 +369,10 @@ openssl ca -config intermediate/intermediate.cnf -extensions codesign_cert \
 openssl pkcs12 -export -inkey leafs/codesign.key -in leafs/codesign.crt \
   -certfile intermediate/certs/ca-chain.crt -name "codesign" -out leafs/codesign.pfx
 ```
+
+> 🔒 **À qui vont ces fichiers** : `alice.pfx` est remis à **Alice seule**, `codesign.pfx` au seul responsable de la signature. Les autres reçoivent les `.crt` de l'AC. Ici, l'AC crée la clé d'Alice pour simplifier le laboratoire : en production, Alice crée sa clé sur son poste et n'envoie que `alice.csr`, ainsi l'AC ne la voit jamais. Voir [[Formats_de_certificats_et_conversions]], « Que partager, et avec qui ? ».
+
+**Pourquoi deux commandes de vérification ?** La première, avec `-untrusted`, reproduit ce que fait un vrai client : il connaît la racine et **reçoit** l'intermédiaire. La seconde place l'intermédiaire dans les certificats approuvés : elle réussirait même si le serveur oubliait de l'envoyer. Seule la première prouve que le déploiement fonctionnera.
 
 #### Révoquer et publier une CRL
 ```bash
@@ -357,6 +400,19 @@ openssl s_client -connect localhost:8443 -servername web01.exemple.lan \
 ```
 
 *Procédure exécutée en entier le 2026-12-26 dans un conteneur Debian (OpenSSL 3.5.10) : chaîne, certificats client et de signature, révocation, refus d'un nom hors domaine.*
+
+#### Du laboratoire à la réalité : ce qui change
+
+| Dans cette fiche | En production |
+|---|---|
+| Une seule personne fait tout | Rôles séparés, deux personnes pour la racine |
+| Clés dans des fichiers | Module matériel (HSM), au moins pour l'AC d'émission |
+| Registre dans un fichier texte | Base de données sauvegardée et auditée |
+| Signature à la main | API ou ACME, avec contrôle des noms |
+| Aucun journal | Journal envoyé vers une autre machine |
+| Racine dans un dossier | Machine éteinte, dans un coffre |
+
+`openssl ca` ne gère pas les accès simultanés, ne contrôle pas qui demande, et sa documentation le dit [S2]. Pour choisir un logiciel, voir [[Automatisation_ACME]], « Choisir son outil ».
 
 #### Check-list de fin de procédure
 - [ ] Clé racine sauvegardée hors-ligne, ≥ 2 copies, passphrase séparée
@@ -473,6 +529,32 @@ openssl verify -CAfile racine/ca.crt web.crt          # sans l'autorité interm�
 3. Essayez de signer une troisième autorité avec l'autorité d'émission : la vérification passe-t-elle ?
 
 Exercice exécuté dans un conteneur Debian le 2026-12-26.
+
+### Exercice 2 : lire le registre et mettre l'autorité à l'épreuve
+
+Autonome : il crée sa propre petite autorité.
+
+```bash
+cd "$(mktemp -d)"; mkdir n; touch i.txt; EC="-newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes"
+printf '[ca]\ndefault_ca=d\n[d]\ndatabase=i.txt\nnew_certs_dir=n\nrand_serial=yes\ncertificate=ca.crt\nprivate_key=ca.key\ndefault_md=sha384\ndefault_days=180\ndefault_crl_days=7\npolicy=p\nx509_extensions=e\ncopy_extensions=copy\nunique_subject=yes\n[p]\norganizationName=match\ncommonName=supplied\n[e]\nbasicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\n' > ca.cnf
+openssl req -x509 $EC -keyout ca.key -out ca.crt -days 60 -subj "/O=Labo/CN=AC" -addext "keyUsage=critical,keyCertSign,cRLSign" 2>/dev/null
+emettre() { openssl req -new $EC -keyout $1.key -out $1.csr -subj "$2" ${3:+-addext "$3"} 2>/dev/null
+  openssl ca -batch -notext -config ca.cnf -in $1.csr -out $1.crt > $1.log 2>&1 && echo "$1 : émis" || echo "$1 : refusé, $(grep -iE "error|field" $1.log | head -1)"; }
+emettre web1 "/O=Labo/OU=Paris/CN=web1.labo.test"
+emettre web2 "/O=Labo/CN=web2.labo.test" "basicConstraints=critical,CA:TRUE"
+emettre externe "/O=Pirate/CN=web3.labo.test"
+emettre doublon "/O=Labo/CN=web2.labo.test"
+openssl ca -config ca.cnf -revoke web1.crt -crl_reason superseded 2>/dev/null
+echo "--- registre"; sed -E 's/([0-9A-F]{8})[0-9A-F]{20,}/\1…/' i.txt
+echo "--- web2 est-il une autorité ? $(openssl x509 -in web2.crt -noout -ext basicConstraints | tail -1)"
+echo "--- sujet de web1 : $(openssl x509 -in web1.crt -noout -subject)"
+```
+
+4. `web2` réclamait `CA:TRUE` : pourquoi ne l'a-t-il pas obtenu, alors que `copy_extensions = copy` est actif ?
+5. Qu'est devenu `OU=Paris` dans le sujet de `web1` ? Quelle section l'explique ?
+6. Pour quelle raison chacune des deux demandes refusées l'est-elle ?
+
+Exercice exécuté le 2026-12-30 avec OpenSSL 3.5.5.
 
 ## Fiches liées
 - [[PKI_infrastructure_de_gestion_de_cles]]

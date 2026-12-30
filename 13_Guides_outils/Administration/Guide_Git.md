@@ -6,8 +6,8 @@ sous_domaine: Administration
 niveau: Essentiel
 public: débutant
 statut: Vérifiée
-version: 1.1
-date_verification: 2026-12-27
+version: 1.2
+date_verification: 2026-12-30
 sources:
   - titre: "git-restore"
     organisme: Git
@@ -241,6 +241,8 @@ git config commit.gpgSign true
 git log --show-signature -1
 ```
 Détails : [[Signer_sous_Linux_Git_et_conteneurs]].
+
+> 🔒 La plateforme Git reçoit le fichier **`.pub`**. Une clé privée ne se met **jamais** dans un dépôt, même privé : l'historique la garde après suppression. Voir [[Guide_OpenSSH]], « Que partager, et avec qui ? ».
 
 ### Erreurs fréquentes
 | Message | Cause | Remède |

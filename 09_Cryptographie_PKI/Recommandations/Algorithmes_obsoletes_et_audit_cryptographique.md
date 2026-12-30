@@ -6,8 +6,8 @@ sous_domaine: Recommandations
 niveau: Renforcé
 public: technicien
 statut: Vérifiée
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "Règles et recommandations concernant le choix et le dimensionnement des mécanismes cryptographiques (ANSSI-PG-083)"
     organisme: ANSSI
@@ -24,7 +24,7 @@ sources:
     version: "Standards Track"
     date: 2015-02
     url: https://www.rfc-editor.org/rfc/rfc7465.txt
-  - titre: "RFC 8017 - PKCS #1: RSA Cryptography Specifications Version 2.2"
+  - titre: "RFC 8017 - PKCS #1 - RSA Cryptography Specifications Version 2.2"
     organisme: IETF
     version: "Informational"
     date: 2016-11
@@ -39,6 +39,21 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://github.com/ly4k/Certipy/wiki/06-%E2%80%90-Privilege-Escalation
+  - titre: "RFC 6194 - Security Considerations for the SHA-0 and SHA-1 Message-Digest Algorithms"
+    organisme: IETF
+    version: "Informational"
+    date: 2011-03
+    url: https://www.rfc-editor.org/rfc/rfc6194.txt
+  - titre: "RFC 8996 - Deprecating TLS 1.0 and TLS 1.1"
+    organisme: IETF
+    version: "Best Current Practice"
+    date: 2021-03
+    url: https://www.rfc-editor.org/rfc/rfc8996.txt
+  - titre: "Cryptography Bill of Materials (CBOM)"
+    organisme: CycloneDX
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://cyclonedx.org/capabilities/cbom/
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Algorithmes obsolètes et audit cryptographique
@@ -60,6 +75,51 @@ sources:
 | Clé dans le code ou un dépôt | Fuite | [[Protection_et_rotation_des_cles]] |
 
 **Méthode en cinq temps** (avis) : inventorier les flux, les données stockées et les certificats ; relever l'algorithme, le mode, la taille et la durée de vie ; noter le propriétaire de chaque clé ; classer par exposition et par durée de confidentialité attendue ; planifier, en incluant la transition post-quantique.
+
+### Les mots de l'obsolescence
+
+| Terme | Définition | Que faire |
+|---|---|---|
+| **Cassé** | Une attaque pratique existe | Retirer tout de suite |
+| **Affaibli** | Attaque plus rapide que prévu, encore coûteuse | Planifier le retrait |
+| **Déprécié** | Encore permis, mais un texte annonce sa fin | Ne plus l'employer dans du neuf |
+| **Interdit** | Un texte l'exclut | Non-conformité |
+| **Hérité** (*legacy*) | Conservé pour relire l'ancien | Lecture seule, jamais en production |
+
+**Un algorithme n'est pas « mauvais » en soi, mais pour un usage.** MD5 est cassé pour signer, et suffit pour repérer un fichier abîmé par accident. SHA-1 est à bannir des certificats. HMAC-SHA1, lui, ne dépend pas de la résistance aux collisions : en 2011, l'IETF ne voyait aucun signe que les attaques contre SHA-1 s'y étendent [S7]. Ce n'est pas une raison de le choisir dans du neuf. L'audit doit donc noter **l'algorithme et ce qu'il protège**, jamais l'algorithme seul.
+
+**Pourquoi un algorithme oublié est dangereux** : ce n'est pas ce que vous utilisez qui compte, mais ce que vous **acceptez**. Un serveur qui négocie TLS 1.3 avec tous ses clients et accepte encore SSL 3.0 a la sécurité de SSL 3.0 face à un attaquant actif ([[Attaques_celebres_et_lecons]]).
+
+### Mener l'audit, étape par étape
+
+```mermaid
+flowchart LR
+    A["1. Délimiter"] --> B["2. Collecter"]
+    B --> C["3. Classer"]
+    C --> D["4. Décider"]
+    D --> E["5. Corriger"]
+    E --> F["6. Vérifier"]
+    F --> B
+```
+
+1. **Délimiter** : quels systèmes, quelles données, quel responsable ?
+2. **Collecter**, en croisant quatre sources, car chacune a ses angles morts :
+
+| Source | Trouve | Ne voit pas |
+|---|---|---|
+| Balayage du réseau | Ce qui est **exposé** | Données stockées, services éteints |
+| Fichiers de configuration | Ce qui est **permis** | Les valeurs par défaut, non écrites |
+| Code et dépendances | Les usages internes | Les boîtes noires des fournisseurs |
+| Questions aux équipes | Les exceptions, l'historique | Ce qu'elles ont oublié |
+
+3. **Classer** chaque constat : `gravité × exposition × durée de confidentialité`. Un RC4 sur un site public passe avant un SHA-1 dans une archive interne.
+4. **Décider**, en quatre choix seulement : corriger, isoler, accepter **par écrit avec une date de fin**, ou arrêter le service.
+5. **Corriger** du plus exposé au moins exposé, avec un retour arrière prévu.
+6. **Vérifier** avec le **même** outil qu'à l'étape 2, sinon on ne peut pas comparer.
+
+> **Avant de désactiver, journaliser.** La plupart des serveurs savent noter les connexions employant un ancien algorithme. Deux semaines de journal valent mieux qu'une coupure : on découvre l'imprimante ou l'automate que personne n'avait cité.
+
+**Le CBOM** (*Cryptography Bill of Materials* [S9]) est l'inventaire qui en résulte : pour chaque usage, l'algorithme, la taille, la bibliothèque, l'emplacement de la clé et le responsable. Il devient la liste de travail de la migration post-quantique.
 
 ### Tableau de synthèse Legacy vs Robuste
 **Lecture.** La colonne « Robuste aujourd'hui » décrit la pratique courante du marché. Pour suivre l'avis de l'ANSSI du 18/12/2026, remplacez-y P-256, X25519 et Ed25519 par des courbes d'**au moins 384 bits**, et gardez RSA à 3072 bits au moins [S2]. Le classement est un avis.
@@ -95,6 +155,8 @@ sslscan cible:443
 # Modbus/TCP Security
 nmap --script ssl-enum-ciphers -p 802 automate      # hors production : un automate peut mal supporter un balayage
 ```
+
+**Lire un résultat de `testssl.sh` ou de `nmap`** : trois lignes suffisent pour trier. Les **protocoles** acceptés (tout ce qui précède TLS 1.2 est à retirer [S8]), les suites **sans PFS** (nom commençant par `TLS_RSA_`), et le **certificat** (taille, date, noms). Les notes attribuées par l'outil sont un avis de son auteur, pas une exigence.
 
 ### Windows / AD — vérifications crypto
 ```powershell
@@ -191,6 +253,37 @@ done
 
 Exercice exécuté dans un conteneur Debian le 2026-12-26.
 
+### Exercice 2 : chercher les traces dans des fichiers
+
+```bash
+cd "$(mktemp -d)"; mkdir -p etc src
+printf 'ssl_protocols TLSv1 TLSv1.2 TLSv1.3;\nssl_ciphers ECDHE+AESGCM:DES-CBC3-SHA;\n' > etc/nginx.conf
+printf 'KexAlgorithms curve25519-sha256,diffie-hellman-group1-sha1\nCiphers aes256-gcm@openssh.com\n' > etc/sshd_config
+printf 'import hashlib, random\njeton = random.getrandbits(128)\nmdp = hashlib.md5(b"secret").hexdigest()\nsomme = hashlib.md5(open("a.iso","rb").read())  # controle accidentel\n' > src/app.py
+printf 'cipher = AES.new(cle, AES.MODE_ECB)\nr = requests.get(url, verify=False)\n' > src/client.py
+printf 'ctx = ssl.create_default_context()\n' > src/propre.py
+cat > regles <<'X'
+CRITIQUE|TLSv1( |;)|TLSv1\.1|SSLv[23]|ancien protocole TLS
+CRITIQUE|DES-CBC3|RC4|NULL|EXPORT|suite faible
+CRITIQUE|MODE_ECB|mode ECB
+CRITIQUE|verify=False|verification desactivee
+CRITIQUE|group1-sha1|echange de cles de 1024 bits
+A LIRE|md5|sha1\(|hachage ancien, selon l'usage
+A LIRE|random\.(get|rand|choice)|alea non cryptographique
+X
+while IFS= read -r l; do
+  niveau=${l%%|*}; motif=${l##*|}; expr=${l#*|}; expr=${expr%|*}
+  grep -rnE "$expr" etc src | while IFS=: read -r f n t; do printf '%-8s %-20s %s\n' "$niveau" "$f:$n" "$motif"; done
+done < regles | sort
+echo "fichiers sans constat : $(for f in etc/* src/*; do grep -qE "$(sed -E 's/^[^|]*\|(.*)\|[^|]*$/\1/' regles | paste -sd'|')" $f || echo $f; done)"
+```
+
+3. Deux lignes emploient MD5. Laquelle corriger ? Pourquoi l'outil ne peut-il pas trancher ?
+4. Quels usages de la cryptographie cette recherche ne verra-t-elle jamais ?
+5. Ajoutez une règle pour repérer une clé privée oubliée dans le code.
+
+Exercice exécuté le 2026-12-30 sous Git Bash.
+
 ## Fiches liées
 - [[Tailles_de_cles_et_algorithmes]]
 - [[Fonctions_de_hachage]]
@@ -205,3 +298,6 @@ Exercice exécuté dans un conteneur Debian le 2026-12-26.
 - [S4] *RFC 8017 - PKCS #1: RSA Cryptography Specifications Version 2.2*, IETF, version Informational, 2016-11 — https://www.rfc-editor.org/rfc/rfc8017.txt
 - [S5] *Password Storage Cheat Sheet*, OWASP, version page consultée, 2026-12-26 — https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
 - [S6] *Privilege Escalation (wiki Certipy)*, Certipy, version page consultée, 2026-12-26 — https://github.com/ly4k/Certipy/wiki/06-%E2%80%90-Privilege-Escalation
+- [S7] *RFC 6194 - Security Considerations for the SHA-0 and SHA-1 Message-Digest Algorithms*, IETF, version Informational, 2011-03 — https://www.rfc-editor.org/rfc/rfc6194.txt
+- [S8] *RFC 8996 - Deprecating TLS 1.0 and TLS 1.1*, IETF, version Best Current Practice, 2021-03 — https://www.rfc-editor.org/rfc/rfc8996.txt
+- [S9] *Cryptography Bill of Materials (CBOM)*, CycloneDX, version page consultée, 2026-12-30 — https://cyclonedx.org/capabilities/cbom/

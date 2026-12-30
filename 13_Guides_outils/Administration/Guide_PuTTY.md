@@ -6,8 +6,8 @@ sous_domaine: Administration
 niveau: Essentiel
 public: technicien
 statut: Vérifiée
-version: 1.0
-date_verification: 2026-12-27
+version: 1.1
+date_verification: 2026-12-30
 sources:
   - titre: "PuTTY - Getting started (ch. 2)"
     organisme: Simon Tatham
@@ -140,6 +140,8 @@ Enregistrer d'abord ses préférences dans **Default Settings** : toute nouvelle
 | `.ppk` → OpenSSH | *Conversions › Export OpenSSH key* |
 | Clé publique pour le serveur | Copier le cadre du haut dans `~/.ssh/authorized_keys`, **sur une seule ligne** |
 
+> 🔒 **Le `.ppk` contient la clé privée** : on ne l'envoie à personne. L'administrateur du serveur reçoit seulement le **texte du cadre** de PuTTYgen (`ssh-ed25519 AAAA…`). Voir [[Guide_OpenSSH]], « Que partager, et avec qui ? ».
+
 *Save public key* produit un **autre** format, refusé par OpenSSH : c'est l'erreur la plus fréquente.
 
 ## Cas d'usage commentés
@@ -147,7 +149,7 @@ Enregistrer d'abord ses préférences dans **Default Settings** : toute nouvelle
 1. PuTTYgen : type **EdDSA, Ed25519**, puis *Generate* et bouger la souris.
 2. Commentaire : `prenom@poste-2026`.
 3. **Phrase de passe** longue, gardée dans [[Guide_KeePassXC]].
-4. *Save private key* → `.ppk`.
+4. *Save private key* → `.ppk`, à garder sur ce poste.
 5. Copier la clé publique du cadre sur le serveur.
 6. Charger la clé dans Pageant ; vérifier la connexion **avant** de couper les mots de passe sur le serveur.
 

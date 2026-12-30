@@ -49,7 +49,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-wcce/446a0fca-7f27-4436-965d-191635518466
-  - titre: "Remote Services: Distributed Component Object Model (T1021.003)"
+  - titre: "Remote Services - Distributed Component Object Model (T1021.003)"
     organisme: MITRE ATT&CK
     version: "page consultée"
     date: 2026-12-26

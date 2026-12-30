@@ -6,8 +6,8 @@ sous_domaine: Recommandations
 niveau: Renforcé
 public: technicien
 statut: Vérifiée
-version: 1.0
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "Règles et recommandations concernant le choix et le dimensionnement des mécanismes cryptographiques (ANSSI-PG-083)"
     organisme: ANSSI
@@ -19,6 +19,11 @@ sources:
     version: "avis du 2026-12-18"
     date: 2026-12-18
     url: https://web.archive.org/web/20261219141946/https://cyber.gouv.fr/actualites/courbes-elliptiques-et-transition-post-quantique/
+  - titre: "SP 800-57 Part 1 Rev. 5 - Recommendation for Key Management"
+    organisme: NIST
+    version: "Rev. 5"
+    date: 2020-05
+    url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Tailles de clés et algorithmes recommandés
@@ -41,6 +46,51 @@ sources:
 **Comment lire les deux textes ensemble ?** Le guide fixe des règles, l'avis recommande d'aller plus loin sans attendre. Un RSA 2048 reste donc admis par le guide jusqu'à fin 2030, mais il est sous la recommandation la plus récente.
 
 **Conséquence pratique** : les courbes de 256 bits très répandues (P-256, X25519, Ed25519) sont sous le seuil de 384 bits (déduction de l'auteur). Les certificats sont à migrer dès maintenant, et la transition des autorités de certification est à planifier sans attendre, car elle est longue [S2].
+
+### Que veut dire « n bits de sécurité » ?
+
+**Définition** : un mécanisme offre *n* bits de sécurité si la **meilleure attaque connue** demande environ 2ⁿ opérations [S3]. Ce n'est donc pas la longueur de la clé, mais le travail de l'attaquant.
+
+- Chaque bit ajouté **double** le travail.
+- 2¹²⁸ ≈ 3,4 × 10³⁸. À un milliard de milliards d'essais par seconde, il faudrait environ 10 000 milliards d'années.
+- Le nombre peut **baisser** du jour au lendemain, si une meilleure attaque est publiée. La longueur, elle, ne change pas.
+
+**Pourquoi 3 072 bits en RSA et 256 en courbe elliptique ?** Parce que les attaques diffèrent :
+
+| Famille | Meilleure attaque connue | Conséquence |
+|---|---|---|
+| Symétrique (AES) | Essayer toutes les clés | Sécurité = longueur |
+| Hachage, face aux collisions | Paradoxe des anniversaires | Sécurité = longueur ÷ 2 |
+| Courbe elliptique | Attaque générique, en racine carrée | Sécurité = longueur ÷ 2 |
+| RSA, Diffie-Hellman classique | Crible, bien plus rapide que l'essai de tous les facteurs | Il faut des nombres **énormes** |
+
+**Les équivalences du NIST** [S3] :
+
+| Sécurité | Symétrique | RSA, DH | Courbe elliptique | Hachage (collisions) |
+|---|---|---|---|---|
+| 112 bits | — | 2 048 | 224 à 255 | SHA-224 |
+| **128 bits** | AES-128 | **3 072** | 256 à 383 | SHA-256 |
+| **192 bits** | AES-192 | 7 680 | **384** à 511 | SHA-384 |
+| 256 bits | AES-256 | 15 360 | 512 et plus | SHA-512 |
+
+**Lecture** : passer de RSA 2 048 à 3 072 gagne 16 bits, soit 65 000 fois plus de travail. Passer à RSA 15 360 pour atteindre 256 bits serait impraticable : c'est la raison du succès des courbes.
+
+**La règle du maillon** : une connexion vaut son élément le plus faible. AES-256 avec un échange RSA 2 048 offre 112 bits, pas 256.
+
+### Et face à un ordinateur quantique ?
+
+| Famille | Effet attendu | Agrandir suffit-il ? |
+|---|---|---|
+| Symétrique, hachage | Marge réduite | **Oui** : AES-256, SHA-384 |
+| RSA, DH, courbes | Cassés, quelle que soit la taille raisonnable | **Non** : il faut changer de famille |
+
+RSA 3 072 et P-384 sont donc une mesure pour **maintenant**, et non une préparation au quantique ([[Cryptographie_post_quantique]]).
+
+### Choisir en trois questions
+
+1. **Combien de temps le secret doit-il tenir ?** Une session authentifiée une minute et un dossier médical n'ont pas le même besoin.
+2. **Peut-on changer facilement ?** Un certificat web se remplace en un jour ; une clé gravée dans un équipement restera quinze ans. Moins c'est remplaçable, plus on prend de marge.
+3. **Que supporte le plus ancien des clients ?** S'il impose une taille faible, on l'**isole**, plutôt que d'affaiblir tout le monde.
 
 ## Risques et attaques
 - Clés trop courtes pour la **durée** de protection nécessaire.
@@ -79,6 +129,48 @@ Vérifié en conteneur : l'inventaire affiche 3072, 384 et 256 bits.
 1. Quel certificat faut-il remplacer selon l'avis du 18/12/2026 ?
 2. Un certificat RSA 2048 expire en 2028. Que disent respectivement le guide et l'avis ?
 
+### Exercice 2 : voir le travail grandir
+
+```bash
+python3 - <<'P'
+import secrets, math, time
+def premier(n):                                                  # test de Miller-Rabin
+    d, r = n - 1, 0
+    while d % 2 == 0: d //= 2; r += 1
+    for _ in range(20):
+        x = pow(secrets.randbelow(n - 3) + 2, d, n)
+        if x in (1, n - 1): continue
+        for _ in range(r - 1):
+            x = x * x % n
+            if x == n - 1: break
+        else: return False
+    return True
+def tirer(b):
+    while True:
+        p = secrets.randbits(b) | 1 << (b - 1) | 1
+        if premier(p): return p
+def factoriser(n):                                               # méthode « rho » de Pollard
+    while True:
+        x = y = secrets.randbelow(n); c = secrets.randbelow(n - 1) + 1; pas = 0
+        while True:
+            x = (x * x + c) % n; y = (y * y + c) % n; y = (y * y + c) % n; pas += 1
+            g = math.gcd(x - y, n)
+            if g == n: break
+            if g > 1: return pas
+for bits in (32, 40, 48, 56, 64):
+    t = time.time(); m = sum(factoriser(tirer(bits // 2) * tirer(bits // 2)) for _ in range(12)) // 12
+    print(f"module de {bits} bits : {m:>7} étapes en moyenne, {time.time() - t:5.2f} s pour 12 clés")
+P
+cd "$(mktemp -d)"
+for t in 2048 3072 7680; do s=$(date +%s%N); openssl genpkey -quiet -algorithm RSA -pkeyopt rsa_keygen_bits:$t -out k 2>/dev/null; echo "RSA $t : clé créée en $(( ($(date +%s%N) - s) / 1000000 )) ms, signature de $((t / 8)) octets"; done
+```
+
+3. De combien le travail est-il multiplié, en moyenne, quand le module gagne 8 bits ?
+4. Pourquoi ne peut-on pas prolonger cette courbe jusqu'à 2 048 bits ? (indice : il existe une meilleure méthode pour les grands nombres)
+5. Votre plus ancien client impose RSA 2 048 : l'isolez-vous, ou attendez-vous fin 2030 ?
+
+Exercice exécuté le 2026-12-30 avec OpenSSL 3.5.5 et Python 3. Les temps varient d'une machine et d'un essai à l'autre.
+
 ## Fiches liées
 - [[Cryptographie_post_quantique]]
 - [[Cycle_de_vie_des_certificats]]
@@ -89,3 +181,4 @@ Vérifié en conteneur : l'inventaire affiche 3072, 384 et 256 bits.
 ## Sources
 - [S1] *Règles et recommandations concernant le choix et le dimensionnement des mécanismes cryptographiques (ANSSI-PG-083)*, ANSSI, version 3.00, 2026-03-20 — https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-mecanismes-crypto-3.00.pdf
 - [S2] *Courbes elliptiques et transition post-quantique (avis, copie archivée le 2026-12-19)*, ANSSI (via Internet Archive), version avis du 2026-12-18, 2026-12-18 — https://web.archive.org/web/20261219141946/https://cyber.gouv.fr/actualites/courbes-elliptiques-et-transition-post-quantique/
+- [S3] *SP 800-57 Part 1 Rev. 5 - Recommendation for Key Management*, NIST, version Rev. 5, 2020-05 — https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf

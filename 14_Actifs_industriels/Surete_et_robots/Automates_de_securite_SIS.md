@@ -24,12 +24,12 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://attack.mitre.org/techniques/T0880/
-  - titre: "CVE-2022-30313 - Honeywell Safety Manager : absence d'authentification"
+  - titre: "CVE-2022-30313 - Honeywell Safety Manager - absence d'authentification"
     organisme: MITRE
     version: "CVE"
     date: 2022-07-28
     url: https://cveawg.mitre.org/api/cve/CVE-2022-30313
-  - titre: "CVE-2018-8872 - Triconex Tricon 3008 : lecture mémoire"
+  - titre: "CVE-2018-8872 - Triconex Tricon 3008 - lecture mémoire"
     organisme: ICS-CERT
     version: "CVE"
     date: 2018-05-04

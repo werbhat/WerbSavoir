@@ -74,7 +74,7 @@ sources:
     version: "page consultée"
     date: 2017-03-14
     url: https://learn.microsoft.com/en-us/security-updates/securitybulletins/2017/ms17-010
-  - titre: "Remote Services: SMB/Windows Admin Shares (T1021.002)"
+  - titre: "Remote Services - SMB/Windows Admin Shares (T1021.002)"
     organisme: MITRE ATT&CK
     version: "page consultée"
     date: 2026-12-26

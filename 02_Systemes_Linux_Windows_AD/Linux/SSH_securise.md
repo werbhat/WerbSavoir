@@ -6,8 +6,8 @@ sous_domaine: Linux
 niveau: Essentiel
 public: technicien
 statut: Vérifiée
-version: 1.0
-date_verification: 2026-12-26
+version: 1.1
+date_verification: 2026-12-30
 sources:
   - titre: "Recommandations pour un usage sécurisé d'(Open)SSH (DAT-NT-007)"
     organisme: ANSSI
@@ -30,6 +30,8 @@ sources:
 
 ## Fonctionnement
 Le client vérifie la clé du serveur, puis l'utilisateur s'authentifie, de préférence avec une paire de clés dont la partie privée est protégée par une phrase de passe [S1].
+
+> 🔒 **On transmet uniquement le fichier `.pub`.** L'administrateur du serveur n'a jamais besoin de la clé privée ; s'il la demande ou la fournit lui-même, la procédure est mauvaise. Voir [[Guide_OpenSSH]], « Que partager, et avec qui ? ».
 
 ## Risques et attaques
 - Essais de mots de passe sur un serveur exposé (avis).

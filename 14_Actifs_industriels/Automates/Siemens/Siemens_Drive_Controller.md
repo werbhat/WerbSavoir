@@ -69,7 +69,7 @@ sources:
     version: "enregistrement CVE"
     date: 2019-08-13
     url: https://cveawg.mitre.org/api/cve/CVE-2019-10943
-  - titre: "The Race to Native Code Execution in PLCs: clés cryptographiques des S7-1200 et S7-1500"
+  - titre: "The Race to Native Code Execution in PLCs - clés cryptographiques des S7-1200 et S7-1500"
     organisme: Claroty Team82
     version: "page consultée"
     date: 2026-12-26

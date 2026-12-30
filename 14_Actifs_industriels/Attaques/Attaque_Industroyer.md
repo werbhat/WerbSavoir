@@ -9,12 +9,12 @@ statut: Vérifiée
 version: 1.0
 date_verification: 2026-12-27
 sources:
-  - titre: "Win32/Industroyer: A new threat for industrial control systems"
+  - titre: "Win32/Industroyer - A new threat for industrial control systems"
     organisme: ESET
     version: "2017"
     date: 2017-06-12
     url: https://web-assets.esetstatic.com/wls/2017/06/Win32_Industroyer.pdf
-  - titre: "Industroyer2: Industroyer reloaded"
+  - titre: "Industroyer2 - Industroyer reloaded"
     organisme: ESET (WeLiveSecurity)
     version: "page consultée"
     date: 2022-04-12

@@ -9,12 +9,12 @@ statut: Vérifiée
 version: 1.0
 date_verification: 2026-12-26
 sources:
-  - titre: "Code pénal, chapitre III : Des atteintes aux systèmes de traitement automatisé de données (art. 323-1 à 323-8), copie archivée"
+  - titre: "Code pénal, chapitre III - Des atteintes aux systèmes de traitement automatisé de données (art. 323-1 à 323-8), copie archivée"
     organisme: Légifrance (via Internet Archive)
     version: "en vigueur au 2025-12-08"
     date: 2025-12-08
     url: https://web.archive.org/web/20251208221425/https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006149839/
-  - titre: "GTFOBins : find"
+  - titre: "GTFOBins - find"
     organisme: Projet GTFOBins
     version: "consultée le 2026-12-26"
     date: 2026-12-26

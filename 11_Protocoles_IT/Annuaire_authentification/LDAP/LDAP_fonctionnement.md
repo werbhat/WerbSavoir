@@ -9,22 +9,22 @@ statut: Vérifiée
 version: 1.0
 date_verification: 2026-12-26
 sources:
-  - titre: "RFC 4511 - LDAP: The Protocol"
+  - titre: "RFC 4511 - LDAP - The Protocol"
     organisme: IETF
     version: "RFC 4511"
     date: 2006-06
     url: https://www.rfc-editor.org/rfc/rfc4511.txt
-  - titre: "RFC 4513 - LDAP: Authentication Methods and Security Mechanisms"
+  - titre: "RFC 4513 - LDAP - Authentication Methods and Security Mechanisms"
     organisme: IETF
     version: "RFC 4513"
     date: 2006-06
     url: https://www.rfc-editor.org/rfc/rfc4513.txt
-  - titre: "RFC 4514 - LDAP: String Representation of Distinguished Names"
+  - titre: "RFC 4514 - LDAP - String Representation of Distinguished Names"
     organisme: IETF
     version: "RFC 4514"
     date: 2006-06
     url: https://www.rfc-editor.org/rfc/rfc4514.txt
-  - titre: "RFC 4515 - LDAP: String Representation of Search Filters"
+  - titre: "RFC 4515 - LDAP - String Representation of Search Filters"
     organisme: IETF
     version: "RFC 4515"
     date: 2006-06

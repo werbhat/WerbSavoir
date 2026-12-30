@@ -19,7 +19,7 @@ sources:
     version: "1.0"
     date: 2022-07-18
     url: https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_securite_journalisation_systemes_microsoft_windows_environnement_active_directory.pdf
-  - titre: "imtcp: TCP Syslog Input Module"
+  - titre: "imtcp - TCP Syslog Input Module"
     organisme: rsyslog
     version: "documentation"
     date: 2026-12-26

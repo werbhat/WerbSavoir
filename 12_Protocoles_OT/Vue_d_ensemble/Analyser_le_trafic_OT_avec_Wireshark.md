@@ -29,17 +29,17 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://www.wireshark.org/docs/man-pages/tshark.html
-  - titre: "Display Filter Reference: Modbus"
+  - titre: "Display Filter Reference - Modbus"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26
     url: https://www.wireshark.org/docs/dfref/m/modbus.html
-  - titre: "Display Filter Reference: S7 Communication"
+  - titre: "Display Filter Reference - S7 Communication"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26
     url: https://www.wireshark.org/docs/dfref/s/s7comm.html
-  - titre: "Display Filter Reference: PROFINET DCP"
+  - titre: "Display Filter Reference - PROFINET DCP"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

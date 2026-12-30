@@ -14,12 +14,12 @@ sources:
     version: "brochure"
     date: 2024-11
     url: https://www.profibus.com/fileadmin/user_upload/PROFINET_Technology_The_Easy_Way_engl_Nov2024.pdf
-  - titre: "Display Filter Reference: PROFINET Real-Time"
+  - titre: "Display Filter Reference - PROFINET Real-Time"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26
     url: https://www.wireshark.org/docs/dfref/p/pn_rt.html
-  - titre: "Display Filter Reference: PROFINET DCP"
+  - titre: "Display Filter Reference - PROFINET DCP"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

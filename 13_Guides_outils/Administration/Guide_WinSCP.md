@@ -6,8 +6,8 @@ sous_domaine: Administration
 niveau: Essentiel
 public: technicien
 statut: Vérifiée
-version: 1.0
-date_verification: 2026-12-27
+version: 1.1
+date_verification: 2026-12-30
 sources:
   - titre: "WinSCP - Supported protocols"
     organisme: Projet WinSCP
@@ -155,6 +155,8 @@ Du meilleur au moins bon, d'après [S5] :
 4. Mot de passe enregistré sans protection : lisible par tout programme du poste.
 
 Pour une tâche automatique : une **clé réservée**, un compte distant limité à SFTP et à un dossier, un fichier de clé lisible par le seul compte de la tâche.
+
+> 🔒 **Le `.ppk` contient la clé privée** : ne le joignez pas au script que vous transmettez, ni au ticket de support. Le serveur distant ne reçoit que la clé publique. Voir [[Guide_OpenSSH]], « Que partager, et avec qui ? ».
 
 ### Limiter le compte côté serveur
 ```text

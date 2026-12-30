@@ -19,7 +19,7 @@ sources:
     version: "Rev. 4"
     date: 2025-07
     url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63B-4.pdf
-  - titre: "RFC 6238 - TOTP: Time-Based One-Time Password Algorithm"
+  - titre: "RFC 6238 - TOTP - Time-Based One-Time Password Algorithm"
     organisme: IETF
     version: "Informational"
     date: 2011-05

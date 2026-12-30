@@ -24,7 +24,7 @@ sources:
     version: "RFC 2595"
     date: 1999-06
     url: https://www.rfc-editor.org/rfc/rfc2595.txt
-  - titre: "RFC 8314 - Cleartext Considered Obsolete: Use of TLS for Email Submission and Access"
+  - titre: "RFC 8314 - Cleartext Considered Obsolete - Use of TLS for Email Submission and Access"
     organisme: IETF
     version: "RFC 8314"
     date: 2018-01
@@ -44,7 +44,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://attack.mitre.org/techniques/T1114/
-  - titre: "Display Filter Reference: IMAP"
+  - titre: "Display Filter Reference - IMAP"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

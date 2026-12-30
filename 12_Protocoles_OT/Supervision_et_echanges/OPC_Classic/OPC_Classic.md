@@ -24,7 +24,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/default-dynamic-port-range-tcpip-chang
-  - titre: "Industroyer2: Industroyer reloaded"
+  - titre: "Industroyer2 - Industroyer reloaded"
     organisme: ESET Research
     version: "page consultée"
     date: 2022-04-12

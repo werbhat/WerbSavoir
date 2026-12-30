@@ -6,8 +6,8 @@ sous_domaine: AD_CS
 niveau: Renforcé
 public: technicien
 statut: À vérifier
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "Certification Authority role service"
     organisme: Microsoft
@@ -39,6 +39,26 @@ sources:
     version: "avis du 2026-12-18"
     date: 2026-12-18
     url: https://web.archive.org/web/20261219141946/https://cyber.gouv.fr/actualites/courbes-elliptiques-et-transition-post-quantique/
+  - titre: "Import third-party certification authorities (CAs) into Enterprise NTAuth store"
+    organisme: Microsoft
+    version: "page"
+    date: 2026-02-12
+    url: https://learn.microsoft.com/en-us/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/import-third-party-ca-to-enterprise-ntauth-store
+  - titre: "Certification Authority Guidance"
+    organisme: Microsoft
+    version: "page"
+    date: 2016-08-31
+    url: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh831574(v=ws.11)
+  - titre: "Monitor AD CS Health with Enterprise PKI"
+    organisme: Microsoft
+    version: "page"
+    date: 2026-08-17
+    url: https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/monitor-ad-cs-health-enterprise-pki
+  - titre: "Revoke Certificates and Publish CRLs in AD CS"
+    organisme: Microsoft
+    version: "page"
+    date: 2026-08-17
+    url: https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/operate-certificate-revocation-crl-cdp
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # AD CS : architecture et installation
@@ -79,6 +99,26 @@ Pas de CRL delta sur une racine hors ligne : elle révoque trop rarement pour en
 | Équipements tiers | Pare-feu, Linux, OT | Signature de CSR externes ([[Modeles_et_inscription_automatique_AD_CS]]) |
 
 **Gain principal** : avec une AC **d'entreprise** (*Enterprise*), les modèles + l'**inscription automatique** par GPO émettent **et renouvellent** les certificats sans intervention.
+
+### Les définitions à connaître
+
+- **AD CS** (*Active Directory Certificate Services*) : rôle de Windows Server qui transforme un serveur en autorité de certification.
+- **AC autonome** (*Standalone*) : n'a pas besoin d'Active Directory. Elle ne connaît pas les modèles et, par défaut, chaque demande attend une approbation [S1]. C'est ce qu'il faut à une racine éteinte.
+- **AC d'entreprise** (*Enterprise*) : lit les modèles et les droits **dans l'annuaire** [S1]. Elle peut donc décider seule, sans personne devant l'écran.
+- **Tier 0** : ensemble des machines qui, si elles tombent, donnent le contrôle du domaine.
+- **CDP** : adresse de la liste de révocation. **AIA** : adresse du certificat de l'autorité. Les deux sont inscrites dans **chaque** certificat émis.
+
+**Où AD CS range ses informations** : sous `CN=Public Key Services,CN=Services,CN=Configuration`, dans l'annuaire. Cette partie est répliquée dans **toute la forêt** : une autorité installée dans un domaine concerne donc tous les autres. Rôle des conteneurs : [S9].
+| Conteneur | Contenu | Pourquoi il est sensible |
+|---|---|---|
+| `Certification Authorities` | Racines de confiance | Magasin de confiance des racines pour **toute la forêt** [S9] |
+| **`NTAuthCertificates`** | Autorités dont les certificats permettent de **s'authentifier** au domaine [S7] | Y ajouter une autorité lui donne le pouvoir de créer des identités |
+| `AIA` | Certificats des autorités | Construction de la chaîne |
+| `CDP` | Listes de révocation | Contrôle de la révocation |
+| `Enrollment Services` | Autorités qui délivrent | Les clients y trouvent où demander |
+| `Certificate Templates` | Modèles | Un modèle modifié vaut une porte ouverte |
+
+> **Le point à retenir** : une autorité d'entreprise s'inscrit **automatiquement** dans `NTAuthCertificates` [S7]. C'est pour cela qu'elle appartient au Tier 0 : qui tient sa clé peut fabriquer un certificat au nom de n'importe quel compte.
 
 ### Architecture recommandée
 
@@ -166,6 +206,21 @@ certutil -installcert C:\sub.crt
 Start-Service certsvc
 ```
 Puis configurer CDP et AIA comme pour la racine, **avant** la première émission. Durée courante : CRL d'une semaine, CRL delta d'un jour (avis). Avec une CRL delta, l'adresse devient `%3%8%9.crl` : `%9` ajoute le signe `+` de la CRL delta.
+
+#### Lire les codes `%3%8`, et comprendre les chiffres devant les adresses
+
+Codes et exemples de commandes : [S8].
+| Code | Remplacé par |
+|---|---|
+| `%1` | Nom DNS du serveur |
+| `%3` | Nom de l'autorité |
+| `%4` | Suffixe du certificat de l'autorité, `(1)` après un premier renouvellement |
+| `%8` | Suffixe de la liste, après un renouvellement avec nouvelle clé |
+| `%9` | Suffixe qui distingue la liste delta |
+
+Le nombre placé devant l'adresse additionne des **cases à cocher**. `1` signifie « y écrire la liste » ; `2`, « inscrire cette adresse dans les certificats émis ». Une adresse HTTP marquée `1` ne fonctionne pas : l'autorité écrit ses listes dans un dossier local, un partage ou l'annuaire [S10], pas par HTTP. Une adresse sans `2` existe, mais **aucun client ne la connaîtra**.
+
+**Ce qui circule entre les deux niveaux** : uniquement des fichiers **publics**. Vers la racine, la demande `.req` ; en retour, le certificat `.crt`, celui de la racine et sa CRL. La clé privée de l'autorité d'émission est née sur elle et n'en sort pas. **Aucun PFX ne passe sur la clé USB** : si l'on vous en demande un, la procédure est mauvaise ([[Formats_de_certificats_et_conversions]], « Que partager, et avec qui ? »).
 
 ### Installer une AC secondaire (Enterprise Subordinate)
 
@@ -301,6 +356,33 @@ Pour comprendre la mécanique sans Windows, faites d'abord l'exercice de [[Monte
 
 **À VÉRIFIER** : les commandes Windows de cette fiche n'ont pas été exécutées lors de la rédaction (aucun Windows Server de test disponible). Elles viennent de la documentation citée ou de notes de travail ; essayez-les d'abord en laboratoire.
 
+### Exercice 2 : la racine est éteinte, que se passe-t-il ?
+
+Sans Windows : deux autorités OpenSSL, et une horloge que l'on avance.
+
+```bash
+cd "$(mktemp -d)"; export MSYS_NO_PATHCONV=1; EC="-newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes"
+openssl req -x509 $EC -keyout r.key -out r.crt -days 7300 -subj "/CN=Labo Racine" 2>/dev/null
+signer() { openssl req -new $EC -keyout $1.key -out $1.csr -subj "/CN=$2" 2>/dev/null; printf "$5" > $1.ext
+  openssl x509 -req -in $1.csr -CA $3.crt -CAkey $3.key -days $4 -extfile $1.ext -out $1.crt 2>/dev/null; }
+signer e "Labo Emission" r 3650 'basicConstraints=critical,CA:TRUE,pathlen:0\nkeyUsage=critical,keyCertSign,cRLSign\n'
+signer srv srv01.labo.test e 730 'subjectAltName=DNS:srv01.labo.test\n'
+crl() { : > $1.txt; echo 01 > $1.n; printf "[ca]\ndefault_ca=d\n[d]\ndatabase=$1.txt\ncrlnumber=$1.n\ndefault_md=sha384\n" > $1.cnf
+  openssl ca -config $1.cnf -gencrl -keyfile $1.key -cert $1.crt -crlhours $2 -out $1.crl 2>/dev/null; }
+crl r $((182*24)); crl e $((7*24))
+jour() { openssl verify -crl_check_all -attime $(( $(date +%s) + $1*86400 )) -CAfile r.crt -untrusted e.crt -CRLfile r.crl -CRLfile e.crl srv.crt 2>&1 | grep -oE "OK$|error .*" | head -1; }
+echo "jour 1   : $(jour 1)"
+echo "jour 10  : $(jour 10)   <- la CRL de l'émission n'a pas été renouvelée"
+crl e $((400*24)); echo "jour 100 : $(jour 100)   (émission en service, racine éteinte)"
+echo "jour 200 : $(jour 200)   <- CRL de la racine périmée"
+```
+
+3. `at 0 depth` ou `at 1 depth` : la CRL de quelle autorité est en cause dans chaque erreur ?
+4. Combien de fois par an devez-vous rallumer la racine, avec une CRL de six mois ? Qui s'en souviendra ?
+5. Placez votre future autorité dans le tableau des conteneurs : que reçoit chaque poste ?
+
+Exercice exécuté le 2026-12-30 avec OpenSSL 3.5.5.
+
 ## Fiches liées
 - [[Modeles_et_inscription_automatique_AD_CS]]
 - [[Durcissement_AD_CS]]
@@ -315,3 +397,7 @@ Pour comprendre la mécanique sans Windows, faites d'abord l'exercice de [[Monte
 - [S4] *Configure the CDP and AIA Extensions on CA1*, Microsoft, version page, 2018-07-26 — https://learn.microsoft.com/en-us/windows-server/networking/core-network-guide/cncg/server-certs/configure-the-cdp-and-aia-extensions-on-ca1
 - [S5] *Install-AdcsCertificationAuthority*, Microsoft, version page, 2025-05-14 — https://learn.microsoft.com/en-us/powershell/module/adcsdeployment/install-adcscertificationauthority?view=windowsserver2025-ps
 - [S6] *Courbes elliptiques et transition post-quantique (avis, copie archivée le 2026-12-19)*, ANSSI (via Internet Archive), version avis du 2026-12-18, 2026-12-18 — https://web.archive.org/web/20261219141946/https://cyber.gouv.fr/actualites/courbes-elliptiques-et-transition-post-quantique/
+- [S7] *Import third-party certification authorities (CAs) into Enterprise NTAuth store*, Microsoft, version page, 2026-02-12 — https://learn.microsoft.com/en-us/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/import-third-party-ca-to-enterprise-ntauth-store
+- [S8] *Certification Authority Guidance*, Microsoft, version page, 2016-08-31 — https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh831574(v=ws.11)
+- [S9] *Monitor AD CS Health with Enterprise PKI*, Microsoft, version page, 2026-08-17 — https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/monitor-ad-cs-health-enterprise-pki
+- [S10] *Revoke Certificates and Publish CRLs in AD CS*, Microsoft, version page, 2026-08-17 — https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/operate-certificate-revocation-crl-cdp

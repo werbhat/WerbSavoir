@@ -44,7 +44,7 @@ sources:
     version: "page consultée"
     date: 2017-03-14
     url: https://learn.microsoft.com/en-us/security-updates/securitybulletins/2017/ms17-010
-  - titre: "Display Filter Reference: SMB2"
+  - titre: "Display Filter Reference - SMB2"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

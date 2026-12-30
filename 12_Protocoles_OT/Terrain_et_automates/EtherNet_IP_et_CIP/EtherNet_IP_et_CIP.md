@@ -19,12 +19,12 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.csv
-  - titre: "Display Filter Reference: EtherNet/IP"
+  - titre: "Display Filter Reference - EtherNet/IP"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26
     url: https://www.wireshark.org/docs/dfref/e/enip.html
-  - titre: "Display Filter Reference: Common Industrial Protocol"
+  - titre: "Display Filter Reference - Common Industrial Protocol"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

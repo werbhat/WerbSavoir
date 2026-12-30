@@ -29,7 +29,7 @@ sources:
     version: "1.6.3"
     date: 2026-12-26
     url: https://github.com/mz-automation/libiec61850/blob/v1.6/README.md
-  - titre: "Industroyer2: Industroyer reloaded"
+  - titre: "Industroyer2 - Industroyer reloaded"
     organisme: ESET Research
     version: "page consultée"
     date: 2022-04-12
@@ -39,7 +39,7 @@ sources:
     version: "v20"
     date: 2026-12-26
     url: https://attack.mitre.org/software/S0604/
-  - titre: "Display Filter Reference: GOOSE"
+  - titre: "Display Filter Reference - GOOSE"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

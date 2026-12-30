@@ -19,7 +19,7 @@ sources:
     version: "Enterprise, consultée le 2026-12-26"
     date: 2026-05-12
     url: https://attack.mitre.org/techniques/T1190/
-  - titre: "Code pénal, chapitre III : Des atteintes aux systèmes de traitement automatisé de données (art. 323-1 à 323-8), copie archivée"
+  - titre: "Code pénal, chapitre III - Des atteintes aux systèmes de traitement automatisé de données (art. 323-1 à 323-8), copie archivée"
     organisme: Légifrance (via Internet Archive)
     version: "en vigueur au 2025-12-08"
     date: 2025-12-08

@@ -34,7 +34,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/jea/overview
-  - titre: "Remote Services: Windows Remote Management (T1021.006)"
+  - titre: "Remote Services - Windows Remote Management (T1021.006)"
     organisme: MITRE ATT&CK
     version: "page consultée"
     date: 2026-12-26

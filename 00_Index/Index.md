@@ -21,9 +21,9 @@ date_verification: 2026-12-26
 | Identités et accès | 8 | 8 | 0 |
 | Sécurité web et API | 8 | 8 | 0 |
 | Défense, détection et forensique | 15 | 15 | 0 |
-| Sécurité offensive (laboratoire) | 7 | 7 | 0 |
+| Sécurité offensive (laboratoire) | 8 | 8 | 0 |
 | Cloud, conteneurs et VM | 15 | 15 | 0 |
-| Cryptographie et PKI | 41 | 30 | 11 |
+| Cryptographie et PKI | 41 | 29 | 12 |
 | Gouvernance et risques | 9 | 8 | 1 |
 | Protocoles IT | 33 | 33 | 0 |
 | Protocoles OT | 26 | 25 | 1 |
@@ -34,7 +34,7 @@ date_verification: 2026-12-26
 | Mobiles | 5 | 5 | 0 |
 | Sécurité physique | 5 | 5 | 0 |
 
-**Total : 395 fiches de contenu** (hors Index, Niveaux_et_statuts et Plan_du_recueil), dont 310 vérifiées et 85 à vérifier.
+**Total : 396 fiches de contenu** (hors Index, Niveaux_et_statuts et Plan_du_recueil), dont 310 vérifiées et 86 à vérifier.
 
 ## Points « À VÉRIFIER »
 | Fiches | Ce qui manque |
@@ -82,6 +82,7 @@ date_verification: 2026-12-26
 | [[Catalogue_Comptes_et_sessions]] | Commandes marquées ° (création de comptes sous Windows, domaine) non exécutées |
 | [[Catalogue_Fichiers_disques_droits]] | Commandes marquées ° (partitions, formatage, `Set-Acl`, restauration de droits) non exécutées |
 | [[Catalogue_Systeme_et_processus]] | Commandes marquées ° (arrêt par nom, priorité, redémarrage, `sudo` Windows) non exécutées |
+| [[Modes_de_chiffrement_et_AEAD]] | Place d'Encrypt-then-MAC dans l'ISO/IEC 19772 (norme payante, non lue) |
 | [[Ports_des_systemes_industriels]] | Ports FL-net et ROC Plus, et ports de constructeurs issus d'une liste de 2011 (ABB, Foxboro, Iconics, OSIsoft, Siemens Spectrum Power TG, SNC, Telvent) |
 | [[Siemens_S7_300]] · [[Siemens_S7_400]] | Port de débogage JTAG |
 | [[Siemens_S7_1200]] | Processeur, JTAG, envoi Syslog en G1 |

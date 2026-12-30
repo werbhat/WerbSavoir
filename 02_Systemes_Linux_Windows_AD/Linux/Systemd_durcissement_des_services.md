@@ -39,12 +39,12 @@ sources:
     version: "consultée le 2026-12-27"
     date: 2026-12-27
     url: https://man7.org/linux/man-pages/man5/systemd.exec.5.html
-  - titre: "Create or Modify System Process: Systemd Service (T1543.002)"
+  - titre: "Create or Modify System Process - Systemd Service (T1543.002)"
     organisme: MITRE ATT&CK
     version: "1.6"
     date: 2026-05-12
     url: https://attack.mitre.org/techniques/T1543/002/
-  - titre: "Scheduled Task/Job: Systemd Timers (T1053.006)"
+  - titre: "Scheduled Task/Job - Systemd Timers (T1053.006)"
     organisme: MITRE ATT&CK
     version: "1.3"
     date: 2025-10-24

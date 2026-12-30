@@ -19,7 +19,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://d-nb.info/1255182679/34
-  - titre: "Display Filter Reference: PROFINET DCP"
+  - titre: "Display Filter Reference - PROFINET DCP"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

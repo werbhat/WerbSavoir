@@ -19,7 +19,7 @@ sources:
     version: "Rev. 2"
     date: 2023-05
     url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-124r2.pdf
-  - titre: "Android Enterprise : Overview"
+  - titre: "Android Enterprise - Overview"
     organisme: Google
     version: "page du 2025-08-28"
     date: 2025-08-28
@@ -54,7 +54,7 @@ sources:
     version: "consultée le 2026-12-27"
     date: 2026-12-27
     url: https://learn.microsoft.com/en-us/mem/intune/apps/app-protection-policy
-  - titre: "BYOD : quelles sont les bonnes pratiques ?"
+  - titre: "BYOD - quelles sont les bonnes pratiques ?"
     organisme: CNIL
     version: "consultée le 2026-12-27"
     date: 2026-12-27
@@ -64,12 +64,12 @@ sources:
     version: "édition 2024"
     date: 2024-03
     url: https://www.cnil.fr/sites/default/files/2024-03/cnil_guide_securite_personnelle_2024.pdf
-  - titre: "Android Management API : enterprises.policies"
+  - titre: "Android Management API - enterprises.policies"
     organisme: Google
     version: "consultée le 2026-12-27"
     date: 2026-12-27
     url: https://developers.google.com/android/management/reference/rest/v1/enterprises.policies
-  - titre: "Android Management API : PasswordRequirements"
+  - titre: "Android Management API - PasswordRequirements"
     organisme: Google
     version: "consultée le 2026-12-27"
     date: 2026-12-27

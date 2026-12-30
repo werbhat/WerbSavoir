@@ -24,7 +24,7 @@ sources:
     version: "page consultée"
     date: 2026-01-13
     url: https://support.microsoft.com/en-us/topic/how-to-manage-kerberos-kdc-usage-of-rc4-for-service-account-ticket-issuance-changes-related-to-cve-2026-20833-1ebcda33-720a-4da8-93c1-b0496e1910dc
-  - titre: "Advancing Windows security: Disabling NTLM by default"
+  - titre: "Advancing Windows security - Disabling NTLM by default"
     organisme: Microsoft
     version: "page consultée"
     date: 2026-01-29
@@ -39,7 +39,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/configure-rpc-dynamic-port-allocation-with-firewalls
-  - titre: "Remote Services: Distributed Component Object Model (T1021.003)"
+  - titre: "Remote Services - Distributed Component Object Model (T1021.003)"
     organisme: MITRE ATT&CK
     version: "page consultée"
     date: 2026-12-26

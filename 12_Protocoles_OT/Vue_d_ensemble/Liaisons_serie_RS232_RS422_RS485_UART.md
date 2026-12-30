@@ -29,7 +29,7 @@ sources:
     version: "V1.02"
     date: 2006-12-20
     url: https://www.modbus.org/file/secure/modbusoverserial.pdf
-  - titre: "Unauthorized Message: Command Message (T1692.001)"
+  - titre: "Unauthorized Message - Command Message (T1692.001)"
     organisme: MITRE ATT&CK for ICS
     version: "v20"
     date: 2026-10-13

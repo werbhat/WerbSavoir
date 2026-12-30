@@ -64,7 +64,7 @@ sources:
     version: "page du 2026-11-04"
     date: 2026-11-04
     url: https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-phishing
-  - titre: "4625(F): An account failed to log on"
+  - titre: "4625(F) - An account failed to log on"
     organisme: Microsoft
     version: "page du 2026-03-29"
     date: 2026-03-29

@@ -39,7 +39,7 @@ sources:
     version: "2.0"
     date: 2025-11-27
     url: https://messervices.cyber.gouv.fr/documents-guides/Guide_Systemes_industriels__Mesures_detaillees_v2.pdf
-  - titre: "Case Study: Triton Malware Attack Against Petro Rabigh"
+  - titre: "Case Study - Triton Malware Attack Against Petro Rabigh"
     organisme: Idaho National Laboratory (programme CyOTE)
     version: "30 juin 2022"
     date: 2022-06-30

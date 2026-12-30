@@ -19,12 +19,12 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.csv
-  - titre: "Display Filter Reference: HART_IP Protocol"
+  - titre: "Display Filter Reference - HART_IP Protocol"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26
     url: https://www.wireshark.org/docs/dfref/h/hart_ip.html
-  - titre: "Display Filter Reference: OMRON FINS Protocol"
+  - titre: "Display Filter Reference - OMRON FINS Protocol"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26

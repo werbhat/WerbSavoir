@@ -6,8 +6,8 @@ sous_domaine: PKI
 niveau: Renforcé
 public: technicien
 statut: À vérifier
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "Baseline Requirements for the Issuance and Management of Publicly-Trusted TLS Server Certificates"
     organisme: CA/Browser Forum
@@ -79,6 +79,20 @@ flowchart LR
 
 > **Principe fondamental** : on envoie **la CSR (clé publique)** à la CA, **jamais la clé privée**. Si un fournisseur génère votre clé privée et vous l'envoie par mail, vous avez déjà perdu une partie de la sécurité.
 
+#### Chaque étape, avec ce qui peut mal tourner
+
+| Étape | Ce qui se passe vraiment | Erreur classique |
+|---|---|---|
+| **1. Générer** | Tirage aléatoire de la clé privée, sur la machine qui l'emploiera | Créer la clé sur son poste, puis la copier par courriel |
+| **2. Demander** | La CSR porte le nom et la clé **publique** | Oublier un nom dans le SAN |
+| **3. Valider** | On prouve que le demandeur contrôle le nom | Validation automatique sans regarder |
+| **4. Signer** | L'AC fixe durée, usages, numéro de série | Recopier les extensions demandées |
+| **5. Installer** | Certificat + intermédiaires + clé, puis **rechargement** du service | Remplacer le fichier sans recharger : l'ancien reste en mémoire |
+| **6. Superviser** | On interroge le **service**, pas le fichier | Surveiller le disque, et rater l'oubli de rechargement |
+| **7. Renouveler ou révoquer** | Nouvelle clé, ou retrait anticipé | Attendre le dernier jour |
+
+**DCV** (*Domain Control Validation*) : preuve que l'on contrôle le nom, en publiant une valeur imposée par l'AC dans une page web ou dans le DNS ([[Automatisation_ACME]]). La « durée de réutilisation » est le temps pendant lequel l'AC peut se contenter de la preuve précédente.
+
 ### Durées de vie possibles pour une PKI privée (avis)
 
 | Certificat | Validité | Remarque |
@@ -90,6 +104,20 @@ flowchart LR
 | Code signing interne | 1 an + **horodatage** | |
 | OCSP responder | 7–30 jours | |
 | TSA | 5–10 ans | Clé en HSM |
+
+**Comment choisir une durée ?** Deux forces s'opposent :
+- **plus court** : une clé volée sert moins longtemps, la révocation compte moins, les erreurs disparaissent plus vite ;
+- **plus long** : moins d'opérations, donc moins de pannes **si elles sont manuelles**.
+
+L'automatisation supprime le second argument. Une règle simple en découle : **la durée peut être courte dès que personne n'a besoin d'intervenir**.
+
+**La règle d'emboîtement** : un certificat ne sert plus après la fin de **son émetteur**, même si sa propre date est plus lointaine. Une AC qui expire dans un an ne peut utilement émettre que pour un an, car chaque certificat de la chaîne doit être valide au moment du contrôle [S3]. C'est ce qui oblige à renouveler l'AC **à mi-vie** :
+
+```text
+AC d'émission (10 ans)  ├──────────── émet ────────────┤── ne fait plus que des CRL ──┤
+Certificats de 5 ans                                   ├──────── le dernier émis ─────┤
+Nouvelle AC                                            ├──────────── émet ───────────►
+```
 
 ### Pourquoi et comment automatiser
 
@@ -103,6 +131,24 @@ flowchart LR
     DEP --> MON["5. Supervision<br/>alertes J-14/J-7/J-3"]
     MON --> INV
 ```
+
+**Le calcul qui convainc.** En renouvelant aux deux tiers de la durée, comme le fait l'exercice 2 :
+
+| Durée maximale | Renouvellement tous les… | Opérations par an et par certificat | Pour 200 certificats |
+|---|---|---|---|
+| 398 jours | 265 jours | 1,4 | 275 |
+| 200 jours | 133 jours | 2,7 | 549 |
+| 100 jours | 66 jours | 5,5 | 1 106 |
+| 47 jours | 31 jours | 11,8 | 2 355 |
+
+À 20 minutes par renouvellement manuel, 2 355 opérations représentent 785 heures, soit près d'un demi-poste, pour une tâche où chaque oubli est une panne.
+
+**Les cinq étapes de l'automatisation, définies** :
+1. **Inventaire** : on n'automatise que ce que l'on connaît. Croiser au moins deux sources, par exemple un balayage du réseau et les journaux de l'AC.
+2. **Propriétaire** : une **équipe**, pas une personne, joignable par une adresse commune.
+3. **Émission** : un programme demande et reçoit, sans secret partagé avec l'AC.
+4. **Déploiement** : écrire dans un fichier temporaire, contrôler, remplacer d'un coup, recharger.
+5. **Supervision** : elle doit être **indépendante** de l'automate. S'il tombe en panne, c'est elle qui prévient.
 
 #### Contrôles rapides d'expiration
 ```bash
@@ -140,6 +186,16 @@ flowchart LR
 | **Révocation** | — | — | Clé compromise, départ, erreur, service retiré |
 
 > **Règle** : un nouveau certificat = **une nouvelle clé**. Réutiliser la clé prolonge indéfiniment l'exposition d'une clé potentiellement copiée.
+
+**Renouveler n'est pas prolonger.** On ne change jamais la date d'un certificat existant : la signature porterait sur un autre contenu. On émet toujours un **nouveau** certificat, avec un nouveau numéro de série. L'ancien reste valable jusqu'à sa date ou sa révocation.
+
+**Comment savoir si la clé a changé ?** Comparez l'empreinte de la clé publique, et non celle du certificat :
+
+```bash
+openssl x509 -in web.crt -noout -pubkey | openssl pkey -pubin -outform DER | openssl dgst -sha256
+```
+
+Empreinte identique dans l'ancien et le nouveau : la clé a été **réutilisée**.
 
 #### Qui fait quoi, à quelle fréquence
 
@@ -277,6 +333,17 @@ curl -s http://pki.exemple.lan/CertEnroll/Exemple-Issuing-CA.crl | openssl crl -
 - **Wazuh** : règle sur les événements AD CS 4887 (certificat délivré) et 4899 (modèle modifié) [S6], et sur un script d'expiration.
 - **Alerter aussi sur les CRL** (`nextUpdate` à moins de 7 jours) et sur les **certificats d'AC**.
 
+#### Quand alerter, et qui
+
+| Reste | Avec automatisation | Sans automatisation |
+|---|---|---|
+| Un tiers de la durée | L'automate renouvelle, en silence | Ticket à l'équipe propriétaire |
+| La moitié de ce tiers | **Alerte** : l'automate a échoué plusieurs fois | Rappel, et responsable en copie |
+| 7 jours | Incident | Incident |
+| 0 | Panne : procédure d'urgence | Panne |
+
+> **Le piège des seuils fixes** : « alerter à 30 jours » n'a plus de sens pour un certificat de 47 jours, qui serait en alerte les deux tiers de sa vie, ni pour un certificat de 24 heures. Exprimez les seuils en **fraction** de la durée.
+
 ### Calendrier d'exploitation (runbook)
 
 | Fréquence | Tâche | Windows | Linux |
@@ -334,6 +401,27 @@ openssl x509 -in s.crt -noout -checkend 864000; echo "code $?"   # 1 = expire da
 6. **Linux** : mini-PKI OpenSSL + répondeur `openssl ocsp` + nginx avec stapling ; révoquez et observez `revoked`.
 7. **FreeIPA** : `ipa-getcert request` avec une durée courte (profil dédié) et observez le renouvellement par certmonger.
 8. **OPC UA** : serveur et client de test (ex. open62541 ou Prosys), PKI interne, liste de confiance avec CRL ; supprimez la CRL et observez le refus.
+
+### Exercice 2 : la charge, et la clé réutilisée
+
+```bash
+python3 - <<'P'
+for duree in (398, 200, 100, 47):
+    pas = duree * 2 // 3
+    print(f"{duree:>3} jours : tous les {pas} jours, {365 / pas:4.1f} fois par an, {round(200 * 365 / pas)} pour 200 certificats")
+P
+cd "$(mktemp -d)"; empreinte() { openssl x509 -in $1 -noout -pubkey | openssl pkey -pubin -outform DER | openssl dgst -sha256 | cut -d' ' -f2 | cut -c1-16; }
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes -keyout a.key -out a.crt -days 7 -subj "/CN=srv.lab" 2>/dev/null
+openssl req -x509 -key a.key -out b.crt -days 7 -subj "/CN=srv.lab"                                                     # renouvelé, même clé
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes -keyout c.key -out c.crt -days 7 -subj "/CN=srv.lab" 2>/dev/null
+for f in a b c; do echo "$f : série $(openssl x509 -in $f.crt -noout -serial | cut -c8-15)…  clé $(empreinte $f.crt)…"; done
+```
+
+3. Lequel des deux renouvellements protège si la première clé a été copiée ?
+4. Refaites le calcul avec le nombre de certificats de votre parc.
+5. Votre supervision lit-elle le fichier, ou interroge-t-elle le service ?
+
+Exercice exécuté le 2026-12-30 avec OpenSSL 3.5.5 et Python 3.
 
 ## Fiches liées
 - [[PKI_infrastructure_de_gestion_de_cles]]

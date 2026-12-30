@@ -6,8 +6,8 @@ sous_domaine: Recommandations
 niveau: Renforcé
 public: expert
 statut: Vérifiée
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "FIPS 203 - Module-Lattice-Based Key-Encapsulation Mechanism Standard"
     organisme: NIST
@@ -59,7 +59,7 @@ sources:
     version: "arXiv quant-ph/9605043"
     date: 1996-05
     url: https://arxiv.org/abs/quant-ph/9605043
-  - titre: "Cybersecurity in an era with quantum computers: will we be ready? (ePrint 2015/1075)"
+  - titre: "Cybersecurity in an era with quantum computers - will we be ready? (ePrint 2015/1075)"
     organisme: M. Mosca
     version: "ePrint"
     date: 2015
@@ -109,6 +109,16 @@ sources:
     version: "projet public initial"
     date: 2024-11
     url: https://nvlpubs.nist.gov/nistpubs/ir/2024/NIST.IR.8547.ipd.pdf
+  - titre: "Post-Quantum Cryptography - FAQs"
+    organisme: NIST
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://csrc.nist.gov/projects/post-quantum-cryptography/faqs
+  - titre: "tldr.fail"
+    organisme: tldr.fail
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://tldr.fail/
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Cryptographie post-quantique : où en est-on
@@ -139,6 +149,28 @@ L'**hybridation** combine un mécanisme classique et un mécanisme post-quantiqu
 
 **Crypto-agilité** : pouvoir changer vite, et de façon sûre, une taille de clé ou un algorithme entier, y compris un algorithme inconnu au moment du déploiement [S5].
 
+### Les définitions à connaître
+
+- **Cryptographie post-quantique** : algorithmes qui tournent sur nos ordinateurs **actuels**, et dont on pense qu'un ordinateur quantique ne les casserait pas. À ne pas confondre avec la **distribution quantique de clés** (*QKD*), qui exige une liaison optique spéciale.
+- **Ordinateur quantique** : machine qui calcule avec des *qubits*. Il n'est pas « plus rapide pour tout » : il l'est pour **quelques** problèmes, dont malheureusement ceux de RSA et des courbes.
+- **Réseau euclidien** (*lattice*) : grille régulière de points, en des centaines de dimensions. Trouver le point de la grille le plus proche d'un point donné y devient très difficile.
+- **LWE** (*Learning With Errors*) : retrouver un secret à partir d'équations **légèrement fausses**. Sans erreurs, c'est un exercice de lycée. Avec de petites erreurs aléatoires, plus aucune méthode rapide n'est connue.
+- **KEM** (*Key Encapsulation Mechanism*) : mécanisme en trois opérations, qui remplace l'échange Diffie-Hellman.
+
+```mermaid
+sequenceDiagram
+    participant A as Alice
+    participant B as Bob
+    Note over A: KeyGen : clé publique, clé privée
+    A->>B: Clé publique (1 184 octets)
+    Note over B: Encaps : crée un secret et son « colis »
+    B->>A: Colis chiffré (1 088 octets)
+    Note over A: Decaps : ouvre le colis avec la clé privée
+    Note over A,B: Même secret de 32 octets
+```
+
+**La différence avec Diffie-Hellman** : ici, seul Bob choisit l'aléa du secret, et il a **besoin de la clé d'Alice avant** de répondre. Les protocoles où les deux envoient leur valeur en même temps doivent donc être adaptés.
+
 ### La cryptographie post-quantique
 
 #### La menace
@@ -149,6 +181,21 @@ Un ordinateur quantique **suffisamment grand** (CRQC, *Cryptographically Relevan
 |---|---|---|
 | **Shor** [S9] | Factorise et résout le logarithme discret en temps polynomial | **RSA, DH, ECDH, ECDSA, EdDSA : cassés** |
 | **Grover** [S10] | Accélère la recherche exhaustive (racine carrée) | AES-128 → ≈ 64 bits *théoriques* ; **AES-256 reste sûr**. Hachage : préférer SHA-384/512 pour les marges longues. |
+
+**Comment Shor casse RSA, sans les mathématiques** : la suite des puissances `g, g², g³…` modulo `N` finit par se **répéter**. La longueur de cette période livre les facteurs de `N`. Un ordinateur classique devrait parcourir la suite, trop longue. L'ordinateur quantique fait interférer toutes les positions à la fois, et la période ressort, comme une note dans un accord.
+
+**Pourquoi Grover inquiète moins** : il réduit 2¹²⁸ essais à 2⁶⁴ étapes, mais ces étapes doivent s'enchaîner **l'une après l'autre** sur une machine quantique, et se partagent mal entre plusieurs machines. Le NIST juge même probable que Grover n'apporte aucun avantage pour une attaque qui doit aboutir en quelques années, voire en quelques décennies [S21]. Par prudence, doubler la taille de clé suffit à retrouver la marge.
+
+**L'inégalité de Mosca, avec des nombres** :
+
+| Donnée | Doit rester secrète | Migration | Total | Si un CRQC arrivait dans 12 ans |
+|---|---|---|---|---|
+| Session de paiement | 0 an | 4 ans | 4 | Il reste du temps |
+| Contrat commercial | 5 ans | 4 ans | 9 | Il reste du temps |
+| **Dossier médical** | 30 ans | 4 ans | **34** | **Déjà trop tard** pour ce qui circule aujourd'hui |
+| Micrologiciel d'automate | Signature à vérifier 20 ans | 5 ans | 25 | Déjà en retard |
+
+*Le délai de 12 ans est une hypothèse de calcul, pas une prévision : personne ne connaît cette date.*
 
 **Pourquoi agir maintenant ?**
 - **Harvest now, decrypt later** : du trafic chiffré enregistré aujourd'hui pourra être déchiffré plus tard → urgent pour les données à **longue durée de confidentialité** (santé, défense, secrets industriels, données OT de conception).
@@ -168,12 +215,37 @@ Un ordinateur quantique **suffisamment grand** (CRQC, *Cryptographically Relevan
 
 > Comparaison : une clé publique X25519 fait **32 octets**, une clé ML-KEM-768 **1 184 octets** → impact sur les protocoles contraints (radio, bus de terrain, cartes).
 
+**Que choisir entre ces normes ?**
+
+| Besoin | Choix | Raison |
+|---|---|---|
+| Établir une clé (TLS, SSH, VPN) | **ML-KEM**, en hybride | Rapide, tailles raisonnables |
+| Signer au quotidien | **ML-DSA** | Bon compromis |
+| Signer un micrologiciel pour vingt ans | **SLH-DSA**, ou LMS et XMSS | Ne repose que sur le hachage, mieux connu |
+| Contrainte de taille forte | FN-DSA, quand il sera normalisé | Signature courte, mise en œuvre délicate |
+
+Les nombres du nom indiquent la taille : ML-KEM-512, 768 et 1024 visent des niveaux comparables à AES-128, 192 et 256 [S1].
+
+**L'effet concret des tailles** : une chaîne de deux certificats ML-DSA-65 pèse plus de 10 Ko de signatures et de clés, contre moins de 1 Ko en ECDSA. L'échange TLS demande alors plus de paquets, et des serveurs mal programmés, récents ou non, rejettent un `ClientHello` devenu trop grand pour **un** paquet, parce qu'ils ne lisent qu'une fois [S22]. C'est la première panne à chercher lors d'un essai.
+
 #### La stratégie hybride
 
 L'ANSSI recommande de **combiner** [S5] un algorithme classique **et** un algorithme post-quantique : la session reste sûre si **l'un des deux** tient.
 - TLS : **X25519MLKEM768**, présent dans Firefox depuis la version 132 [S15], dans Chrome [S16] et chez Cloudflare [S17].
 - SSH : **mlkem768x25519-sha256**, choisi par défaut par les versions récentes d'OpenSSH [S18].
 - Signal : **PQXDH** [S19].
+
+**Comment on combine** : les deux secrets sont mis bout à bout, puis passés **ensemble** dans la dérivation de clés.
+
+```text
+clé = HKDF( secret_MLKEM ‖ secret_X25519 , transcription )
+```
+
+**L'ordre est fixé par la norme, groupe par groupe** : ML-KEM d'abord pour X25519MLKEM768, mais la courbe d'abord pour SecP256r1MLKEM768 et SecP384r1MLKEM1024 [S6]. Un programme qui inverse les deux obtient une autre clé, et la connexion échoue. SSH place ML-KEM en premier et **hache** l'ensemble avant de dériver les clés [S7].
+
+Pour retrouver la clé, l'attaquant doit connaître **les deux** entrées. Si ML-KEM se révèle faible demain, X25519 tient encore face aux ordinateurs classiques ; si un ordinateur quantique arrive, ML-KEM tient. On ne perd rien par rapport à aujourd'hui, à quelques octets près.
+
+**L'erreur à éviter** : chiffrer deux fois, ou signer deux fois, sans **lier** les deux. Si le vérificateur accepte l'une **ou** l'autre des signatures, la sécurité est celle de la plus faible.
 
 #### Calendrier indicatif
 
@@ -228,6 +300,50 @@ Vérifié en conteneur : les deux groupes hybrides sont négociés, et le client
 1. Pourquoi un serveur public ne peut-il pas encore refuser tous les clients classiques ?
 2. Listez trois systèmes dont les données doivent rester secrètes plus de dix ans.
 
+### Exercice 2 : un KEM réel, et l'idée de LWE à la main
+
+```bash
+cd "$(mktemp -d)"
+openssl genpkey -algorithm ML-KEM-768 -out a.key; openssl pkey -in a.key -pubout -out a.pub
+openssl pkeyutl -encap -inkey a.pub -pubin -secret s_bob -out colis            # Bob : seule la clé publique
+openssl pkeyutl -decap -inkey a.key -in colis -secret s_alice                  # Alice : sa clé privée
+echo "clé publique $(openssl pkey -pubin -in a.pub -outform DER | tail -c 1184 | wc -c) o, colis $(wc -c < colis) o, secret $(wc -c < s_bob) o"
+cmp s_bob s_alice && echo "secrets identiques"
+python3 - <<'P'
+import secrets
+q, n, m = 3329, 8, 40                                         # q est celui de ML-KEM ; n est minuscule, donc cassable
+R = secrets.SystemRandom(); dot = lambda u, v: sum(a * b for a, b in zip(u, v)) % q
+s = [R.randrange(q) for _ in range(n)]                        # clé privée
+A = [[R.randrange(q) for _ in range(n)] for _ in range(m)]
+b = [(dot(l, s) + R.choice((-1, 0, 1))) % q for l in A]       # équations légèrement fausses = clé publique
+def chiffrer(bit):
+    choix = [i for i in range(m) if R.random() < .5]          # somme de quelques lignes publiques
+    return [sum(A[i][j] for i in choix) % q for j in range(n)], (sum(b[i] for i in choix) + bit * (q // 2)) % q
+def dechiffrer(u, v):
+    d = (v - dot(u, s)) % q                                   # il reste « petite erreur » ou « q/2 + petite erreur »
+    return int(q // 4 < d < 3 * q // 4)
+bits = [R.randrange(2) for _ in range(1000)]
+print("bits bien déchiffrés :", sum(dechiffrer(*chiffrer(x)) == x for x in bits), "/ 1000")
+# Sans les erreurs, un simple pivot de Gauss retrouve la clé privée
+def gauss(M, y):
+    L = [l[:] + [v] for l, v in zip(M, y)]
+    for c in range(n):
+        k = next((i for i in range(c, len(L)) if L[i][c]), None)
+        L[c], L[k] = L[k], L[c]; inv = pow(L[c][c], -1, q); L[c] = [x * inv % q for x in L[c]]
+        for i in range(len(L)):
+            if i != c and L[i][c]: f = L[i][c]; L[i] = [(x - f * y) % q for x, y in zip(L[i], L[c])]
+    return [L[i][n] for i in range(n)]
+print("clé retrouvée, équations exactes  :", gauss(A, [dot(l, s) for l in A]) == s)
+print("clé retrouvée, équations bruitées :", gauss(A, b) == s)
+P
+```
+
+3. Pourquoi les petites erreurs n'empêchent-elles pas Alice de lire, alors qu'elles bloquent l'attaquant ?
+4. Que se passerait-il si l'on additionnait trop de lignes, et donc trop d'erreurs ?
+5. Remplissez le tableau de Mosca avec trois de vos données.
+
+Exercice exécuté le 2026-12-30 avec OpenSSL 3.5.5 et Python 3. Ce LWE à 8 dimensions se casse par force brute sur les erreurs : il sert à comprendre, jamais à protéger.
+
 ## Fiches liées
 - [[Tailles_de_cles_et_algorithmes]]
 - [[VPN_IPsec]]
@@ -255,3 +371,5 @@ Vérifié en conteneur : les deux groupes hybrides sont négociés, et le client
 - [S18] *OpenSSH Release Notes*, OpenBSD, version page consultée, 2026-12-26 — https://www.openssh.com/releasenotes.html
 - [S19] *The PQXDH Key Agreement Protocol*, Signal, version page consultée, 2026-12-26 — https://signal.org/docs/specifications/pqxdh/
 - [S20] *IR 8547 (projet) - Transition to Post-Quantum Cryptography Standards*, NIST, version projet public initial, 2024-11 — https://nvlpubs.nist.gov/nistpubs/ir/2024/NIST.IR.8547.ipd.pdf
+- [S21] *Post-Quantum Cryptography - FAQs*, NIST, version page consultée, 2026-12-30 — https://csrc.nist.gov/projects/post-quantum-cryptography/faqs
+- [S22] *tldr.fail*, tldr.fail, version page consultée, 2026-12-30 — https://tldr.fail/

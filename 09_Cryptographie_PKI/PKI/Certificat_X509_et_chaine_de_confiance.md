@@ -6,8 +6,8 @@ sous_domaine: PKI
 niveau: Essentiel
 public: technicien
 statut: Vérifiée
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "RFC 5280 - Internet X.509 PKI Certificate and CRL Profile"
     organisme: IETF
@@ -34,6 +34,11 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://googlechrome.github.io/CertificateTransparency/ct_policy.html
+  - titre: "RFC 6962 - Certificate Transparency"
+    organisme: IETF
+    version: "Experimental"
+    date: 2013-06
+    url: https://www.rfc-editor.org/rfc/rfc6962.txt
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Certificat X.509 et chaîne de confiance
@@ -56,6 +61,20 @@ sources:
 **Ce que vérifie le client**, en simplifié : chaque signature de la chaîne, les dates, le droit de chaque autorité à en signer d'autres, l'usage, la révocation, la présence de la racine dans son magasin, et enfin le nom demandé.
 
 La RFC 9525 interdit d'utiliser le nom commun pour identifier un service [S2].
+
+### Les définitions à connaître
+
+**Le problème résolu** : une clé publique est une suite de chiffres **anonyme**. Rien ne dit si celle que vous recevez vient de votre banque ou d'un attaquant. Le certificat apporte la réponse d'un tiers.
+
+- **Certificat** : fichier **public** qui contient un nom, une clé publique et la signature d'une autorité sur l'ensemble. Il ne contient **aucun secret** ([[Formats_de_certificats_et_conversions]]).
+- **Autorité de certification (AC, *CA*)** : entité dont la clé privée signe les certificats.
+- **Racine** : autorité placée au sommet, dont le certificat est signé par **elle-même**. Cette signature ne prouve rien : la confiance vient uniquement de sa présence dans le magasin.
+- **Magasin de confiance (*trust store*)** : liste de racines acceptées d'avance par un système ou un logiciel ([[Magasins_de_confiance_par_systeme]]).
+- **Intermédiaire** : autorité signée par une autre, qui émet au quotidien.
+- **Feuille** : certificat final, celui d'un serveur ou d'une personne, qui n'a pas le droit d'en signer d'autres.
+- **Auto-signé** : émetteur et sujet identiques. Toutes les racines le sont ; un serveur auto-signé n'a, lui, aucun garant.
+
+> **Comparaison** : le certificat est une carte d'identité, l'AC la préfecture, le magasin la liste des préfectures reconnues. Montrer la carte ne suffit pas : il faut prouver que l'on est la personne. En TLS, c'est la **signature faite avec la clé privée** qui le prouve. Copier le certificat d'un site ne permet donc pas de l'imiter.
 
 ### Les 6 questions à se poser pour **tout** problème de certificat
 
@@ -99,6 +118,25 @@ Un certificat est un **document signé par une autorité** qui affirme : *« cet
 └──────────────────────────────────────────────────────────┘
 ```
 
+#### Les champs, expliqués
+
+Un certificat a trois parties [S1] : le **contenu à signer** (`tbsCertificate`, *to be signed*), l'**algorithme** de signature, et la **signature** de l'émetteur sur les octets du contenu. Changer une seule lettre du contenu invalide la signature.
+
+| Champ | Ce qu'il faut comprendre |
+|---|---|
+| **Version** | La version 3 est notée `2` dans le fichier, car on compte à partir de zéro. Elle seule permet les extensions |
+| **Numéro de série** | Unique chez **un** émetteur : le couple (émetteur, numéro) identifie le certificat. C'est lui qui figure dans une CRL. Au plus 20 octets [S1] |
+| **Émetteur, sujet** | Des **noms distinctifs** (*DN*), suites d'attributs : `C` pays, `O` organisation, `OU` service, `CN` nom commun |
+| **Validité** | Deux dates en temps universel. Une horloge fausse suffit à faire refuser un bon certificat |
+| **Clé publique** | L'algorithme et la valeur de la clé du **sujet**, pas celle de l'émetteur |
+| **Algorithme de signature** | Celui de l'**émetteur** : une AC en RSA peut signer la clé P-384 d'un serveur |
+
+**ASN.1, DER, PEM** : ASN.1 est le langage qui **décrit** la structure. DER est la règle qui la transforme en octets, d'une seule façon possible ; cette unicité est indispensable, puisqu'on signe des octets. PEM est ce DER écrit en Base64 entre deux lignes d'en-tête. En DER, chaque élément s'écrit **type, longueur, valeur** : `02 01 02` se lit « entier, 1 octet, valeur 2 ».
+
+**OID** : numéro unique et universel d'un objet, écrit avec des points. `1.3.6.1.5.5.7.3.1` désigne l'usage « serveur TLS » dans tous les logiciels du monde.
+
+**Extension critique** : un drapeau qui dit « si vous ne comprenez pas cette extension, **refusez** le certificat ». Sans ce drapeau, une extension inconnue peut être ignorée [S1]. Exemple : une contrainte de noms non critique serait ignorée par un vieux logiciel, et ne protégerait pas.
+
 #### Extensions critiques à maîtriser
 
 | Extension | Rôle | Piège fréquent |
@@ -111,6 +149,12 @@ Un certificat est un **document signé par une autorité** qui affirme : *« cet
 | **AIA** | URL de l'émetteur (CA Issuers) et de l'OCSP | URL inaccessible depuis un réseau isolé |
 | **CRL DP** | URL des listes de révocation | Idem |
 | **Name Constraints** | Restreint les noms qu'une CA peut émettre | Très utile pour une CA interne |
+
+**Trois extensions que l'on confond** :
+
+- **`pathlen`** : nombre d'autorités **intermédiaires** permises **en dessous**. `pathlen:0` signifie « peut signer des feuilles, mais aucune autorité ». Ce n'est pas le nombre de certificats émis [S1].
+- **KU ou EKU ?** Le *Key Usage* décrit l'**opération** (signer, chiffrer une clé, signer un certificat). L'*Extended Key Usage* décrit l'**application** (serveur web, code, courriel). Les deux doivent l'autoriser [S1].
+- ***Name Constraints*** : périmètre de noms imposé à une autorité et à toutes celles du dessous [S1]. Avec `permitted;DNS:labo.test`, un certificat pour `www.autre.test` est refusé, même bien signé. C'est la meilleure protection quand on demande à un tiers d'approuver votre racine.
 
 #### Les EKU à connaître (OID)
 
@@ -143,6 +187,13 @@ flowchart TB
     I2 -->|signe| L3
 ```
 
+**Comment un maillon s'accroche au suivant.** Trois éléments doivent concorder :
+1. l'**émetteur** de l'un est le **sujet** de l'autre ;
+2. l'**AKI** de l'un (identifiant de la clé de l'émetteur) est le **SKI** de l'autre (identifiant de sa propre clé) ;
+3. la **clé publique** de l'autre vérifie la signature de l'un.
+
+L'AKI et le SKI ne servent qu'à **chercher** le bon certificat [S1]. La concordance des noms est obligatoire, mais n'importe qui peut écrire un nom : seule la signature **prouve** quelque chose.
+
 **Pourquoi des intermédiaires ?** La clé de la racine reste **hors-ligne** (coffre/HSM). Si une intermédiaire est compromise, on la révoque sans perdre la racine.
 
 *Les durées du schéma sont des ordres de grandeur (avis).*
@@ -158,9 +209,33 @@ flowchart TB
 7. La racine doit être **dans le trust store** local.
 8. Vérifier que le **nom demandé** figure dans le SAN (TLS).
 
+**Ce que donne chaque défaut**, mesuré dans l'exercice 2 :
+
+| Défaut | Code d'OpenSSL | Message |
+|---|---|---|
+| Intermédiaire oublié par le serveur, ou racine inconnue | 20 | `unable to get local issuer certificate` |
+| Mauvais usage étendu | 26 | `unsuitable certificate purpose` |
+| Nom demandé absent du SAN | 62 | `hostname mismatch` |
+| Date dépassée | 10 | `certificate has expired` |
+| Nom hors de la contrainte de l'AC | 47 | `permitted subtree violation` |
+| Trop d'autorités sous un `pathlen` | 25 | `path length constraint exceeded` |
+| Signé par une feuille, `CA:FALSE` | 79 | `invalid CA certificate` |
+
+> **Erreur 20, deux causes différentes** : l'intermédiaire manque (le **serveur** est mal configuré) ou la racine est inconnue (le **client** ne l'a pas). Le numéro `depth` aide : `0` désigne la feuille, donc un maillon manquant juste au-dessus d'elle ; un nombre plus grand désigne un problème plus haut dans la chaîne. Importer la racine ne corrige que le second cas.
+
 ### Certificate Transparency (CT)
 
 Journaux publics, en ajout seul, où sont enregistrés les certificats TLS publics. Ce n'est pas l'autorité mais le **navigateur** qui l'impose : Chrome refuse un certificat public sans **SCT** (*Signed Certificate Timestamps*) conformes à sa politique [S5].
+
+**Comment cela fonctionne** [S6] :
+1. L'AC soumet le certificat à un journal public.
+2. Le journal répond par un **SCT** : une **promesse signée** d'ajouter le certificat dans un délai fixé.
+3. Le serveur présente le SCT avec son certificat, le plus souvent à l'intérieur même du certificat.
+4. Le navigateur vérifie la signature du SCT.
+
+Le journal est un **arbre de Merkle** [S6] : on peut prouver qu'un certificat y figure, et que rien n'a été effacé ([[Fonctions_de_hachage]]).
+
+> **Limite** : la CT n'**empêche** pas une émission frauduleuse, elle la rend **visible**. Elle ne sert que si quelqu'un surveille. Autre conséquence : les noms de vos serveurs deviennent publics. Un nom interne parlant ne doit pas figurer dans un certificat public ; utilisez une AC interne, ou un certificat joker.
 
 Intérêt défensif : **surveiller** les certificats émis pour vos domaines (crt.sh, Censys, services de monitoring) = détecter une émission frauduleuse.
 
@@ -207,6 +282,45 @@ ls /etc/ssl/certs/*.pem | wc -l        # racines approuvées par ce système
 
 Exercice exécuté dans un conteneur Debian le 2026-12-26.
 
+### Exercice 2 : neuf vérifications, huit refus
+
+Le script crée une petite PKI, puis provoque chaque défaut du tableau ci-dessus.
+
+```bash
+cd "$(mktemp -d)"
+cle() { openssl genpkey -algorithm EC -pkeyopt group:P-384 -out $1.key; }
+signer() {   # signer <nom> <émetteur> <extensions>
+  cle $1; openssl req -new -key $1.key -subj "/CN=$1" -out $1.csr
+  printf '%b' "$3" > $1.ext
+  openssl x509 -req -in $1.csr -CA $2.crt -CAkey $2.key -days 30 -extfile $1.ext -out $1.crt 2>/dev/null
+}
+cle racine; openssl req -x509 -key racine.key -subj "/CN=racine" -days 60 -out racine.crt \
+  -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign"
+signer inter racine "basicConstraints=critical,CA:TRUE,pathlen:0\nkeyUsage=critical,keyCertSign,cRLSign\nnameConstraints=critical,permitted;DNS:labo.test\n"
+signer site inter "basicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:www.labo.test\n"
+signer ailleurs inter "basicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:www.autre.test\n"
+signer fille inter "basicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign\n"
+signer petite fille "basicConstraints=critical,CA:FALSE\nsubjectAltName=DNS:a.labo.test\n"
+signer pirate site "basicConstraints=critical,CA:FALSE\nsubjectAltName=DNS:b.labo.test\n"
+v() { echo "- $1"; shift; openssl verify "$@" 2>&1 | grep -E "OK$|^error" | head -1; }
+v "chaîne complète"                    -CAfile racine.crt -untrusted inter.crt site.crt
+v "intermédiaire oublié"               -CAfile racine.crt site.crt
+v "racine inconnue"                    -untrusted inter.crt -no-CAfile -no-CApath -no-CAstore site.crt
+v "mauvais usage (client)"             -CAfile racine.crt -untrusted inter.crt -purpose sslclient site.crt
+v "mauvais nom"                        -CAfile racine.crt -untrusted inter.crt -verify_hostname mail.labo.test site.crt
+v "date dépassée (dans 40 jours)"      -CAfile racine.crt -untrusted inter.crt -attime $(($(date +%s) + 40*86400)) site.crt
+v "nom hors du domaine permis"         -CAfile racine.crt -untrusted inter.crt ailleurs.crt
+v "une autorité de trop (pathlen:0)"   -CAfile racine.crt -untrusted inter.crt -untrusted fille.crt petite.crt
+v "signé par un simple certificat"     -CAfile racine.crt -untrusted inter.crt -untrusted site.crt pirate.crt
+echo "--- structure"; openssl asn1parse -in site.crt | head -4; openssl x509 -in site.crt -outform DER | wc -c
+```
+
+3. Associez chaque message à l'une des six questions du début de la fiche.
+4. `ailleurs.crt` est correctement signé : pourquoi est-il refusé ? Contre qui cela protège-t-il ?
+5. Dans la structure, retrouvez la version du certificat. Pourquoi `02` et non `03` ?
+
+Exercice exécuté le 2026-12-30 avec OpenSSL 3.5.5.
+
 ## Fiches liées
 - [[PKI_infrastructure_de_gestion_de_cles]]
 - [[Monter_une_PKI_avec_OpenSSL]]
@@ -220,3 +334,4 @@ Exercice exécuté dans un conteneur Debian le 2026-12-26.
 - [S3] *RFC 3161 - Internet X.509 PKI Time-Stamp Protocol (TSP)*, IETF, version Standards Track, 2001-08 — https://www.rfc-editor.org/rfc/rfc3161.txt
 - [S4] *OID repository - 1.2.840.113583.1.1.5*, OID Repository, version page consultée, 2026-12-26 — https://oid-base.com/get/1.2.840.113583.1.1.5
 - [S5] *Chrome Certificate Transparency Policy*, Google, version page consultée, 2026-12-26 — https://googlechrome.github.io/CertificateTransparency/ct_policy.html
+- [S6] *RFC 6962 - Certificate Transparency*, IETF, version Experimental, 2013-06 — https://www.rfc-editor.org/rfc/rfc6962.txt

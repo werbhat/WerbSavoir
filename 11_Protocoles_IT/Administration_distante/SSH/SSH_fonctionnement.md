@@ -6,8 +6,8 @@ sous_domaine: Administration_distante/SSH
 niveau: Essentiel
 public: technicien
 statut: Vérifiée
-version: 1.0
-date_verification: 2026-12-26
+version: 1.1
+date_verification: 2026-12-30
 sources:
   - titre: "RFC 4251 - The Secure Shell (SSH) Protocol Architecture"
     organisme: IETF
@@ -78,6 +78,8 @@ L'algorithme retenu est **le premier du client** que le serveur connaît [S3].
 | **Clé privée** de l'utilisateur | Poste, **jamais ailleurs** | Prouver qui je suis |
 | `authorized_keys` | Serveur | Clés publiques acceptées |
 | Clés de session | Mémoire | Chiffrer, renouvelées |
+
+> 🔒 Le client envoie sa clé **publique** et une **signature**, jamais la clé privée : c'est pourquoi personne n'a à vous la demander. Seul le fichier `.pub` se partage. Voir [[Guide_OpenSSH]], « Que partager, et avec qui ? ».
 
 La RFC conseille de renouveler les clés de session après 1 Go ou une heure [S3] ; OpenSSH le fait seul.
 

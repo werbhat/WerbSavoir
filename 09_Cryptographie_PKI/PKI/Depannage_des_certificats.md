@@ -6,8 +6,8 @@ sous_domaine: PKI
 niveau: Essentiel
 public: technicien
 statut: Vérifiée
-version: 1.2
-date_verification: 2026-12-26
+version: 2.1
+date_verification: 2026-12-30
 sources:
   - titre: "X509_STORE_CTX_get_error - codes d'erreur"
     organisme: OpenSSL
@@ -24,6 +24,26 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://mozilla.github.io/policy-templates/
+  - titre: "Preloading Intermediate CA Certificates into Firefox"
+    organisme: Mozilla
+    version: "billet de blog"
+    date: 2020-11-13
+    url: https://blog.mozilla.org/security/2020/11/13/preloading-intermediate-ca-certificates-into-firefox/
+  - titre: "Bug 399324 - Fetch missing intermediate certs"
+    organisme: Mozilla (Bugzilla)
+    version: "état WONTFIX"
+    date: 2026-12-30
+    url: https://bugzilla.mozilla.org/show_bug.cgi?id=399324
+  - titre: "Configuring HTTPS servers"
+    organisme: nginx
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://nginx.org/en/docs/http/configuring_https_servers.html
+  - titre: "MS-ERREF - HRESULT"
+    organisme: Microsoft
+    version: "page consultée"
+    date: 2026-12-30
+    url: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-erref/0642cb2f-2075-4469-918c-4441e69c548a
 ---
 <!-- WerbSavoir – Développé par @WerbHat -->
 # Dépanner un problème de certificat
@@ -49,6 +69,17 @@ sources:
 
 **Confiance par logiciel** : après avoir ajouté la racine au système (`update-ca-certificates` sous Debian), certains environnements gardent leur propre liste, par exemple Java, ou Python avec `certifi` (avis).
 
+**Les trois acteurs d'une panne.** Avant toute commande, demandez **qui** se plaint :
+
+| Qui refuse ? | On corrige chez… | Exemple |
+|---|---|---|
+| **Tous** les clients | Le serveur | Certificat expiré, chaîne incomplète |
+| **Un** client seulement | Ce client | Racine absente, horloge fausse |
+| **Le serveur** (mTLS) | Le client, ou la liste d'AC du serveur | `alert unknown ca` |
+| Personne, mais l'alerte sonne | La supervision | Elle lit le fichier, pas le service |
+
+Cette seule question évite l'erreur la plus courante : installer la racine sur cent postes alors que le serveur oubliait son intermédiaire.
+
 ### Dépannage méthodique
 
 #### Méthode en 5 étapes
@@ -60,6 +91,29 @@ flowchart TD
     S3 --> S4["4. Comparer les trust stores<br/>(client qui échoue vs client qui marche)"]
     S4 --> S5["5. Vérifier : heure système · SNI · SAN · EKU/KU · révocation · protocole"]
 ```
+
+**Pourquoi « ça marche chez moi »** : trois mécanismes masquent une chaîne incomplète.
+- Certains navigateurs **téléchargent** l'intermédiaire manquant grâce à l'extension AIA. **Firefox ne le fait pas** : la demande a été refusée [S5]. Il charge à l'avance les intermédiaires des autorités **publiques** [S4], ce qui n'aide en rien une AC interne.
+- Le navigateur garde l'intermédiaire en **mémoire** après l'avoir reçu d'un autre site [S6].
+- L'intermédiaire a été installé à la main sur votre poste.
+
+`curl`, Java, Python et la plupart des équipements n'ont aucun de ces secours. **Testez donc toujours avec un outil neutre**, depuis une machine qui n'a jamais visité le site.
+
+**Lire la réponse de `s_client`** :
+
+```text
+Certificate chain
+ 0 s:CN = www.exemple.test          ← la feuille : s = sujet
+   i:CN = Exemple Issuing CA        ← i = émetteur : doit être le « s » de la ligne suivante
+ 1 s:CN = Exemple Issuing CA
+   i:CN = Exemple Root CA           ← la racine n'a pas besoin d'être envoyée
+Verify return code: 0 (ok)          ← dépend de VOS racines, pas du serveur
+```
+
+- **Une seule ligne `0 s:`** et l'émetteur n'est pas une racine : l'intermédiaire manque.
+- **Le `i:` ne correspond pas au `s:` suivant** : chaîne dans le désordre, ou mauvais intermédiaire.
+- **`s:` identique à `i:` en ligne 0** : certificat auto-signé.
+- **`Verify return code: 20`** alors que la chaîne est complète : c'est votre poste qui ne connaît pas la racine. Ajoutez `-CAfile`.
 
 #### Table des symptômes
 
@@ -137,6 +191,8 @@ Outils tiers : `testssl.sh`, `sslyze`, `nmap`, Wireshark (filtre `tls.handshake.
 
 Décoder n'importe quel code : `certutil -error 0x80092013`. Les codes de ce tableau ont été contrôlés ainsi le 2026-12-26.
 
+**Lire un code Windows** : le milieu du code désigne le composant qui a échoué [S7]. Les codes `0x800B01xx` viennent de la vérification de **confiance** ; `0x8009xxxx` de la bibliothèque **cryptographique** et de l'autorité ; `0x8007xxxx` du **système** (droits, fichiers, réseau). `0x80070005` ne se règle donc pas en changeant le certificat, mais les droits.
+
 #### OpenSSL (`openssl verify`, `s_client`)
 
 | Code | Message | Cause |
@@ -188,6 +244,38 @@ kill %1
 
 Exercice exécuté dans un conteneur Debian le 2026-12-26.
 
+### Exercice 2 : cinq fichiers malades
+
+Le script fabrique cinq pannes de fichiers, puis pose le diagnostic.
+
+```bash
+cd "$(mktemp -d)"; EC="-newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes"
+openssl req -x509 $EC -keyout ca.key -out ca.crt -days 9 -subj "/CN=AC" 2>/dev/null
+for n in s t; do openssl req -new $EC -keyout $n.key -out $n.csr -subj "/CN=$n.test" 2>/dev/null; openssl x509 -req -in $n.csr -CA ca.crt -CAkey ca.key -days 5 -out $n.crt 2>/dev/null; done
+openssl x509 -in s.crt -outform DER -out 1.pem                  # binaire nommé .pem
+head -n 5 s.crt > 2.pem                                         # copie tronquée
+sed 's/-----BEGIN/----BEGIN/' s.crt > 3.pem                     # tiret perdu au copier-coller
+cat ca.crt s.crt > 4.pem                                        # chaîne à l'envers
+cat s.key > 5.pem                                               # une clé à la place du certificat
+diag() {
+  if [ "$(head -c1 "$1" | od -An -tx1 | tr -d ' ')" = 30 ]; then echo "$1 : binaire (DER), à convertir avec -inform DER"; return; fi
+  grep -q "PRIVATE KEY" "$1" && { echo "$1 : STOP, clé privée"; return; }
+  grep -q -- "^-----BEGIN CERT" "$1" || { echo "$1 : ligne BEGIN absente ou abîmée"; return; }
+  grep -q -- "^-----END CERT" "$1" || { echo "$1 : fichier tronqué, pas de ligne END"; return; }
+  openssl x509 -in "$1" -noout -ext basicConstraints 2>/dev/null | grep -q "CA:TRUE" && { echo "$1 : le premier certificat est une AC, chaîne à l'envers"; return; }
+  echo "$1 : lisible, sujet $(openssl x509 -in "$1" -noout -subject)"
+}
+for f in 1 2 3 4 5; do diag $f.pem; done; diag s.crt
+paire() { [ "$(openssl x509 -in $1 -noout -pubkey)" = "$(openssl pkey -in $2 -pubout)" ] && echo "$1 + $2 : bonne paire" || echo "$1 + $2 : dépareillés"; }
+paire s.crt s.key; paire s.crt t.key
+```
+
+3. Que signifie l'octet `30` au début d'un fichier ? (voir [[Certificat_X509_et_chaine_de_confiance]], ASN.1)
+4. Quel message donnerait nginx avec la dernière paire ?
+5. Ajoutez un sixième cas : un fichier PFX renommé en `.crt`.
+
+Exercice exécuté le 2026-12-30 avec OpenSSL 3.5.5.
+
 ## Fiches liées
 - [[Certificat_X509_et_chaine_de_confiance]]
 - [[Formats_de_certificats_et_conversions]]
@@ -198,3 +286,7 @@ Exercice exécuté dans un conteneur Debian le 2026-12-26.
 - [S1] *X509_STORE_CTX_get_error - codes d'erreur*, OpenSSL, version 3.5, 2026-12-26 — https://docs.openssl.org/3.5/man3/X509_STORE_CTX_get_error/
 - [S2] *Firefox 120.0 Release Notes*, Mozilla, version 120.0, 2023-11-21 — https://www.mozilla.org/en-US/firefox/120.0/releasenotes/
 - [S3] *Firefox Policy Templates*, Mozilla, version page consultée, 2026-12-26 — https://mozilla.github.io/policy-templates/
+- [S4] *Preloading Intermediate CA Certificates into Firefox*, Mozilla, version billet de blog, 2020-11-13 — https://blog.mozilla.org/security/2020/11/13/preloading-intermediate-ca-certificates-into-firefox/
+- [S5] *Bug 399324 - Fetch missing intermediate certs*, Mozilla (Bugzilla), version état WONTFIX, 2026-12-30 — https://bugzilla.mozilla.org/show_bug.cgi?id=399324
+- [S6] *Configuring HTTPS servers*, nginx, version page consultée, 2026-12-30 — https://nginx.org/en/docs/http/configuring_https_servers.html
+- [S7] *MS-ERREF - HRESULT*, Microsoft, version page consultée, 2026-12-30 — https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-erref/0642cb2f-2075-4469-918c-4441e69c548a

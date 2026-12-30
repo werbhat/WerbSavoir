@@ -74,7 +74,7 @@ sources:
     version: "V1.2"
     date: 2026-06-09
     url: https://cert-portal.siemens.com/productcert/html/ssa-674753.html
-  - titre: "The Race to Native Code Execution in PLCs: clés cryptographiques des S7-1200 et S7-1500"
+  - titre: "The Race to Native Code Execution in PLCs - clés cryptographiques des S7-1200 et S7-1500"
     organisme: Claroty Team82
     version: "page consultée"
     date: 2026-12-26

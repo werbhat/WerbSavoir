@@ -29,7 +29,7 @@ sources:
     version: "page consultée"
     date: 2026-12-26
     url: https://github.com/mz-automation/lib60870/blob/master/lib60870-C/src/iec60870/cs104/cs104_connection.c
-  - titre: "Display Filter Reference: IEC 60870-5-101/104 ASDU"
+  - titre: "Display Filter Reference - IEC 60870-5-101/104 ASDU"
     organisme: Wireshark
     version: "page consultée"
     date: 2026-12-26
