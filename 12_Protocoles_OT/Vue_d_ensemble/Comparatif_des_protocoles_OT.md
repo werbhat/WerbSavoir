@@ -265,6 +265,7 @@ P
 - [[Segmentation_et_zones]]
 - [[Certificats_en_environnement_industriel]]
 - [[Ports_et_protocoles_courants]]
+- [[Ports_des_systemes_industriels]]
 
 ## Sources
 - [S1] *La cybersécurité des systèmes industriels - Mesures détaillées (ANSSI-PA-108)*, ANSSI, version 2.0, 2025-11-27 — https://messervices.cyber.gouv.fr/documents-guides/Guide_Systemes_industriels__Mesures_detaillees_v2.pdf

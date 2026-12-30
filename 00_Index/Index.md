@@ -26,15 +26,15 @@ date_verification: 2026-12-26
 | Cryptographie et PKI | 41 | 30 | 11 |
 | Gouvernance et risques | 9 | 8 | 1 |
 | Protocoles IT | 33 | 33 | 0 |
-| Protocoles OT | 25 | 25 | 0 |
-| Guides outils | 85 | 46 | 39 |
+| Protocoles OT | 26 | 25 | 1 |
+| Guides outils | 99 | 60 | 39 |
 | Actifs industriels | 74 | 41 | 33 |
 | Intelligence artificielle | 5 | 5 | 0 |
 | Messagerie | 5 | 5 | 0 |
 | Mobiles | 5 | 5 | 0 |
 | Sécurité physique | 5 | 5 | 0 |
 
-**Total : 380 fiches de contenu** (hors Index, Niveaux_et_statuts et Plan_du_recueil), dont 296 vérifiées et 84 à vérifier.
+**Total : 395 fiches de contenu** (hors Index, Niveaux_et_statuts et Plan_du_recueil), dont 310 vérifiées et 85 à vérifier.
 
 ## Points « À VÉRIFIER »
 | Fiches | Ce qui manque |
@@ -82,6 +82,7 @@ date_verification: 2026-12-26
 | [[Catalogue_Comptes_et_sessions]] | Commandes marquées ° (création de comptes sous Windows, domaine) non exécutées |
 | [[Catalogue_Fichiers_disques_droits]] | Commandes marquées ° (partitions, formatage, `Set-Acl`, restauration de droits) non exécutées |
 | [[Catalogue_Systeme_et_processus]] | Commandes marquées ° (arrêt par nom, priorité, redémarrage, `sudo` Windows) non exécutées |
+| [[Ports_des_systemes_industriels]] | Ports FL-net et ROC Plus, et ports de constructeurs issus d'une liste de 2011 (ABB, Foxboro, Iconics, OSIsoft, Siemens Spectrum Power TG, SNC, Telvent) |
 | [[Siemens_S7_300]] · [[Siemens_S7_400]] | Port de débogage JTAG |
 | [[Siemens_S7_1200]] | Processeur, JTAG, envoi Syslog en G1 |
 | [[Siemens_S7_1500]] | Processeur, JTAG, blocage après échecs, en-têtes web |
@@ -148,7 +149,7 @@ date_verification: 2026-12-26
 - **IT, fichiers** : [[SMB_fonctionnement]] · [[SMB_securite]] · [[NFS]] · [[FTP_FTPS_et_SFTP]]
 - **IT, web, messagerie et voix** : [[HTTP_fonctionnement]] · [[HTTP_securite]] · [[SMTP_fonctionnement]] · [[SMTP_securite]] · [[IMAP_et_POP3]] · [[SIP_et_RTP]]
 - **IT, fiches existantes dans d'autres domaines** : [[SSH_securise]] · [[Kerberos_et_NTLM]] · [[TLS_configuration_et_versions]] · [[LDAPS_sur_Active_Directory]] · [[VPN_IPsec]] · [[Wi_Fi_WPA2_WPA3_802_1X]] · [[VLAN_et_trunk_802_1Q]]
-- **OT, vue d'ensemble** : [[Comparatif_des_protocoles_OT]] · [[Analyser_le_trafic_OT_avec_Wireshark]] · [[Liaisons_serie_RS232_RS422_RS485_UART]]
+- **OT, vue d'ensemble** : [[Comparatif_des_protocoles_OT]] · [[Analyser_le_trafic_OT_avec_Wireshark]] · [[Liaisons_serie_RS232_RS422_RS485_UART]] · [[Ports_des_systemes_industriels]]
 - **OT, Modbus** : [[Modbus_fonctionnement]] · [[Modbus_securite]]
 - **OT, S7comm** : [[S7comm_fonctionnement]] · [[S7comm_securite]]
 - **OT, PROFINET** : [[PROFINET_fonctionnement]] · [[PROFINET_securite]]
@@ -169,6 +170,7 @@ date_verification: 2026-12-26
 
 ## Guides outils, par usage
 - **Analyse reseau** : [[Guide_Wireshark]] · [[Guide_TShark]] · [[Guide_tcpdump]] · [[Guide_Zeek]] · [[Guide_iperf3]]
+- **Analyse reseau › Wireshark OT** : [[Wireshark_OT_profil_et_methode]] · [[Wireshark_Modbus]] · [[Wireshark_S7comm]] · [[Wireshark_EtherNet_IP_et_CIP]] · [[Wireshark_DNP3]] · [[Wireshark_PROFINET]] · [[Wireshark_IEC_104]] · [[Wireshark_IEC_61850]] · [[Wireshark_BACnet]] · [[Wireshark_OPC_UA]] · [[Wireshark_EtherCAT]] · [[Wireshark_MQTT]] · [[Wireshark_FINS]] · [[Wireshark_HART_IP]]
 - **Decouverte et diagnostic** : [[Guide_Nmap]] · [[Guide_nslookup_et_dig]] · [[Guide_commandes_reseau]] · [[Guide_curl]] · [[Guide_netcat]] · [[Guide_MTR]]
 - **SIEM et journaux** : [[Guide_Wazuh]] · [[Guide_Elastic_et_Kibana]] · [[Guide_Splunk]] · [[Guide_Graylog]] · [[Guide_Microsoft_Sentinel]]
 - **Detection IDS IPS** : [[Guide_Suricata]] · [[Guide_Snort]] · [[Guide_YARA]] · [[Guide_Fail2ban]] · [[Guide_CrowdSec]]

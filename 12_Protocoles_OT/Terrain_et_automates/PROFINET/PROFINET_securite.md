@@ -195,6 +195,7 @@ ALERTE  DCP Set à 0.020 s : 02:00:00:00:00:66 -> 02:00:00:00:00:10 nouveau nom 
 - [[S7comm_securite]]
 - [[IEC_62443_industriel]]
 - [[Analyser_le_trafic_OT_avec_Wireshark]]
+- [[Wireshark_PROFINET]]
 
 ## Sources
 - [S1] *PROFINET - The Easy Way to PROFINET*, PROFIBUS & PROFINET International, version brochure, 2024-11 — https://www.profibus.com/fileadmin/user_upload/PROFINET_Technology_The_Easy_Way_engl_Nov2024.pdf

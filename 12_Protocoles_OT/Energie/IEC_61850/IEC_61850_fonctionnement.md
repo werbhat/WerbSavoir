@@ -241,6 +241,7 @@ GOOSE PROT1 -> DISJ1, BUS1
 - [[IEC_104_fonctionnement]]
 - [[VLAN_et_trunk_802_1Q]]
 - [[NTP_synchronisation_horaire]]
+- [[Wireshark_IEC_61850]]
 
 ## Sources
 - [S1] *IEC 61850 - Série complète (page de présentation)*, IEC, version 2026, 2026-12-26 — https://webstore.iec.ch/en/publication/6028

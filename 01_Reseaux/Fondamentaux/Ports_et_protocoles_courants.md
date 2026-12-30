@@ -256,6 +256,7 @@ Résultats obtenus le 2026-12-26 :
 - [[DNS_et_sa_securite]]
 - [[Segmentation_et_zones]]
 - [[Journalisation_et_centralisation]]
+- [[Ports_des_systemes_industriels]]
 
 ## Sources
 - [S1] *RFC 6335 - Port Number Registry Procedures*, IETF, version BCP 165, 2011-08 — https://www.rfc-editor.org/rfc/rfc6335.txt

@@ -271,6 +271,7 @@ DB99 : Read operation failed: Object does not exist (0x0a)
 - [[Modbus_fonctionnement]]
 - [[Modele_OSI_et_TCP_IP]]
 - [[Ports_et_protocoles_courants]]
+- [[Wireshark_S7comm]]
 
 ## Sources
 - [S1] *Snap7 - Siemens communications overview*, Projet Snap7, version page consultée, 2026-12-26 — https://snap7.sourceforge.net/siemens_comm.html

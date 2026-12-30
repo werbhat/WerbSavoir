@@ -138,7 +138,7 @@ Toujours `t2 < t1` et `w < k`. Les deux côtés doivent être **identiques**, y 
 | Tout IEC 104 | `iec60870_104` |
 | Commandes | `iec60870_asdu.typeid >= 45 && iec60870_asdu.typeid <= 64` |
 | Changements d'état | `iec60870_asdu.causetx == 3` |
-| Refus | `iec60870_asdu.causetx >= 44 && iec60870_asdu.causetx <= 47` |
+| Refus | `iec60870_asdu.nega == 1 \|\| (iec60870_asdu.causetx >= 44 && iec60870_asdu.causetx <= 47)` : la réponse négative **et** l'objet inconnu |
 | Un objet | `iec60870_asdu.ioa == 5000` |
 
 ### Diagnostic
@@ -270,6 +270,7 @@ Dans la colonne d'information, `<-` va vers le poste et `->` vient du poste.
 - [[DNP3]]
 - [[Comparatif_des_protocoles_OT]]
 - [[Analyser_le_trafic_OT_avec_Wireshark]]
+- [[Wireshark_IEC_104]]
 
 ## Sources
 - [S1] *IEC 60870-5-104:2006+AMD1:2016 (page de présentation)*, IEC, version 2006+A1:2016, 2026-12-26 — https://webstore.iec.ch/en/publication/25035

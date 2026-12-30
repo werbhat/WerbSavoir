@@ -76,7 +76,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), num
 - Lignes de commande, lot 2 : 5 fiches (SAV-13-073 à SAV-13-077) dans `PowerShell_en_detail` — tube et objets ; fichiers et dossiers ; texte et expressions régulières ; CSV, JSON et XML ; filtrer, trier, regrouper, comparer. Exemples et exercices exécutés avec Windows PowerShell 5.1 (Windows 11) et PowerShell 7.4.2 (Linux), différences signalées.
 - Lignes de commande, lot 3 : 5 fiches (SAV-13-078 à SAV-13-082) — `PowerShell_en_detail` (variables, boucles et fonctions ; erreurs et débogage) et `Bash_et_Zsh` (find et xargs ; awk ; cut, sort, uniq et tr). Exemples et exercices exécutés avec Windows PowerShell 5.1, PowerShell 7.4.2 (Linux) et Debian 13.
 - Lignes de commande, lot 4 : 3 fiches (SAV-13-083 à SAV-13-085) qui terminent `Bash_et_Zsh` — redirections et tubes ; variables, tests et boucles ; processus et tâches. Exemples et exercices exécutés sur Debian 13 (Bash 5.2, Zsh), exercices contrôlés par ShellCheck.
-- État : 380 fiches de contenu, 296 vérifiées, 84 à vérifier ; contrôle à 0 erreur.
+- Guides outils : sous-dossier `Analyse_reseau/Wireshark_OT`, lot 1 (SAV-13-086 à SAV-13-090) : profil et méthode, Modbus, S7comm, EtherNet/IP et CIP, DNP3. Filtres et exercices exécutés avec TShark 4.4.19 sur des captures publiques (ICS-pcap, 4SICS). Fiche « Analyser le trafic OT avec Wireshark » corrigée : filtres d'ordres Modbus et DNP3 complétés.
+- Wireshark par protocole industriel, lot 2 (`13_Guides_outils/Analyse_reseau/Wireshark_OT`) : PROFINET, IEC 60870-5-104, IEC 61850, BACnet et OPC UA, avec scripts d'analyse essayés sur des captures publiques et, pour IEC 61850 et OPC UA, sur un échange local ; filtre des refus complété dans `IEC_104_fonctionnement.md`.
+- Wireshark OT, lot 3 : quatre guides (EtherCAT, MQTT, FINS, HART-IP) ; Wireshark_IEC_61850 complétée avec des captures publiques de Sampled Values (perte de mesures, perte d'horloge)
+- Protocoles OT : fiche `Ports_des_systemes_industriels` (SAV-12-026), d'après la liste Digital Bond reprise par ITI (CC BY 4.0), comparée au registre IANA ; port de découverte OPC UA corrigé (4840 au lieu de 3480)
+- État : 395 fiches de contenu, 310 vérifiées, 85 à vérifier ; contrôle à 0 erreur.
 
 ## [0.1.0] — 2026-12
 

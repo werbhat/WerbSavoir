@@ -122,10 +122,10 @@ dumpcap -i eth1 -b filesize:100000 -b files:20 -w /captures/ligne3.pcapng
 ### Les ordres, protocole par protocole
 | Protocole | Écritures et commandes |
 |---|---|
-| Modbus | `modbus.func_code in {5,6,15,16}` |
+| Modbus | `modbus.func_code in {5,6,15,16,21,22,23}` |
 | S7comm | `s7comm.param.func in {0x05,0x1a,0x1b,0x1c,0x28,0x29}` |
 | PROFINET | `pn_dcp.service_id == 4` |
-| DNP3 | `dnp3.al.func in {2,3,4,5,13,14}` |
+| DNP3 | `dnp3.al.func in {2,3,4,5,6,13,14,18}` |
 | IEC 104 | `iec60870_asdu.typeid >= 45 && iec60870_asdu.typeid <= 64` |
 | OPC UA en clair | `opcua.servicenodeid.numeric == 673` |
 
@@ -264,6 +264,17 @@ période 192.168.10.21 192.168.20.10 3 : 1.000 s, écart-type 1.4 ms
 - [[Preservation_des_preuves]]
 - [[SIEM_et_cas_d_usage]]
 - [[Monter_un_laboratoire_isole]]
+- [[Wireshark_OT_profil_et_methode]]
+- [[Wireshark_PROFINET]]
+- [[Wireshark_IEC_104]]
+- [[Wireshark_IEC_61850]]
+- [[Wireshark_BACnet]]
+- [[Wireshark_OPC_UA]]
+- [[Wireshark_EtherCAT]]
+- [[Wireshark_MQTT]]
+- [[Wireshark_FINS]]
+- [[Wireshark_HART_IP]]
+- [[Ports_des_systemes_industriels]]
 
 ## Sources
 - [S1] *Guide to Operational Technology (OT) Security (SP 800-82 Rev. 3)*, NIST, version Rev. 3, 2023-09 — https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-82r3.pdf

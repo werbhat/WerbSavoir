@@ -237,6 +237,7 @@ notification ns=2;i=2 21.8
 - [[Modbus_fonctionnement]]
 - [[Certificats_en_environnement_industriel]]
 - [[NTP_synchronisation_horaire]]
+- [[Wireshark_OPC_UA]]
 
 ## Sources
 - [S1] *OPC UA Part 1 - Overview and Concepts*, OPC Foundation, version 1.05, 2026-12-26 — https://reference.opcfoundation.org/Core/Part1/v105/docs/5

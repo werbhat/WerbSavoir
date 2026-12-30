@@ -160,7 +160,7 @@ Légende : niveau d'exigence **E** Essentiel · **R** Renforcé · **É** Élev�
 
 | Sous-dossier | Protocoles | Niv. | Public |
 |---|---|---|---|
-| `Vue_d_ensemble` | Comparatif des protocoles OT · Liaisons série (RS-232, RS-422, RS-485, UART) · Analyser le trafic OT avec Wireshark | E–R | D–T |
+| `Vue_d_ensemble` | Comparatif des protocoles OT · Liaisons série (RS-232, RS-422, RS-485, UART) · Analyser le trafic OT avec Wireshark · Ports des systèmes industriels (ajoutée le 29/12/2026) | E–R | D–T |
 | `Terrain_et_automates` | Modbus **×2** · S7comm **×2** · PROFINET **×2** · PROFIBUS · EtherNet/IP (CIP) · EtherCAT · CAN et CANopen · Autres protocoles constructeurs (HART-IP, FINS, MELSEC, CODESYS, GE-SRTP, Niagara Fox) | E–R | T |
 | `Supervision_et_echanges` | OPC UA **×2** · OPC Classic · MQTT | R | T |
 | `Energie` | IEC 60870-5-104 **×2** · DNP3 · IEC 61850 **×2** | R–É | T–X |
@@ -173,6 +173,7 @@ Légende : niveau d'exigence **E** Essentiel · **R** Renforcé · **É** Élev�
 |---|---|---|
 | `Analyse_reseau` | Wireshark · TShark · tcpdump | Zeek · iperf3 |
 | `Decouverte_et_diagnostic` | Nmap · nslookup et dig · Commandes réseau Windows et Linux | curl · netcat · MTR |
+| `Analyse_reseau/Wireshark_OT` (ajouté le 29/12/2026) | Profil et méthode · Modbus · S7comm · EtherNet/IP et CIP · DNP3 · PROFINET · IEC 104 · IEC 61850 · BACnet · OPC UA · EtherCAT · MQTT · FINS · HART-IP | — |
 | `SIEM_et_journaux` | Wazuh · Elastic et Kibana · Splunk | Graylog · Microsoft Sentinel · Sigma |
 | `Detection_IDS_IPS` | Suricata · Snort | YARA · CrowdSec · Fail2ban |
 | `Administration` | OpenSSH · PowerShell · Sysinternals · Git · Docker · Windows Server Core | Ansible · tmux · PuTTY et WinSCP · RSAT |
