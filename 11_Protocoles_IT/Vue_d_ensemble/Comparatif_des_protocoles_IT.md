@@ -30,31 +30,34 @@ sources:
 
 ## Fonctionnement
 ### Le grand tableau
+
+**Légende** : ✅ chiffré · ⚠️ en partie ou selon le réglage · ❌ en clair
+
 | Usage | Protocole | Port [S2] | En clair ? | À employer | Fiche |
 |---|---|---|---|---|---|
-| Nom → adresse | DNS | 53 | Oui | DNS interne maîtrisé, DNSSEC, DoT 853 | [[DNS_fonctionnement]] |
-| Adresse automatique | DHCP | UDP 67, 68 | Oui | *DHCP snooping* | [[DHCP]] |
-| Heure | NTP | UDP 123 | Oui | Source interne, NTS | [[NTP_synchronisation_horaire]] |
-| Supervision | SNMP | UDP 161, 162 | v1 et v2c : **oui** | **v3 authPriv** | [[SNMP_fonctionnement]] |
-| Journaux | syslog | UDP 514 | Oui | **TLS, 6514** | [[Syslog]] |
-| Annuaire | LDAP | 389 | Oui | StartTLS ou **LDAPS 636** | [[LDAP_fonctionnement]] |
-| Connexion Windows | Kerberos | 88 | Non | Kerberos, pas NTLM | [[Kerberos_et_NTLM]] |
-| Accès réseau | RADIUS | UDP 1812, 1813 | En partie | **RadSec, 2083** | [[RADIUS]] |
-| Admin. réseau | TACACS+ | 49 | Masqué, faible | **Sur TLS 1.3** | [[TACACS]] |
-| Ligne de commande | Telnet | 23 | **Oui** | À supprimer | – |
-| Ligne de commande | SSH | 22 | Non | SSH par clé | [[SSH_fonctionnement]] |
-| Bureau Windows | RDP | 3389 | Non | NLA, jamais sur Internet | [[RDP_fonctionnement]] |
-| Admin. Windows | WinRM | 5985, 5986 | Chiffré avec Kerberos | Domaine, ou HTTPS 5986 | [[WinRM]] |
-| Partage Windows | SMB | 445 | SMB 3 : chiffrable | SMB 3 signé, **SMB 1 supprimé** | [[SMB_fonctionnement]] |
-| Partage Unix | NFS | 2049 | Oui | NFSv4 avec Kerberos | [[NFS]] |
-| Transfert | FTP | 21 | **Oui** | **SFTP (22)** ou FTPS | [[FTP_FTPS_et_SFTP]] |
-| Web | HTTP | 80 | **Oui** | **HTTPS 443** | [[HTTP_fonctionnement]] |
-| Envoi de courriel | SMTP | 25, 587, 465 | Selon réglage | 465 ou 587 avec TLS | [[SMTP_fonctionnement]] |
-| Lecture de courriel | IMAP, POP3 | 143, 110 | Oui | **993, 995** | [[IMAP_et_POP3]] |
-| Téléphonie | SIP, RTP | 5060 | Oui | **SIPS 5061, SRTP** | [[SIP_et_RTP]] |
-| Routage interne | OSPF | Protocole IP 89 | Oui | Authentification | [[OSPF]] |
-| Routage Internet | BGP | 179 | Oui | Filtres, RPKI | [[BGP]] |
-| Voisinage | ARP, ICMP | – | Oui | Protection du commutateur | [[ARP_et_ICMP]] |
+| Nom → adresse | DNS | 53 | ❌ Oui | DNS interne maîtrisé, DNSSEC, DoT 853 | [[DNS_fonctionnement]] |
+| Adresse automatique | DHCP | UDP 67, 68 | ❌ Oui | *DHCP snooping* | [[DHCP]] |
+| Heure | NTP | UDP 123 | ❌ Oui | Source interne, NTS | [[NTP_synchronisation_horaire]] |
+| Supervision | SNMP | UDP 161, 162 | ⚠️ v1 et v2c : **oui** | **v3 authPriv** | [[SNMP_fonctionnement]] |
+| Journaux | syslog | UDP 514 | ❌ Oui | **TLS, 6514** | [[Syslog]] |
+| Annuaire | LDAP | 389 | ❌ Oui | StartTLS ou **LDAPS 636** | [[LDAP_fonctionnement]] |
+| Connexion Windows | Kerberos | 88 | ✅ Non | Kerberos, pas NTLM | [[Kerberos_et_NTLM]] |
+| Accès réseau | RADIUS | UDP 1812, 1813 | ⚠️ En partie | **RadSec, 2083** | [[RADIUS]] |
+| Admin. réseau | TACACS+ | 49 | ⚠️ Masqué, faible | **Sur TLS 1.3** | [[TACACS]] |
+| Ligne de commande | Telnet | 23 | ❌ **Oui** | À supprimer | – |
+| Ligne de commande | SSH | 22 | ✅ Non | SSH par clé | [[SSH_fonctionnement]] |
+| Bureau Windows | RDP | 3389 | ✅ Non | NLA, jamais sur Internet | [[RDP_fonctionnement]] |
+| Admin. Windows | WinRM | 5985, 5986 | ✅ Chiffré avec Kerberos | Domaine, ou HTTPS 5986 | [[WinRM]] |
+| Partage Windows | SMB | 445 | ⚠️ SMB 3 : chiffrable | SMB 3 signé, **SMB 1 supprimé** | [[SMB_fonctionnement]] |
+| Partage Unix | NFS | 2049 | ❌ Oui | NFSv4 avec Kerberos | [[NFS]] |
+| Transfert | FTP | 21 | ❌ **Oui** | **SFTP (22)** ou FTPS | [[FTP_FTPS_et_SFTP]] |
+| Web | HTTP | 80 | ❌ **Oui** | **HTTPS 443** | [[HTTP_fonctionnement]] |
+| Envoi de courriel | SMTP | 25, 587, 465 | ⚠️ Selon réglage | 465 ou 587 avec TLS | [[SMTP_fonctionnement]] |
+| Lecture de courriel | IMAP, POP3 | 143, 110 | ❌ Oui | **993, 995** | [[IMAP_et_POP3]] |
+| Téléphonie | SIP, RTP | 5060 | ❌ Oui | **SIPS 5061, SRTP** | [[SIP_et_RTP]] |
+| Routage interne | OSPF | Protocole IP 89 | ❌ Oui | Authentification | [[OSPF]] |
+| Routage Internet | BGP | 179 | ❌ Oui | Filtres, RPKI | [[BGP]] |
+| Voisinage | ARP, ICMP | – | ❌ Oui | Protection du commutateur | [[ARP_et_ICMP]] |
 
 ### Où se place chaque protocole
 ```text

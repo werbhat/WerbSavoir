@@ -164,12 +164,15 @@ Aucune photo du Momentum dans les notes d'origine : l'image qu'elles contenaient
 | Modbus Plus | Par module optionnel, sur les anciennes installations |
 
 ### 3. Interfaces réseau et ports
+
+**Légende** : 🔴 critique · 🟠 élevé
+
 | Port | Protocole | Service | État | Criticité |
 |---|---|---|---|---|
-| **502** | TCP | Modbus **et programmation** | **Ouvert** | **Critique** |
-| 80 | TCP | Pages web internes, sans HTTPS [S4] | Selon le réglage | Élevée |
-| 21 | TCP | FTP | « Ouvert » d'après des notes : « À VÉRIFIER » | Élevée |
-| 69 | UDP | TFTP | « Ouvert » d'après des notes : « À VÉRIFIER » | Élevée |
+| **502** | TCP | Modbus **et programmation** | **Ouvert** | 🔴 **Critique** |
+| 80 | TCP | Pages web internes, sans HTTPS [S4] | Selon le réglage | 🟠 Élevée |
+| 21 | TCP | FTP | « Ouvert » d'après des notes : « À VÉRIFIER » | 🟠 Élevée |
+| 69 | UDP | TFTP | « Ouvert » d'après des notes : « À VÉRIFIER » | 🟠 Élevée |
 | 20547 | TCP | Programmation, d'après des notes | **Retrouvé dans aucun document** du fabricant : la programmation passe par **502** | — |
 
 ```bash
@@ -179,15 +182,18 @@ nmap --script modbus-discover -p 502 <IP_AUTOMATE>
 ```
 
 ### 4. Protocoles de communication
+
+**Légende** : ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Remarques |
 |---|---|---|---|---|
-| **Modbus TCP** | Supervision | Non | Non | Vecteur principal |
-| **Control Expert (fonction 90)** | Programmation | Non | Mot de passe d'application | [[Schneider_Modicon_M340]], partie 3.1 |
-| **Modbus Plus** | Réseau propriétaire ancien | Non | Non | Support physique dédié : attaque à distance difficile |
-| **Modbus RTU** | Série | Non | Non | — |
-| **FTP** | Fichiers, micrologiciel | Non | Compte | À fermer |
-| **HTTP** | Web | Non | Faible | Pas de HTTPS |
-| **SNMP v1** | Surveillance | Non | Nom de communauté | `public` trop souvent laissé |
+| **Modbus TCP** | Supervision | ❌ Non | ❌ Non | Vecteur principal |
+| **Control Expert (fonction 90)** | Programmation | ❌ Non | ⚠️ Mot de passe d'application | [[Schneider_Modicon_M340]], partie 3.1 |
+| **Modbus Plus** | Réseau propriétaire ancien | ❌ Non | ❌ Non | Support physique dédié : attaque à distance difficile |
+| **Modbus RTU** | Série | ❌ Non | ❌ Non | — |
+| **FTP** | Fichiers, micrologiciel | ❌ Non | ⚠️ Compte | À fermer |
+| **HTTP** | Web | ❌ Non | ⚠️ Faible | Pas de HTTPS |
+| **SNMP v1** | Surveillance | ❌ Non | ⚠️ Nom de communauté | `public` trop souvent laissé |
 
 ### 5. Services exposés
 | Point | Valeur |
@@ -197,14 +203,17 @@ nmap --script modbus-discover -p 502 <IP_AUTOMATE>
 | Réglages de sécurité | Services et liste d'adresses sur **171CBU98090 et 98091** [S2] |
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ❌ non
+
 | Mécanisme | Disponible | Notes |
 |---|---|---|
-| Mot de passe d'application | **Oui** | À poser |
-| **Liste d'adresses** | **Oui** sur 98090 et 98091 [S2] | Rien sur 171CCS |
-| **Services désactivables** | **Oui** sur 98090 et 98091 [S2] | Rien sur 171CCS |
-| HTTPS | Non | — |
-| Chiffrement | Non | VPN ou pare-feu |
-| Journal de sécurité | Non [S2] | Sonde réseau |
+| Mot de passe d'application | ✅ **Oui** | À poser |
+| **Liste d'adresses** | ✅ **Oui** sur 98090 et 98091 [S2] | Rien sur 171CCS |
+| **Services désactivables** | ✅ **Oui** sur 98090 et 98091 [S2] | Rien sur 171CCS |
+| HTTPS | ❌ Non | — |
+| Chiffrement | ❌ Non | VPN ou pare-feu |
+| Journal de sécurité | ❌ Non [S2] | Sonde réseau |
 
 Les notes d'origine répondaient « non » aux lignes *filtrage par adresse* et *fermeture de FTP* : les guides prouvent le contraire.
 
@@ -252,15 +261,18 @@ Une faille « non citée » n'est pas une preuve d'absence : le protocole est co
 | **2024** | Avis ICSA-24-326-03 et 04 [S1] [S8] | **Direct** |
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S19] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, par la fonction 90 |
-| *Program Upload* : **lire** le programme | T0845 | Oui, par la fonction 90 |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui : Modbus |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Denial of Service* | T0814 | CVE-2018-7857, CVE-2019-6807 |
-| *Remote System Information Discovery* | T0888 | Oui |
-| *Loss of Control* | T0827 | Oui |
+| *Program Download* : **écrire** le programme | T0843 | ❌ Oui, par la fonction 90 |
+| *Program Upload* : **lire** le programme | T0845 | ❌ Oui, par la fonction 90 |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui : Modbus |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Denial of Service* | T0814 | ⚠️ CVE-2018-7857, CVE-2019-6807 |
+| *Remote System Information Discovery* | T0888 | ❌ Oui |
+| *Loss of Control* | T0827 | ❌ Oui |
 
 ### 9. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

@@ -70,12 +70,15 @@ sources:
 
 ## Fonctionnement
 ### Quel format choisir ?
+
+**Légende** : ✅ oui · ⚠️ en partie ou sous condition · ❌ non
+
 | Format | Pour | Garde les types ? | Niveaux imbriqués ? | Commandes |
 |---|---|---|---|---|
-| **CSV** | Un tableau, un tableur | Non : tout devient texte | Non | `Import-Csv`, `Export-Csv` |
-| **JSON** | Une API, une configuration | Nombres, textes, booléens | Oui | `ConvertFrom-Json`, `ConvertTo-Json` |
-| **XML** | Un fichier d'application ou de Windows | Non | Oui | `[xml]`, `Select-Xml` |
-| **CLIXML** | De PowerShell à PowerShell | **Oui**, dates comprises | Oui | `Import-Clixml`, `Export-Clixml` |
+| **CSV** | Un tableau, un tableur | ❌ Non : tout devient texte | ❌ Non | `Import-Csv`, `Export-Csv` |
+| **JSON** | Une API, une configuration | ⚠️ Nombres, textes, booléens | ✅ Oui | `ConvertFrom-Json`, `ConvertTo-Json` |
+| **XML** | Un fichier d'application ou de Windows | ❌ Non | ✅ Oui | `[xml]`, `Select-Xml` |
+| **CLIXML** | De PowerShell à PowerShell | ✅ **Oui**, dates comprises | ✅ Oui | `Import-Clixml`, `Export-Clixml` |
 | **HTML** | Un rapport à lire | — | — | `ConvertTo-Html` |
 
 ### `Import`, `ConvertFrom` : la différence

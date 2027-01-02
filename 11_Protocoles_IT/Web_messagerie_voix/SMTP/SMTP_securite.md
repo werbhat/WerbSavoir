@@ -85,12 +85,15 @@ sources:
 
 ## Fonctionnement
 ### Qui contrôle quoi ?
+
+**Légende** : ✅ oui · ⚠️ en partie ou sous condition · ❌ non
+
 | | SPF [S2] | DKIM [S3] | DMARC [S1] |
 |---|---|---|---|
 | Question | Cette adresse IP peut-elle envoyer ? | Le message est-il signé et intact ? | Le domaine **affiché** est-il celui qui a été validé ? |
 | Domaine examiné | Enveloppe | Champ `d=` de la signature | **`From`** |
-| Survit à un transfert | Non | En général oui | Si DKIM survit |
-| Seul, protège l'affichage ? | **Non** | **Non** | Oui, avec l'un des deux |
+| Survit à un transfert | ❌ Non | ⚠️ En général oui | ⚠️ Si DKIM survit |
+| Seul, protège l'affichage ? | ❌ **Non** | ❌ **Non** | ✅ Oui, avec l'un des deux |
 
 DMARC réussit si SPF **ou** DKIM réussit **et** que le domaine validé correspond au `From` : c'est l'*alignement*.
 

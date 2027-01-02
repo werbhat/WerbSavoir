@@ -60,13 +60,16 @@ sources:
 
 ## Fonctionnement
 ### Choisir le protocole [S1]
+
+**Légende** : ✅ oui · ⚠️ en partie ou sous condition · ❌ non
+
 | Protocole | Chiffré | Quand |
 |---|---|---|
-| **SFTP** | Oui (SSH) | Par défaut |
-| SCP | Oui (SSH) | Équipement qui ne connaît pas SFTP ; un transfert interrompu ne reprend pas |
-| FTP | **Non** | À éviter ; choisir FTPS (*TLS explicite*) |
-| WebDAV | Avec HTTPS seulement | Partage web |
-| S3 | Oui (HTTPS) | Stockage objet |
+| **SFTP** | ✅ Oui (SSH) | Par défaut |
+| SCP | ✅ Oui (SSH) | Équipement qui ne connaît pas SFTP ; un transfert interrompu ne reprend pas |
+| FTP | ❌ **Non** | À éviter ; choisir FTPS (*TLS explicite*) |
+| WebDAV | ⚠️ Avec HTTPS seulement | Partage web |
+| S3 | ✅ Oui (HTTPS) | Stockage objet |
 
 Dans une session SFTP, WinSCP se rabat sur SCP si le serveur ne propose pas SFTP.
 

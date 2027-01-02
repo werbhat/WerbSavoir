@@ -100,12 +100,15 @@ Une seule zone suffit pour un réseau moyen. Découper sert à limiter les calcu
 | `ospf router-id 1.1.1.1` | Identifiant fixe, **unique** |
 
 ### Authentification
+
+**Légende** : ✅ conseillé · ⚠️ ancien · ❌ à refuser
+
 | Type | Valeur | Avis |
 |---|---|---|
-| Aucune | 0 | Non |
-| Mot de passe simple | 1 | **Non** : lisible dans chaque message |
-| Cryptographique, MD5 | 2 | Ancien |
-| Cryptographique, **HMAC-SHA** | 2 | **Oui** [S2] |
+| Aucune | 0 | ❌ Non |
+| Mot de passe simple | 1 | ❌ **Non** : lisible dans chaque message |
+| Cryptographique, MD5 | 2 | ⚠️ Ancien |
+| Cryptographique, **HMAC-SHA** | 2 | ✅ **Oui** [S2] |
 
 La RFC 7474 renforce la protection contre le rejeu avec des clés posées à la main [S3]. OSPF authentifie mais **ne chiffre pas** : la carte du réseau reste lisible sur le lien.
 

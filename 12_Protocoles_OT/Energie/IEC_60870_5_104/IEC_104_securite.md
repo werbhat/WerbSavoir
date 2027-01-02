@@ -65,14 +65,17 @@ sources:
 
 ## Fonctionnement
 ### Ce que TLS apporte, et ce qu'il n'apporte pas
+
+**Légende** : ✅ oui · ⚠️ en partie ou sous condition · ❌ non
+
 | Besoin | IEC 104 seul | Avec TLS mutuel (62351-3) | Avec 62351-5 en plus |
 |---|---|---|---|
-| Savoir qui se connecte | Non | **Oui**, par certificat | Oui |
-| Empêcher l'écoute | Non | **Oui** | Oui |
-| Empêcher la modification en route | Non | **Oui** | Oui |
-| Authentifier au niveau de l'application, même à travers un relais | Non | Non | **Oui** [S5] |
-| Limiter les objets commandés par chacun | Non | Non | Selon l'équipement |
-| Arrêter un centre de conduite **compromis** | Non | **Non** | Non |
+| Savoir qui se connecte | ❌ Non | ✅ **Oui**, par certificat | ✅ Oui |
+| Empêcher l'écoute | ❌ Non | ✅ **Oui** | ✅ Oui |
+| Empêcher la modification en route | ❌ Non | ✅ **Oui** | ✅ Oui |
+| Authentifier au niveau de l'application, même à travers un relais | ❌ Non | ❌ Non | ✅ **Oui** [S5] |
+| Limiter les objets commandés par chacun | ❌ Non | ❌ Non | ⚠️ Selon l'équipement |
+| Arrêter un centre de conduite **compromis** | ❌ Non | ❌ **Non** | ❌ Non |
 
 La dernière ligne est essentielle : TLS prouve la machine, pas l'intention.
 

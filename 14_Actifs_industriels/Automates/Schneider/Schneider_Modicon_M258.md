@@ -133,17 +133,20 @@ Des notes donnent des mémoires de programme de 100 à 512 Ko pour ces automates
 
 ### 3. Interfaces réseau et ports
 #### 3.1 Tableau des ports
+
+**Légende** : 🔴 critique · 🟠 élevé · 🟡 moyen · 🟢 faible
+
 | Port | Protocole | Service | Par défaut | Criticité |
 |---|---|---|---|---|
-| **1740 à 1743** | UDP | Programmation [S4] | **Actif** | **Critique** |
-| **1105** | TCP | Programmation | **Actif** | **Critique** |
-| **502** | TCP | Modbus | Inactif dans le tableau du guide | **Critique** s'il est ouvert |
-| 20, 21 | TCP | FTP | **Inactif** | Élevée |
-| 80 | TCP | Web, en **HTTP** | **Actif** | Élevée |
-| 27126, 27127 | UDP | Découverte | **Actif** | Faible |
-| 161, 162 | UDP | SNMP | Inactif | Moyenne |
-| 44818, 2222 | TCP, UDP | EtherNet/IP | Si configuré | Moyenne |
-| 1202 | UDP | Variables réseau (NVL) | Si configuré | Moyenne |
+| **1740 à 1743** | UDP | Programmation [S4] | **Actif** | 🔴 **Critique** |
+| **1105** | TCP | Programmation | **Actif** | 🔴 **Critique** |
+| **502** | TCP | Modbus | Inactif dans le tableau du guide | 🔴 **Critique** s'il est ouvert |
+| 20, 21 | TCP | FTP | **Inactif** | 🟠 Élevée |
+| 80 | TCP | Web, en **HTTP** | **Actif** | 🟠 Élevée |
+| 27126, 27127 | UDP | Découverte | **Actif** | 🟢 Faible |
+| 161, 162 | UDP | SNMP | Inactif | 🟡 Moyenne |
+| 44818, 2222 | TCP, UDP | EtherNet/IP | Si configuré | 🟡 Moyenne |
+| 1202 | UDP | Variables réseau (NVL) | Si configuré | 🟡 Moyenne |
 
 Deux erreurs fréquentes dans les notes :
 - **TCP 20547** comme port de programmation : absent du guide lu. Une règle écrite pour ce port ne protège rien.
@@ -158,16 +161,19 @@ nmap --script modbus-discover -p 502 <IP_AUTOMATE>
 ```
 
 ### 4. Protocoles de communication
+
+**Légende** : ✅ présent · ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Remarques |
 |---|---|---|---|---|
-| **Modbus TCP** | Supervision | Non | Non | Risque principal |
-| **Machine Expert** | Programmation | Possible dans les versions récentes | Droits d'utilisateur | À activer |
-| **EtherNet/IP** | Autres automates | Non | Non | — |
+| **Modbus TCP** | Supervision | ❌ Non | ❌ Non | Risque principal |
+| **Machine Expert** | Programmation | ⚠️ Possible dans les versions récentes | ✅ Droits d'utilisateur | À activer |
+| **EtherNet/IP** | Autres automates | ❌ Non | ❌ Non | — |
 | **OPC UA** | — | — | — | **Absent** du guide [S4] et du catalogue [S3] : à écarter |
-| **FTP** | Fichiers, programme | Non | Oui | À fermer |
-| **HTTP** | Web | **Non** | Oui | Mot de passe lisible sur le réseau |
-| **CANopen** | Bus de terrain | Non | Non | Accès physique requis |
-| **Modbus RTU** | Série | Non | Non | — |
+| **FTP** | Fichiers, programme | ❌ Non | ⚠️ Oui | À fermer |
+| **HTTP** | Web | ❌ **Non** | ⚠️ Oui | Mot de passe lisible sur le réseau |
+| **CANopen** | Bus de terrain | ❌ Non | ❌ Non | Accès physique requis |
+| **Modbus RTU** | Série | ❌ Non | ❌ Non | — |
 
 ### 5. Services exposés
 #### 5.1 Comptes et premier accès
@@ -185,13 +191,16 @@ Le guide de 2020 donne un compte par défaut, **`Administrator` / `Administrator
 
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ⚠️ selon la version, le modèle ou une option · ❔ non confirmé
+
 | Mécanisme | Disponible | Par défaut | Notes |
 |---|---|---|---|
-| Droits d'utilisateur | **Oui** | Compte par défaut à changer | — |
-| **Pare-feu intégré** | **Oui** | Règles à écrire | Fichier `/usr/Cfg/FirewallDefault.cmd` ; par interface, adresse, port |
-| Désactivation des services | **Oui** | — | Paramètres de sécurité de l'interface Ethernet |
-| HTTPS | Non décrit par le guide de 2020 | — | Annoncé par des notes : « À VÉRIFIER » |
-| Journal | Limité | — | Journal du pare-feu et du réseau en complément |
+| Droits d'utilisateur | ✅ **Oui** | Compte par défaut à changer | — |
+| **Pare-feu intégré** | ✅ **Oui** | Règles à écrire | Fichier `/usr/Cfg/FirewallDefault.cmd` ; par interface, adresse, port |
+| Désactivation des services | ✅ **Oui** | — | Paramètres de sécurité de l'interface Ethernet |
+| HTTPS | ❔ Non décrit par le guide de 2020 | — | Annoncé par des notes : « À VÉRIFIER » |
+| Journal | ⚠️ Limité | — | Journal du pare-feu et du réseau en complément |
 
 Des notes disent « filtrage : non natif, pare-feu externe » : c'est **faux** pour cette gamme.
 
@@ -245,16 +254,19 @@ Comme cet automate contient un moteur **CODESYS**, suivre aussi les avis CODESYS
 **INCONTROLLER** : une boîte à outils découverte **avant** usage. Son module pour Schneider cherche les automates, essaie des mots de passe, lit et charge des fichiers, coupe la connexion et peut bloquer l'automate [S11]. Récit complet : [[Attaque_INCONTROLLER_PIPEDREAM]].
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S12] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, si les droits d'utilisateur sont désactivés |
-| *Program Upload* : **lire** le programme | T0845 | Oui, idem |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui, si Modbus est ouvert |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Denial of Service* | T0814 | CVE-2024-11737 |
-| *Exploitation of Remote Services* | T0866 | CVE-2024-11737 |
-| *Remote System Information Discovery* | T0888 | Oui |
-| *Loss of Control* | T0827 | Oui |
+| *Program Download* : **écrire** le programme | T0843 | ⚠️ Oui, si les droits d'utilisateur sont désactivés |
+| *Program Upload* : **lire** le programme | T0845 | ❌ Oui, idem |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ⚠️ Oui, si Modbus est ouvert |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Denial of Service* | T0814 | ⚠️ CVE-2024-11737 |
+| *Exploitation of Remote Services* | T0866 | ⚠️ CVE-2024-11737 |
+| *Remote System Information Discovery* | T0888 | ❌ Oui |
+| *Loss of Control* | T0827 | ❌ Oui |
 
 ### 9. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

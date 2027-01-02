@@ -134,11 +134,13 @@ flowchart LR
 - **Ce que voit le KMS** : 32 octets, jamais les données.
 - **Ce que cela apporte** : chaque lecture passe par un point qui **journalise** et peut **refuser**. Retirer un droit coupe l'accès à des téraoctets, instantanément.
 
+**Légende** : ✅ à faire · ⚠️ par prudence · ❌ inutile
+
 | Situation | KEK à changer | DEK à changer | Données à rechiffrer |
 |---|---|---|---|
-| Rotation prévue | Oui | Non | Non |
-| KEK volée, DEK emballées restées hors de portée | Oui | Par prudence | Par prudence |
-| KEK **et** DEK emballées volées | Oui | **Oui** | **Oui** |
+| Rotation prévue | ✅ Oui | ❌ Non | ❌ Non |
+| KEK volée, DEK emballées restées hors de portée | ✅ Oui | ⚠️ Par prudence | ⚠️ Par prudence |
+| KEK **et** DEK emballées volées | ✅ Oui | ✅ **Oui** | ✅ **Oui** |
 
 #### Où stocker les clés ?
 
@@ -165,15 +167,17 @@ flowchart LR
 
 ### Où générer et stocker la clé privée
 
+**Légende** : ✅ non, ou sans danger · ❌ oui, point faible
+
 | Niveau | Support | Exportable ? | Résistance au vol | Usage conseillé |
 |--------|---------|--------------|-------------------|-----------------|
-| 0 | Fichier non chiffré | Oui | ❌ Faible | Labo uniquement |
-| 1 | Fichier chiffré par passphrase / PFX | Oui | Moyenne | Petits besoins |
-| 2 | Magasin OS (CNG/KSP Windows, Keychain macOS) non exportable | Non | Bonne | Postes, serveurs Windows |
-| 3 | **TPM** (2.0) | Non | Très bonne | Certificats machine, Windows Hello |
-| 4 | **Token / smartcard** (YubiKey PIV, carte à puce, SafeNet eToken) | Non | Très bonne | Admin, code signing individuel |
-| 5 | **HSM** réseau/PCIe (Thales Luna, Entrust nShield, Utimaco, AWS CloudHSM, Azure Managed HSM) | Non | Excellente | CA, code signing, TSA, clés critiques |
-| 6 | **KMS cloud** (AWS KMS, Azure Key Vault, GCP KMS) | Non (signature à distance) | Excellente | CI/CD cloud, cosign `--key awskms://…` |
+| 0 | Fichier non chiffré | ❌ Oui | ❌ Faible | Labo uniquement |
+| 1 | Fichier chiffré par passphrase / PFX | ❌ Oui | Moyenne | Petits besoins |
+| 2 | Magasin OS (CNG/KSP Windows, Keychain macOS) non exportable | ✅ Non | Bonne | Postes, serveurs Windows |
+| 3 | **TPM** (2.0) | ✅ Non | Très bonne | Certificats machine, Windows Hello |
+| 4 | **Token / smartcard** (YubiKey PIV, carte à puce, SafeNet eToken) | ✅ Non | Très bonne | Admin, code signing individuel |
+| 5 | **HSM** réseau/PCIe (Thales Luna, Entrust nShield, Utimaco, AWS CloudHSM, Azure Managed HSM) | ✅ Non | Excellente | CA, code signing, TSA, clés critiques |
+| 6 | **KMS cloud** (AWS KMS, Azure Key Vault, GCP KMS) | ✅ Non (signature à distance) | Excellente | CI/CD cloud, cosign `--key awskms://…` |
 
 Interface standard vers les HSM/tokens : **PKCS#11** (Linux/macOS), **CNG/KSP** (Windows), **KMIP**.
 

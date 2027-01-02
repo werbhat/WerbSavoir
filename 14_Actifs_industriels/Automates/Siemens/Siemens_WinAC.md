@@ -138,14 +138,17 @@ sources:
 **Dépendance au BIOS** : Siemens demande d'appliquer, avec le SP3, **les mises à jour du BIOS et de Windows** [S2]. Mettre à jour WinAC seul ne suffit pas.
 
 ### 3. Interfaces réseau et ports
+
+**Légende** : 🔴 critique · 🟠 élevé · 🟡 moyen
+
 | Port | Protocole | Service | État | Criticité |
 |---|---|---|---|---|
-| **102** | TCP | S7 (STEP 7) | **Ouvert** | **Critique** |
-| 80, 443 | TCP | Serveur web, HTTP : vecteur de CVE-2019-13921 [S1] | Selon le projet | Élevée |
-| 161 | UDP | SNMP | Selon Windows | Moyenne |
-| **445** | TCP | Partages Windows (SMB) | Souvent ouvert | **Critique** |
-| **3389** | TCP | Bureau à distance | Selon réglage | **Critique** |
-| 135 | TCP | RPC, DCOM | Souvent ouvert | Élevée |
+| **102** | TCP | S7 (STEP 7) | **Ouvert** | 🔴 **Critique** |
+| 80, 443 | TCP | Serveur web, HTTP : vecteur de CVE-2019-13921 [S1] | Selon le projet | 🟠 Élevée |
+| 161 | UDP | SNMP | Selon Windows | 🟡 Moyenne |
+| **445** | TCP | Partages Windows (SMB) | Souvent ouvert | 🔴 **Critique** |
+| **3389** | TCP | Bureau à distance | Selon réglage | 🔴 **Critique** |
+| 135 | TCP | RPC, DCOM | Souvent ouvert | 🟠 Élevée |
 
 ```bash
 # Sur son propre parc, avec autorisation, hors production
@@ -153,12 +156,15 @@ nmap -sT -p 80,102,135,443,445,3389 <IP_WINAC>
 ```
 
 ### 4. Protocoles de communication
+
+**Légende** : ✅ présent · ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Remarques |
 |---|---|---|---|---|
-| **S7** | Programmation, supervision | Non | Faible | [[S7comm_securite]] |
-| **PROFINET, PROFIBUS** | Terrain, selon la carte | Non | Non | [[PROFINET_securite]] |
-| **SMB** | Fichiers | Partiel | Compte Windows | Chemin d'EternalBlue : [[SMB_securite]] |
-| **RDP** | Bureau à distance | Selon la version | Compte Windows | Chemin de BlueKeep : [[RDP_securite]] |
+| **S7** | Programmation, supervision | ❌ Non | ⚠️ Faible | [[S7comm_securite]] |
+| **PROFINET, PROFIBUS** | Terrain, selon la carte | ❌ Non | ❌ Non | [[PROFINET_securite]] |
+| **SMB** | Fichiers | ⚠️ Partiel | ✅ Compte Windows | Chemin d'EternalBlue : [[SMB_securite]] |
+| **RDP** | Bureau à distance | ⚠️ Selon la version | ✅ Compte Windows | Chemin de BlueKeep : [[RDP_securite]] |
 
 ### 5. Services exposés
 Deux surfaces réunies : celle d'un S7 **sans chiffrement** et celle d'un **vieux Windows**. La seconde est la plus attaquée, car ses outils d'attaque sont publics depuis 2017.
@@ -211,16 +217,19 @@ Des notes affirment qu'**aucun** correctif n'est sorti depuis l'arrêt de la gam
 | **2026** | AA26-231A : menace active sur les automates Siemens S7 [S12] | Même protocole, sur 102 |
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S13] | Identifiant | Applicable |
 |---|---|---|
-| *Exploitation of Remote Services* | T0866 | SMB, bureau à distance |
-| *Program Download* : **écrire** le programme | T0843 | Oui |
-| *Program Upload* : **lire** le programme | T0845 | Oui |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Denial of Service* | T0814 | CVE-2019-13921 et autres |
-| *Loss of Availability* | T0826 | Oui |
-| *Loss of Control* | T0827 | Oui |
+| *Exploitation of Remote Services* | T0866 | ⚠️ SMB, bureau à distance |
+| *Program Download* : **écrire** le programme | T0843 | ❌ Oui |
+| *Program Upload* : **lire** le programme | T0845 | ❌ Oui |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Denial of Service* | T0814 | ⚠️ CVE-2019-13921 et autres |
+| *Loss of Availability* | T0826 | ❌ Oui |
+| *Loss of Control* | T0827 | ❌ Oui |
 
 ### 9. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

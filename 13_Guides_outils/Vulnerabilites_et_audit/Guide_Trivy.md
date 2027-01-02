@@ -76,13 +76,16 @@ image, dossier, dépôt ──> inventaire (paquets, bibliothèques) ──compa
 La **base** est téléchargée au premier lancement (environ 150 Mo lors de l'essai) puis renouvelée chaque jour. Une base ancienne ne connaît pas les failles récentes : la même image, sans changement, donne plus de résultats demain.
 
 ### Que cherche-t-il, et où ?
+
+**Légende** : ✅ oui · ⚠️ en partie ou sous condition
+
 | Cible | Commande | Vulnérabilités | Secrets | Configurations |
 |---|---|---|---|---|
-| Image de conteneur | `trivy image` | Oui | Oui | À demander |
-| Dossier, projet | `trivy fs` | Oui | Oui | À demander |
-| Dépôt Git distant | `trivy repo` | Oui | Oui | À demander |
-| Dockerfile, Kubernetes, Terraform, Helm | `trivy config` | — | — | **Oui** |
-| Inventaire existant | `trivy sbom` | Oui | — | — |
+| Image de conteneur | `trivy image` | ✅ Oui | ✅ Oui | ⚠️ À demander |
+| Dossier, projet | `trivy fs` | ✅ Oui | ✅ Oui | ⚠️ À demander |
+| Dépôt Git distant | `trivy repo` | ✅ Oui | ✅ Oui | ⚠️ À demander |
+| Dockerfile, Kubernetes, Terraform, Helm | `trivy config` | — | — | ✅ **Oui** |
+| Inventaire existant | `trivy sbom` | ✅ Oui | — | — |
 
 « À demander » : `--scanners vuln,misconfig,secret` [S2].
 

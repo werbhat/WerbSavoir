@@ -58,12 +58,15 @@ sources:
 | **Point d'arrêt** | Suspend la recette avant une opération, pour voir l'état intermédiaire |
 
 ### Encoder, chiffrer, hacher : trois choses différentes
+
+**Légende** : ✅ oui · ❌ non
+
 | | Réversible ? | Clé ? | Exemple | Dans CyberChef |
 |---|---|---|---|---|
-| **Encoder** | Oui, par tous | Non | Base64, hexadécimal, URL | *From Base64* |
-| **Compresser** | Oui, par tous | Non | gzip, zlib | *Gunzip*, *Zlib Inflate* |
-| **Chiffrer** | Oui, **avec la clé** | Oui | AES | *AES Decrypt* |
-| **Hacher** | **Non** | Non | SHA-256 | *SHA2* |
+| **Encoder** | ✅ Oui, par tous | ❌ Non | Base64, hexadécimal, URL | *From Base64* |
+| **Compresser** | ✅ Oui, par tous | ❌ Non | gzip, zlib | *Gunzip*, *Zlib Inflate* |
+| **Chiffrer** | ✅ Oui, **avec la clé** | ✅ Oui | AES | *AES Decrypt* |
+| **Hacher** | ❌ **Non** | ❌ Non | SHA-256 | *SHA2* |
 
 CyberChef ne casse rien : sans la clé, un chiffrement correct reste illisible. Voir [[Chiffrement_symetrique_et_asymetrique]].
 

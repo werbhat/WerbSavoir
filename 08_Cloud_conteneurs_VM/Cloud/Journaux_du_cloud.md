@@ -160,12 +160,15 @@ S'y ajoutent les journaux d'**identité** (connexions, échecs, authentification
 Prendre une licence supérieure **pendant** un incident ne fait pas réapparaître les données déjà expirées [S12].
 
 ### Google Cloud : Cloud Audit Logs
+
+**Légende** : ✅ toujours actif · ⚠️ à surveiller · ❌ à activer
+
 | Journal | Désactivable ? | Conservation par défaut |
 |---|---|---|
-| *Admin Activity* | Non | 400 jours, non modifiable (compartiment `_Required`) |
-| *System Event* | Non | 400 jours, non modifiable (`_Required`) |
-| *Data Access* | **Désactivé** par défaut, sauf BigQuery | 30 jours (`_Default`) |
-| *Policy Denied* | Non, mais peut être exclu du stockage | 30 jours (`_Default`) |
+| *Admin Activity* | ✅ Non | 400 jours, non modifiable (compartiment `_Required`) |
+| *System Event* | ✅ Non | 400 jours, non modifiable (`_Required`) |
+| *Data Access* | ❌ **Désactivé** par défaut, sauf BigQuery | 30 jours (`_Default`) |
+| *Policy Denied* | ⚠️ Non, mais peut être exclu du stockage | 30 jours (`_Default`) |
 
 Pour les compartiments de projet, la durée de `_Default` se règle entre 1 et 3 650 jours [S3] [S6].
 

@@ -151,14 +151,16 @@ semanage permissive -d httpd_t     # retour à la normale
 En mode permissif, chaque refus n'est journalisé qu'**une fois** : l'absence de répétition ne veut pas dire que le problème a disparu [S6].
 
 ### Où se règle quoi
+**Légende** : ✅ conservé · ❌ perdu
+
 | Besoin | Commande | Persistant ? |
 |---|---|---|
-| Changer l'étiquette d'un fichier, essai rapide | `chcon -t TYPE fichier` | Non : perdu au prochain `restorecon` |
-| Déclarer l'étiquette normale d'un chemin | `semanage fcontext -a -t TYPE 'motif'` | Oui |
-| Appliquer les étiquettes déclarées | `restorecon -Rv chemin` | Oui |
-| Autoriser un service sur un port | `semanage port -a -t TYPE -p tcp N` | Oui |
-| Activer une option prévue par la politique | `setsebool -P nom on` | Oui, grâce à `-P` |
-| Ajouter une règle nouvelle | `audit2allow -M nom`, puis `semodule -i nom.pp` | Oui |
+| Changer l'étiquette d'un fichier, essai rapide | `chcon -t TYPE fichier` | ❌ Non : perdu au prochain `restorecon` |
+| Déclarer l'étiquette normale d'un chemin | `semanage fcontext -a -t TYPE 'motif'` | ✅ Oui |
+| Appliquer les étiquettes déclarées | `restorecon -Rv chemin` | ✅ Oui |
+| Autoriser un service sur un port | `semanage port -a -t TYPE -p tcp N` | ✅ Oui |
+| Activer une option prévue par la politique | `setsebool -P nom on` | ✅ Oui, grâce à `-P` |
+| Ajouter une règle nouvelle | `audit2allow -M nom`, puis `semodule -i nom.pp` | ✅ Oui |
 
 L'ordre du tableau est aussi l'ordre dans lequel chercher la solution. La dernière ligne est le dernier recours (avis).
 
@@ -218,12 +220,14 @@ SELinux et AppArmor sont deux mécanismes distincts. On utilise celui que la dis
 
 ## Risques et attaques
 ### Ce que SELinux arrête
+**Légende** : ✅ protégé ou refusé · ⚠️ protection partielle · ❌ exposé ou possible
+
 | Situation | Droits Unix seuls | Avec SELinux |
 |---|---|---|
-| Faille dans une application web, lecture d'un fichier personnel en `644` | Possible | Refusée : mauvais type |
-| Service compromis qui ouvre un port inhabituel | Possible au-dessus de 1024 | Refusé si le type du port n'est pas autorisé |
-| Service compromis qui contacte la base de données ou Internet | Possible | Refusé tant que le booléen réseau est à `off` |
-| Conteneur évadé qui lit les fichiers d'un autre | Possible si les droits le permettent | Refusé par les catégories |
+| Faille dans une application web, lecture d'un fichier personnel en `644` | ❌ Possible | ✅ Refusée : mauvais type |
+| Service compromis qui ouvre un port inhabituel | ⚠️ Possible au-dessus de 1024 | ✅ Refusé si le type du port n'est pas autorisé |
+| Service compromis qui contacte la base de données ou Internet | ❌ Possible | ✅ Refusé tant que le booléen réseau est à `off` |
+| Conteneur évadé qui lit les fichiers d'un autre | ⚠️ Possible si les droits le permettent | ✅ Refusé par les catégories |
 
 ### Ce qu'il n'arrête pas
 - **Ce que la politique autorise** : une injection SQL passe par la connexion normale à la base.

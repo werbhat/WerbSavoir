@@ -118,13 +118,15 @@ Pourquoi l'étape 6 ? Sans projet à niveau, l'automate garde l'ancien comportem
 3. Mode : seules les adresses de la liste sont admises (*Allow Listed Only*).
 4. Recharger.
 
+**Légende** : ✅ autorisé · ⛔ interdit
+
 | Ligne | Adresse | FTP | TFTP | HTTPS | 502 | EtherNet/IP | SNMP |
 |---|---|---|---|---|---|---|---|
-| 1 | Console d'ingénierie | Non | Non | Oui | **Oui** | Non | Non |
-| 2 | Supervision | Non | Non | Non | **Oui** | Non | Non |
-| 3 | Historisation | Non | Non | Non | **Oui** | Non | Non |
-| 4 | Passerelle industrielle | Non | Non | Non | **Oui** | Non | Non |
-| 5 | Serveur de surveillance | Non | Non | Non | Non | Non | **Oui** |
+| 1 | Console d'ingénierie | ⛔ Non | ⛔ Non | ✅ Oui | ✅ **Oui** | ⛔ Non | ⛔ Non |
+| 2 | Supervision | ⛔ Non | ⛔ Non | ⛔ Non | ✅ **Oui** | ⛔ Non | ⛔ Non |
+| 3 | Historisation | ⛔ Non | ⛔ Non | ⛔ Non | ✅ **Oui** | ⛔ Non | ⛔ Non |
+| 4 | Passerelle industrielle | ⛔ Non | ⛔ Non | ⛔ Non | ✅ **Oui** | ⛔ Non | ⛔ Non |
+| 5 | Serveur de surveillance | ⛔ Non | ⛔ Non | ⛔ Non | ⛔ Non | ⛔ Non | ✅ **Oui** |
 
 **Piège** : la **première ligne qui correspond** décide [S1]. Une adresse précise se place donc **au-dessus** de son sous-réseau.
 
@@ -240,20 +242,23 @@ Bloquer aussi les diffusions inutiles. **Preuve** : un relevé des règles **et*
 **Preuve** : signature du programme de sûreté notée ; verrouillage actif ; **essais périodiques** faits et datés ; alarme si le mode maintenance s'active.
 
 ### Récapitulatif
+
+**Légende** : ✅ sans coupure · ⚠️ brève, ou au rechargement · ❌ coupure
+
 | | Étape | Coupure | Preuve |
 |---|---|---|---|
-| 1 | Micrologiciel | **Oui** | Version lue |
-| 2 et 3 | FTP, TFTP | Rechargement | Ports fermés |
-| 4 | Liste d'adresses | Rechargement | Essai refusé |
-| 5 | Mot de passe | Rechargement | Connexion refusée |
-| 6 | Protection mémoire | Câblage | Chargement refusé |
-| 7 | BMENUA0100 | **Oui** | Client inconnu refusé |
-| 8 | HTTPS | Rechargement | 80 fermé |
-| 9 | SNMP | Rechargement | `public` refusé |
-| 10 | Pare-feu | Courte | Refus essayés |
-| 11 | Sonde | Non | Alerte reçue |
-| 12 | Certificats | Non | Dates notées |
-| 13 | Sûreté | **Oui** | Signature notée |
+| 1 | Micrologiciel | ❌ **Oui** | Version lue |
+| 2 et 3 | FTP, TFTP | ⚠️ Rechargement | Ports fermés |
+| 4 | Liste d'adresses | ⚠️ Rechargement | Essai refusé |
+| 5 | Mot de passe | ⚠️ Rechargement | Connexion refusée |
+| 6 | Protection mémoire | ⚠️ Câblage | Chargement refusé |
+| 7 | BMENUA0100 | ❌ **Oui** | Client inconnu refusé |
+| 8 | HTTPS | ⚠️ Rechargement | 80 fermé |
+| 9 | SNMP | ⚠️ Rechargement | `public` refusé |
+| 10 | Pare-feu | ⚠️ Courte | Refus essayés |
+| 11 | Sonde | ✅ Non | Alerte reçue |
+| 12 | Certificats | ✅ Non | Dates notées |
+| 13 | Sûreté | ❌ **Oui** | Signature notée |
 
 Un rechargement peut demander un **arrêt** selon la modification : le prévoir.
 

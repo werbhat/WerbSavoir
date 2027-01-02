@@ -98,19 +98,22 @@ Un disque chiffré (BitLocker, LUKS) copié éteint est **illisible** sans la cl
 Une seule affaire ouverte à la fois ; le rapport se fait par affaire [S2].
 
 ### Modules d'analyse
+
+**Légende** : ✅ dès le départ · ⚠️ ensuite, ou selon le cas
+
 | Module [S2] | Apport | Premier passage ? |
 |---|---|---|
-| *Recent Activity* | Navigateurs, registre | Oui |
-| *Hash Lookup* | Écarte les fichiers connus, signale les mauvais | Oui |
-| *File Type Identification* | Vrai type, d'après le contenu | Oui |
-| *Extension Mismatch Detector* | Extension qui ment | Oui |
-| *Embedded File Extraction* | Ouvre ZIP et documents | Oui |
-| *Email Parser* | MBOX, PST | Selon le cas |
-| *Encryption Detection* | Fichiers chiffrés | Oui |
-| *Keyword Search* | Mots, expressions | Ensuite : long |
-| *PhotoRec Carver* | Récupère dans l'espace libre | Ensuite : long |
-| *Picture Analyzer* | Données EXIF des photos | Selon le cas |
-| *Data Source Integrity* | Contrôle la somme interne d'une image E01 | Oui |
+| *Recent Activity* | Navigateurs, registre | ✅ Oui |
+| *Hash Lookup* | Écarte les fichiers connus, signale les mauvais | ✅ Oui |
+| *File Type Identification* | Vrai type, d'après le contenu | ✅ Oui |
+| *Extension Mismatch Detector* | Extension qui ment | ✅ Oui |
+| *Embedded File Extraction* | Ouvre ZIP et documents | ✅ Oui |
+| *Email Parser* | MBOX, PST | ⚠️ Selon le cas |
+| *Encryption Detection* | Fichiers chiffrés | ✅ Oui |
+| *Keyword Search* | Mots, expressions | ⚠️ Ensuite : long |
+| *PhotoRec Carver* | Récupère dans l'espace libre | ⚠️ Ensuite : long |
+| *Picture Analyzer* | Données EXIF des photos | ⚠️ Selon le cas |
+| *Data Source Integrity* | Contrôle la somme interne d'une image E01 | ✅ Oui |
 
 Autopsy traite d'abord les dossiers des **utilisateurs** [S3] : les premiers résultats utiles arrivent vite. Un module peut être relancé plus tard : clic droit sur la source, *Run Ingest Modules* [S3].
 

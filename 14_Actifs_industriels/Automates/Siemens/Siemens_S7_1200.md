@@ -275,19 +275,21 @@ Mémoires, entrées et temps : [S4]. Les CPU G1 de sûreté ont plus de mémoire
 #### 3.1 Ports
 La colonne G2 vient du tableau officiel [S2]. L'état d'origine de la **G1** varie avec le micrologiciel : le relever sur votre appareil.
 
+**Légende** : 🔓 ouvert · 🔒 fermé · ✅ réglable · ❌ non réglable · ⚠️ selon la version ou le réglage · ❔ non confirmé · 🔴 critique · 🟠 élevé · 🟡 moyen · 🟢 faible
+
 | Port | Protocole | Service | G2, état d'origine | G1 | Désactivable | Criticité |
 |---|---|---|---|---|---|---|
-| 80 | TCP | Web, HTTP | Non listé | Fermé tant que le web n'est pas activé [S3] | Oui | Élevée |
-| 443 | TCP | Web, HTTPS | **Désactivé** | Idem [S3] | Oui | Moyenne |
-| 102 | TCP | S7comm, S7comm-plus, TLS compris | **Actif** | Actif | **Non** | **Critique** |
-| 161 | UDP | SNMP | **Désactivé** | **Désactivé à partir de V4.6** [S33] ; avant, actif : le couper par programme [S34] | Oui | Moyenne |
-| 34964 | UDP | PROFINET, gestion des relations | **Actif** | Actif | **Non** | Moyenne |
-| 4840 | TCP | Serveur OPC UA | Désactivé | Selon version | Oui | Moyenne |
-| 502 | TCP | Modbus TCP | Désactivé, ouvert par le programme | Idem | Oui, port modifiable | Élevée si ouvert |
-| 25 ; 465, 587 | TCP, sortant | Courriel, sans puis avec TLS | Désactivé | — | Oui | Faible |
-| 68 | UDP, sortant | DHCP | Désactivé | — | Oui | Faible |
-| 123 | UDP, sortant | NTP | Désactivé | — | Oui | Faible |
-| 514 ; 6514 | UDP ; TCP, sortant | Syslog, sans puis avec TLS | Désactivé | — | Oui | Faible |
+| 80 | TCP | Web, HTTP | ❔ Non listé | 🔒 Fermé tant que le web n'est pas activé [S3] | ✅ Oui | 🟠 Élevée |
+| 443 | TCP | Web, HTTPS | 🔒 **Désactivé** | Idem [S3] | ✅ Oui | 🟡 Moyenne |
+| 102 | TCP | S7comm, S7comm-plus, TLS compris | 🔓 **Actif** | 🔓 Actif | ❌ **Non** | 🔴 **Critique** |
+| 161 | UDP | SNMP | 🔒 **Désactivé** | ⚠️ **Désactivé à partir de V4.6** [S33] ; avant, actif : le couper par programme [S34] | ✅ Oui | 🟡 Moyenne |
+| 34964 | UDP | PROFINET, gestion des relations | 🔓 **Actif** | 🔓 Actif | ❌ **Non** | 🟡 Moyenne |
+| 4840 | TCP | Serveur OPC UA | 🔒 Désactivé | ⚠️ Selon version | ✅ Oui | 🟡 Moyenne |
+| 502 | TCP | Modbus TCP | 🔒 Désactivé, ouvert par le programme | Idem | ✅ Oui, port modifiable | 🟠 Élevée si ouvert |
+| 25 ; 465, 587 | TCP, sortant | Courriel, sans puis avec TLS | 🔒 Désactivé | — | ✅ Oui | 🟢 Faible |
+| 68 | UDP, sortant | DHCP | 🔒 Désactivé | — | ✅ Oui | 🟢 Faible |
+| 123 | UDP, sortant | NTP | 🔒 Désactivé | — | ✅ Oui | 🟢 Faible |
+| 514 ; 6514 | UDP ; TCP, sortant | Syslog, sans puis avec TLS | 🔒 Désactivé | — | ✅ Oui | 🟢 Faible |
 
 **À propos du port 8448** : des documents l'attribuent à « S7comm+ chiffré ». Il n'apparaît dans **aucun** manuel Siemens lu. La communication protégée par TLS reste sur le **port 102**.
 
@@ -310,17 +312,20 @@ Exemple de réponse attendue (valeurs d'illustration) :
 ```
 
 ### 4. Protocoles de communication
+
+**Légende** : ✅ présent · ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Intégrité | Remarques |
 |---|---|---|---|---|---|
-| **S7comm** (PUT/GET) | Échanges avec d'anciens équipements | Non | Non | Non | **Désactivé d'origine** : « Autoriser l'accès PUT/GET » [S3] |
-| **S7comm-plus**, ancien mode | TIA Portal avant V17 | Partiel, **clé commune** | Mot de passe | Partielle | Ne plus autoriser [S6] |
-| **Communication PG/PC et IHM sécurisée** | TIA Portal **V17** et V4.5.0 | **TLS 1.3** [S6] | Certificat de la CPU | Oui | À imposer |
-| **PROFINET** | Entrées et sorties distribuées | Non | Non | Non | [[PROFINET_securite]] |
-| **HTTP** | Pages web | Non | Utilisateurs | Non | À fermer |
-| **HTTPS** | Pages web | Oui | Utilisateurs, certificat | Oui | Présent dès 2015 [S3] |
-| **OPC UA** | Échanges avec la supervision | Selon le mode choisi | Certificats, utilisateurs | Oui | Serveur **intégré** à la G2 [S2] ; en G1 à partir de **V4.4** [S35] |
-| **Modbus TCP** | Interopérabilité | Non | Non | Non | Instructions `MB_SERVER` et `MB_CLIENT` |
-| **SNMP** | Supervision réseau | Non | Communauté | Non | G2 : **V1 seulement**, sans alarmes [S2]. SNMPv3 est cité pour les **modules** de communication |
+| **S7comm** (PUT/GET) | Échanges avec d'anciens équipements | ❌ Non | ❌ Non | ❌ Non | **Désactivé d'origine** : « Autoriser l'accès PUT/GET » [S3] |
+| **S7comm-plus**, ancien mode | TIA Portal avant V17 | ⚠️ Partiel, **clé commune** | ⚠️ Mot de passe | ⚠️ Partielle | Ne plus autoriser [S6] |
+| **Communication PG/PC et IHM sécurisée** | TIA Portal **V17** et V4.5.0 | ✅ **TLS 1.3** [S6] | ✅ Certificat de la CPU | ✅ Oui | À imposer |
+| **PROFINET** | Entrées et sorties distribuées | ❌ Non | ❌ Non | ❌ Non | [[PROFINET_securite]] |
+| **HTTP** | Pages web | ❌ Non | ⚠️ Utilisateurs | ❌ Non | À fermer |
+| **HTTPS** | Pages web | ✅ Oui | ✅ Utilisateurs, certificat | ✅ Oui | Présent dès 2015 [S3] |
+| **OPC UA** | Échanges avec la supervision | ⚠️ Selon le mode choisi | ✅ Certificats, utilisateurs | ✅ Oui | Serveur **intégré** à la G2 [S2] ; en G1 à partir de **V4.4** [S35] |
+| **Modbus TCP** | Interopérabilité | ❌ Non | ❌ Non | ❌ Non | Instructions `MB_SERVER` et `MB_CLIENT` |
+| **SNMP** | Supervision réseau | ❌ Non | ⚠️ Communauté | ❌ Non | G2 : **V1 seulement**, sans alarmes [S2]. SNMPv3 est cité pour les **modules** de communication |
 
 ### 5. Services exposés
 #### 5.1 Serveur web
@@ -356,16 +361,19 @@ Les échanges **entre automates** par instructions de communication ne sont **pa
 
 ### 6. Mécanismes de sécurité natifs
 #### 6.1 Authentification et contrôle d'accès
+
+**Légende** : ✅ oui · ⚠️ selon la version, ou à régler · ❌ non
+
 | Mécanisme | Disponible | Actif d'origine | Notes |
 |---|---|---|---|
-| Niveaux d'accès par mot de passe | Oui | Non en G1 | 4 niveaux |
-| Communication par certificats | V4.5.0 et V17 | Oui après migration | Certificat propre à chaque CPU |
-| Mot de passe des données confidentielles | V4.5.0 et V17 | À définir | Remplace la clé commune |
-| Refus de l'ancien mode | V4.5.0 et V17 | Oui [S6] | Ne pas réactiver |
-| Utilisateurs et rôles (UMAC) | G2 [S2] | Oui | Droits : complet, lecture, IHM |
-| Blocage après échecs | G2 : **réglable** [S2] | À configurer | G1 : aucun blocage décrit dans les documents lus [S3] [S36] |
-| Protection de savoir-faire et anticopie | Oui | Non | Bloc lié à la carte ou à la CPU [S3] |
-| Commutateur RUN/STOP | Non en G1 | — | Voir 2.2 |
+| Niveaux d'accès par mot de passe | ✅ Oui | ❌ Non en G1 | 4 niveaux |
+| Communication par certificats | ⚠️ V4.5.0 et V17 | ✅ Oui après migration | Certificat propre à chaque CPU |
+| Mot de passe des données confidentielles | ⚠️ V4.5.0 et V17 | ⚠️ À définir | Remplace la clé commune |
+| Refus de l'ancien mode | ⚠️ V4.5.0 et V17 | ✅ Oui [S6] | Ne pas réactiver |
+| Utilisateurs et rôles (UMAC) | ⚠️ G2 [S2] | ✅ Oui | Droits : complet, lecture, IHM |
+| Blocage après échecs | ⚠️ G2 : **réglable** [S2] | ⚠️ À configurer | G1 : aucun blocage décrit dans les documents lus [S3] [S36] |
+| Protection de savoir-faire et anticopie | ✅ Oui | ❌ Non | Bloc lié à la carte ou à la CPU [S3] |
+| Commutateur RUN/STOP | ❌ Non en G1 | — | Voir 2.2 |
 
 #### 6.2 Chiffrement
 | Élément | Protégé | Notes |
@@ -376,11 +384,14 @@ Les échanges **entre automates** par instructions de communication ne sont **pa
 | Carte mémoire | Non chiffrée ; données confidentielles protégées par mot de passe à partir de V17 | Carte à garder sous clé |
 
 #### 6.3 Journalisation
+
+**Légende** : ✅ oui · ⚠️ selon la version, le modèle ou une option · ❔ non confirmé
+
 | Fonction | G1 | G2 [S2] |
 |---|---|---|
-| Tampon de diagnostic | Oui | Oui |
-| Événements de sécurité | Selon version | Connexion réussie ou non, niveau de protection modifié, micrologiciel ou carte **manipulés**, sauvegarde, restauration |
-| Envoi Syslog | « À VÉRIFIER » | Oui, vers un serveur, en **TLS** ou UDP |
+| Tampon de diagnostic | ✅ Oui | ✅ Oui |
+| Événements de sécurité | ⚠️ Selon version | ✅ Connexion réussie ou non, niveau de protection modifié, micrologiciel ou carte **manipulés**, sauvegarde, restauration |
+| Envoi Syslog | ❔ « À VÉRIFIER » | ✅ Oui, vers un serveur, en **TLS** ou UDP |
 
 La collecte locale des messages ne se désactive pas en G2, mais l'**envoi** est à configurer [S2].
 
@@ -447,14 +458,17 @@ Avis équivalents de la CISA : CVE-2022-38465 [S22], CVE-2019-13940 [S23].
 | **2026** | AA26-231A [S26] | **S7-1200 cité** : 1211C, 1212C, 1214C, 1215C, 1217C |
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S27] | Identifiant | Applicable |
 |---|---|---|
-| *Program Upload* (lire) | T0845 | Oui si accès non protégé |
-| *Program Download* (écrire) | T0843 | Oui |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui |
-| *Exploitation of Remote Services* | T0866 | Oui, CVE-2020-15782 |
-| *Valid Accounts* | T0859 | Oui, mots de passe retrouvés |
-| *Brute Force I/O* | T0806 | Possible ; elle vise les **entrées et sorties**, pas les mots de passe |
+| *Program Upload* (lire) | T0845 | ⚠️ Oui si accès non protégé |
+| *Program Download* (écrire) | T0843 | ❌ Oui |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui |
+| *Exploitation of Remote Services* | T0866 | ❌ Oui, CVE-2020-15782 |
+| *Valid Accounts* | T0859 | ❌ Oui, mots de passe retrouvés |
+| *Brute Force I/O* | T0806 | ⚠️ Possible ; elle vise les **entrées et sorties**, pas les mots de passe |
 
 ### 9. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

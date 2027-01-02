@@ -60,11 +60,14 @@ sources:
 
 ## Fonctionnement
 ### Le maillon qui manquait
+
+**Légende** : ✅ oui · ❌ non
+
 | Contrôle | Domaine vérifié | Vu par le lecteur ? |
 |---|---|---|
-| [[SPF_autoriser_les_serveurs]] | Enveloppe, `MAIL FROM` | Non |
-| [[DKIM_signer_les_messages]] | `d=` de la signature | Non |
-| **DMARC** | **`From`** | **Oui** |
+| [[SPF_autoriser_les_serveurs]] | Enveloppe, `MAIL FROM` | ❌ Non |
+| [[DKIM_signer_les_messages]] | `d=` de la signature | ❌ Non |
+| **DMARC** | **`From`** | ✅ **Oui** |
 
 Un fraudeur peut réussir SPF et DKIM avec **son** domaine tout en affichant le vôtre. DMARC demande que le domaine validé et le domaine affiché soient **alignés**. Il suffit que l'un des deux contrôles réussisse et soit aligné.
 
@@ -188,15 +191,17 @@ dig +short TXT bon.test._report._dmarc.analyse.test
 ## Risques et attaques
 DMARC ferme **une** porte : l'usage de votre domaine exact. Les autres restent ouvertes.
 
+**Légende** : ✅ protégé · ⚠️ protection incertaine · ❌ non protégé
+
 | Attaque | DMARC protège ? | Complément |
 |---|---|---|
-| Domaine exact | **Oui** | |
-| Sous-domaine inventé | **Oui**, avec `np` ou `sp` | |
-| Domaine ressemblant, `b0n.test` | Non | Surveillance des noms, vigilance |
-| **Nom affiché** : « Direction `<x@pirate.test>` » | Non, explicitement hors sujet [S1] | Bannière externe, protection contre l'imitation |
-| Compte volé | Non | Second facteur, voir [[Durcir_Exchange_Online]] |
-| Prestataire mal cloisonné | Non : le message est aligné | `?` devant son `include`, clé dédiée |
-| Message à **plusieurs `From`** | Peut échapper au contrôle [S1] | Le refuser en réception |
+| Domaine exact | ✅ **Oui** | |
+| Sous-domaine inventé | ✅ **Oui**, avec `np` ou `sp` | |
+| Domaine ressemblant, `b0n.test` | ❌ Non | Surveillance des noms, vigilance |
+| **Nom affiché** : « Direction `<x@pirate.test>` » | ❌ Non, explicitement hors sujet [S1] | Bannière externe, protection contre l'imitation |
+| Compte volé | ❌ Non | Second facteur, voir [[Durcir_Exchange_Online]] |
+| Prestataire mal cloisonné | ❌ Non : le message est aligné | `?` devant son `include`, clé dédiée |
+| Message à **plusieurs `From`** | ⚠️ Peut échapper au contrôle [S1] | Le refuser en réception |
 | Faux rapports, rapports piégés | — | Analyseur robuste, sans entités XML, boîte dédiée |
 
 La réussite de DMARC veut dire « ce domaine a bien envoyé », pas « ce message est sûr ». Une fraude envoyée depuis un domaine bien configuré a tous ses contrôles au vert.

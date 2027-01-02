@@ -91,14 +91,16 @@ Conséquences directes :
 - Effacer tous les emplacements rend les données définitivement illisibles.
 
 ### LUKS1 et LUKS2
+**Légende** : ✅ oui · ⚠️ avec une réserve · ❌ non
+
 | | LUKS1 | LUKS2 |
 |---|---|---|
-| Format par défaut | Ancien | Oui, dans les versions actuelles |
+| Format par défaut | Ancien | ✅ Oui, dans les versions actuelles |
 | Dérivation de clé | PBKDF2 | **argon2id**, coûteux en mémoire, qui freine les cartes graphiques |
 | Emplacements | 8 | 32 |
 | En-tête | Une copie | Métadonnées en **double**, avec contrôle d'erreur |
-| Jetons (TPM, FIDO2) | Non | Oui |
-| Chiffrement à nouveau, volume ouvert | Non | Oui |
+| Jetons (TPM, FIDO2) | ❌ Non | ✅ Oui |
+| Chiffrement à nouveau, volume ouvert | ❌ Non | ✅ Oui |
 
 Les métadonnées de LUKS2 sont en double, mais **pas la zone des emplacements de clé** : la spécification ne la rend pas redondante [S2]. Un en-tête abîmé peut donc toujours faire perdre le volume.
 
@@ -214,17 +216,19 @@ Conditions pour s'y fier :
 - sur un **SSD**, une ancienne copie de l'en-tête peut rester dans des cellules mises de côté par l'électronique : la documentation de cryptsetup prévient que l'on ne peut pas effacer de façon fiable une partie d'un tel disque [S1]. Ajoutez la commande d'effacement du fabricant, ou la destruction physique pour les données sensibles.
 
 ## Risques et attaques
+**Légende** : ✅ oui · ⚠️ en partie · ❌ non
+
 | Situation | LUKS protège ? | Complément |
 |---|---|---|
-| Ordinateur éteint volé | Oui, si la phrase est solide | Phrase longue, voir [[Mots_de_passe_et_phrases_de_passe]] |
-| Ordinateur volé en **veille** | Non : la clé est en mémoire | Hibernation chiffrée ou arrêt |
-| Disque envoyé en réparation | Oui | Ne pas joindre la phrase |
-| Intrusion par le réseau | Non : le volume est ouvert | Durcissement, [[SELinux]] ou [[AppArmor]] |
-| Rançongiciel | Non : il chiffre par-dessus | [[Regle_3_2_1_et_sauvegardes_hors_ligne]] |
-| Partition de démarrage modifiée pendant une absence | Non : `/boot` est souvent en clair | Démarrage sécurisé, TPM |
-| Partition d'échange (*swap*) en clair | Non : des secrets y sont écrits | La chiffrer aussi |
-| Phrase recherchée hors ligne | Freinée par argon2id | Longueur de la phrase |
-| Panne du disque, oubli de la phrase | Non | Sauvegarde des données, clé de secours |
+| Ordinateur éteint volé | ⚠️ Oui, si la phrase est solide | Phrase longue, voir [[Mots_de_passe_et_phrases_de_passe]] |
+| Ordinateur volé en **veille** | ❌ Non : la clé est en mémoire | Hibernation chiffrée ou arrêt |
+| Disque envoyé en réparation | ✅ Oui | Ne pas joindre la phrase |
+| Intrusion par le réseau | ❌ Non : le volume est ouvert | Durcissement, [[SELinux]] ou [[AppArmor]] |
+| Rançongiciel | ❌ Non : il chiffre par-dessus | [[Regle_3_2_1_et_sauvegardes_hors_ligne]] |
+| Partition de démarrage modifiée pendant une absence | ❌ Non : `/boot` est souvent en clair | Démarrage sécurisé, TPM |
+| Partition d'échange (*swap*) en clair | ❌ Non : des secrets y sont écrits | La chiffrer aussi |
+| Phrase recherchée hors ligne | ⚠️ Freinée par argon2id | Longueur de la phrase |
+| Panne du disque, oubli de la phrase | ❌ Non | Sauvegarde des données, clé de secours |
 
 ### L'attaque hors ligne
 Celui qui a copié le disque essaie des phrases aussi vite que son matériel le permet, sans blocage. argon2id rend chaque essai lent et gourmand en mémoire. Cela aide une phrase moyenne, mais ne sauve pas une phrase présente dans un dictionnaire. Une ancienne clé en PBKDF2 est bien plus rapide à attaquer : `cryptsetup luksConvertKey --pbkdf argon2id` la met à jour sur un volume LUKS2.

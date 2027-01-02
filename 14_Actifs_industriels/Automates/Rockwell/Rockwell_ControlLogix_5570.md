@@ -211,16 +211,19 @@ Tous les modules partagent le **même bus de fond de châssis**. *Trusted Slot* 
 
 ### 3. Interfaces réseau et ports
 #### 3.1 Ports
+
+**Légende** : 🔓 ouvert · ✅ réglable · ❌ non réglable · ⚠️ selon la version ou le réglage · 🔴 critique · 🟠 élevé · 🟡 moyen · 🟢 faible
+
 | Port | Protocole | Service | État | Modifiable | Criticité |
 |---|---|---|---|---|---|
-| 44818 | TCP, UDP | EtherNet/IP (CIP) : programmation, supervision [S6] | **Ouvert** | Non | **Critique** |
-| 2222 | UDP | EtherNet/IP, données cycliques [S6] | **Ouvert** | Non | **Critique** |
-| 80 | TCP | Serveur web | Selon la version : « À VÉRIFIER » | Désactivable | Élevée |
-| 443 | TCP | HTTPS | Disponible selon la version : « À VÉRIFIER » | Oui | Moyenne |
-| 161 | UDP | SNMP | **Ouvert** ou non selon la version : « À VÉRIFIER » | Désactivable | Moyenne |
-| 5353 | UDP | mDNS, sur les modules **1756-EN4** [S7] | **Ouvert** | Bloquable | Moyenne |
-| **2221** | TCP, UDP | **CIP Security** (TLS, DTLS) | Option | Oui | Faible si activé |
-| 17185 | UDP | Agent de débogage WDB (VxWorks) des modules EN2 et EN3, port relevé par le CERT/CC pour ce service [S27] | CVE-2025-7353 [S8] | Mise à jour | **Critique** |
+| 44818 | TCP, UDP | EtherNet/IP (CIP) : programmation, supervision [S6] | 🔓 **Ouvert** | ❌ Non | 🔴 **Critique** |
+| 2222 | UDP | EtherNet/IP, données cycliques [S6] | 🔓 **Ouvert** | ❌ Non | 🔴 **Critique** |
+| 80 | TCP | Serveur web | ⚠️ Selon la version : « À VÉRIFIER » | ✅ Désactivable | 🟠 Élevée |
+| 443 | TCP | HTTPS | ⚠️ Disponible selon la version : « À VÉRIFIER » | ✅ Oui | 🟡 Moyenne |
+| 161 | UDP | SNMP | ⚠️ **Ouvert** ou non selon la version : « À VÉRIFIER » | ✅ Désactivable | 🟡 Moyenne |
+| 5353 | UDP | mDNS, sur les modules **1756-EN4** [S7] | 🔓 **Ouvert** | ✅ Bloquable | 🟡 Moyenne |
+| **2221** | TCP, UDP | **CIP Security** (TLS, DTLS) | ⚠️ Option | ✅ Oui | 🟢 Faible si activé |
+| 17185 | UDP | Agent de débogage WDB (VxWorks) des modules EN2 et EN3, port relevé par le CERT/CC pour ce service [S27] | CVE-2025-7353 [S8] | ⚠️ Mise à jour | 🔴 **Critique** |
 
 CIP Security emploie le port **2221**, et non 44818 : une règle de pare-feu écrite pour 44818 bloque le trafic protégé.
 
@@ -250,19 +253,22 @@ Dernière génération : CIP Security, deux ports, anneau DLR (*Device Level Rin
 | CVE-2025-8007, CVE-2025-8008 [S10] | 6.001 et antérieures | **7.001** |
 
 ### 4. Protocoles de communication
+
+**Légende** : ✅ présent · ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Intégrité | Remarques |
 |---|---|---|---|---|---|
-| **EtherNet/IP (CIP)** | Programmation, supervision, entrées et sorties | Non | Non | Non | Risque principal : [[EtherNet_IP_et_CIP]] |
-| **CIP Security** | Échanges protégés | **TLS, DTLS** | **Certificats** | Oui | **Non activé d'origine** |
-| **PCCC, DF1** | Compatibilité SLC et MicroLogix | Non | Non | Non | Compatibilité, à fermer au pare-feu |
-| **HTTP** | Interface web | Non | Selon la page | Non | — |
-| **HTTPS** | Interface web | TLS | Oui | Oui | Selon la version : « À VÉRIFIER » |
-| **ControlNet** | Bus temps réel | Non | Non | Non | Module 1756-CN2 |
-| **DeviceNet** | Capteurs et actionneurs | Non | Non | Non | Module 1756-DNB |
-| **DH+, Remote I/O** | Anciennes gammes PLC-5, SLC 500 | Non | Non | Non | Souvent la **passerelle** d'une migration |
-| **OPC UA** | Supervision | TLS | Certificats | Oui | Par FactoryTalk Linx, sur un serveur : [[OPC_UA_securite]] |
-| **SNMP v1, v3** | Supervision réseau | v3 | v3 | v3 | v1 d'origine ; v3 : « À VÉRIFIER » |
-| **PTP (IEEE 1588)** | Synchronisation des horloges | Non | Non | Non | Selon l'usage |
+| **EtherNet/IP (CIP)** | Programmation, supervision, entrées et sorties | ❌ Non | ❌ Non | ❌ Non | Risque principal : [[EtherNet_IP_et_CIP]] |
+| **CIP Security** | Échanges protégés | ✅ **TLS, DTLS** | ✅ **Certificats** | ✅ Oui | **Non activé d'origine** |
+| **PCCC, DF1** | Compatibilité SLC et MicroLogix | ❌ Non | ❌ Non | ❌ Non | Compatibilité, à fermer au pare-feu |
+| **HTTP** | Interface web | ❌ Non | ⚠️ Selon la page | ❌ Non | — |
+| **HTTPS** | Interface web | ✅ TLS | ✅ Oui | ✅ Oui | Selon la version : « À VÉRIFIER » |
+| **ControlNet** | Bus temps réel | ❌ Non | ❌ Non | ❌ Non | Module 1756-CN2 |
+| **DeviceNet** | Capteurs et actionneurs | ❌ Non | ❌ Non | ❌ Non | Module 1756-DNB |
+| **DH+, Remote I/O** | Anciennes gammes PLC-5, SLC 500 | ❌ Non | ❌ Non | ❌ Non | Souvent la **passerelle** d'une migration |
+| **OPC UA** | Supervision | ✅ TLS | ✅ Certificats | ✅ Oui | Par FactoryTalk Linx, sur un serveur : [[OPC_UA_securite]] |
+| **SNMP v1, v3** | Supervision réseau | ✅ v3 | ✅ v3 | ✅ v3 | v1 d'origine ; v3 : « À VÉRIFIER » |
+| **PTP (IEEE 1588)** | Synchronisation des horloges | ❌ Non | ❌ Non | ❌ Non | Selon l'usage |
 
 ### 5. Services exposés
 #### 5.1 Interface web
@@ -301,20 +307,23 @@ La norme cite **TLS 1.2** (RFC 5246) et DTLS 1.2 (RFC 6347) [S11] ; le « TLS 1.
 | Mise à jour | FactoryTalk Service Platform **6.40** au moins : jusqu'à 6.31, le jeton d'un service peut être réemployé sur un autre annuaire (9,8) [S12] |
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ⚠️ selon la version, le modèle ou une option · ❌ non
+
 | Mécanisme | Disponible | Notes |
 |---|---|---|
-| Protection du code source | Oui | *Source Protection* : lecture et modification des blocs |
-| CIP Security | Oui, voir 5.2 | **Non activé d'origine** |
-| *Trusted Slot* | Oui | **Contournable** sans mise à jour : CVE-2024-6242 |
-| Commutateur RUN, REM, PROG | Oui, **physique** | Première protection de la gamme |
-| Verrouillage de la carte SD | Oui | — |
-| FactoryTalk Security | Option | Logiciel supplémentaire |
-| Détection de changement | Oui | Valeur d'audit à surveiller par la supervision |
-| Journal de l'automate | Oui | *Controller Log* |
-| FactoryTalk Audit | Option | Traces côté serveur |
-| Filtrage d'adresses IP | Non | Pare-feu externe |
-| Module de sécurité matériel (HSM) | Partiel : « À VÉRIFIER » | Protection de la clé privée |
-| Redondance d'unités centrales | Oui | Disponibilité, pas sécurité |
+| Protection du code source | ✅ Oui | *Source Protection* : lecture et modification des blocs |
+| CIP Security | ✅ Oui, voir 5.2 | **Non activé d'origine** |
+| *Trusted Slot* | ✅ Oui | **Contournable** sans mise à jour : CVE-2024-6242 |
+| Commutateur RUN, REM, PROG | ✅ Oui, **physique** | Première protection de la gamme |
+| Verrouillage de la carte SD | ✅ Oui | — |
+| FactoryTalk Security | ⚠️ Option | Logiciel supplémentaire |
+| Détection de changement | ✅ Oui | Valeur d'audit à surveiller par la supervision |
+| Journal de l'automate | ✅ Oui | *Controller Log* |
+| FactoryTalk Audit | ⚠️ Option | Traces côté serveur |
+| Filtrage d'adresses IP | ❌ Non | Pare-feu externe |
+| Module de sécurité matériel (HSM) | ⚠️ Partiel : « À VÉRIFIER » | Protection de la clé privée |
+| Redondance d'unités centrales | ✅ Oui | Disponibilité, pas sécurité |
 
 #### 6.1 Le commutateur à trois positions
 | Position | Modification à distance | Emploi |
@@ -399,20 +408,23 @@ Laisser REM « pour gagner du temps » annule la principale protection de la gam
 En 2017, dans une installation pétrochimique, un programme malveillant a visé les automates de sûreté Triconex [S21]. L'idée à retenir pour un GuardLogix : le réseau de **sûreté** ne doit pas être joignable depuis celui de **conduite**. Voir [[Automates_de_securite_SIS]].
 
 #### 9.3 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S23] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui ; bloqué en RUN |
-| *Program Upload* : **lire** le programme | T0845 | Oui, sans protection du code source |
-| *Exploitation of Remote Services* | T0866 | CVE-2023-3595, CVE-2025-7353, CVE-2021-22681 |
-| *Denial of Service* | T0814 | CVE-2022-3157 |
-| *Loss of Availability* | T0826 | Oui |
-| *Loss of Control* | T0827 | Oui, par CIP |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Modify Alarm Settings* | T0838 | Oui, par modification du programme |
-| *Loss of Safety* | T0880 | Si la part sûreté est atteinte (GuardLogix) |
-| *Modify Firmware: Module Firmware* | T1693.002 | CVE-2023-3595 : mémoire du micrologiciel du module |
-| *Network Connection Enumeration* | T0840 | Oui, depuis un module compromis |
+| *Program Download* : **écrire** le programme | T0843 | ⚠️ Oui ; bloqué en RUN |
+| *Program Upload* : **lire** le programme | T0845 | ⚠️ Oui, sans protection du code source |
+| *Exploitation of Remote Services* | T0866 | ⚠️ CVE-2023-3595, CVE-2025-7353, CVE-2021-22681 |
+| *Denial of Service* | T0814 | ⚠️ CVE-2022-3157 |
+| *Loss of Availability* | T0826 | ❌ Oui |
+| *Loss of Control* | T0827 | ❌ Oui, par CIP |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Modify Alarm Settings* | T0838 | ❌ Oui, par modification du programme |
+| *Loss of Safety* | T0880 | ⚠️ Si la part sûreté est atteinte (GuardLogix) |
+| *Modify Firmware: Module Firmware* | T1693.002 | ⚠️ CVE-2023-3595 : mémoire du micrologiciel du module |
+| *Network Connection Enumeration* | T0840 | ❌ Oui, depuis un module compromis |
 
 ### 10. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

@@ -98,13 +98,16 @@ sources:
 | Se règle | Client et serveur | Par serveur **ou** par partage |
 
 ### Signature exigée par défaut : l'état réel
+
+**Légende** : ✅ oui · ❌ non · ❔ non confirmé
+
 | Système | Entrant | Sortant |
 |---|---|---|
-| Contrôleur de domaine [S3] | Oui | – |
-| Windows 11 24H2 Entreprise, Pro, Éducation [S4] | Oui | Oui |
-| Windows 11 24H2 **Famille** | **Sources divergentes** | **Sources divergentes** |
-| Windows Server 2025 [S4] | **Non** | Oui |
-| Versions antérieures | À vérifier et à imposer | À vérifier et à imposer |
+| Contrôleur de domaine [S3] | ✅ Oui | – |
+| Windows 11 24H2 Entreprise, Pro, Éducation [S4] | ✅ Oui | ✅ Oui |
+| Windows 11 24H2 **Famille** | ❔ **Sources divergentes** | ❔ **Sources divergentes** |
+| Windows Server 2025 [S4] | ❌ **Non** | ✅ Oui |
+| Versions antérieures | ❔ À vérifier et à imposer | ❔ À vérifier et à imposer |
 
 **Divergence** : pour l'édition Famille, la page sur la signature dit que rien n'est exigé [S4], alors que la page des nouveautés de la 24H2 inclut cette édition [S5]. Trancher par la commande ci-dessous, sur la machine elle-même.
 ```powershell

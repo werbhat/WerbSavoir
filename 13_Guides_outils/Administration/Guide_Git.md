@@ -179,14 +179,17 @@ L'adresse sera **publique** dans chaque commit d'un dépôt public : utiliser l'
 | `git stash` / `git stash pop` | Mettre de côté / reprendre |
 
 ### Annuler : quelle commande ?
+
+**Légende** : ✅ rien à perdre · ⚠️ attention · ❌ perte définitive
+
 | Situation | Commande | Perte possible |
 |---|---|---|
-| Fichier modifié, pas encore ajouté | `git restore fichier` [S1] | **Oui, définitive** |
-| Ajouté par erreur | `git restore --staged fichier` [S1] | Non |
-| Message du dernier commit faux | `git commit --amend` | Non, si pas encore envoyé |
-| Dernier commit à refaire, en gardant les fichiers | `git reset --soft HEAD~1` [S2] | Non |
-| Dernier commit à jeter | `git reset --hard HEAD~1` [S2] | Fichiers non enregistrés |
-| Commit **déjà envoyé** | `git revert <commit>` [S3] | Non : ajoute un commit inverse |
+| Fichier modifié, pas encore ajouté | `git restore fichier` [S1] | ❌ **Oui, définitive** |
+| Ajouté par erreur | `git restore --staged fichier` [S1] | ✅ Non |
+| Message du dernier commit faux | `git commit --amend` | ✅ Non, si pas encore envoyé |
+| Dernier commit à refaire, en gardant les fichiers | `git reset --soft HEAD~1` [S2] | ✅ Non |
+| Dernier commit à jeter | `git reset --hard HEAD~1` [S2] | ⚠️ Fichiers non enregistrés |
+| Commit **déjà envoyé** | `git revert <commit>` [S3] | ✅ Non : ajoute un commit inverse |
 | Commit « perdu » | `git reflog`, puis `git reset --hard "HEAD@{1}"` [S4] | — |
 
 **Règle simple :** ce qui est déjà partagé se corrige avec `revert`, jamais en réécrivant l'historique.
@@ -315,11 +318,14 @@ Le deuxième niveau est trompeur : un simple `git fetch`, parfois lancé seul pa
 - `git config --global rerere.enabled true` : Git retient la solution d'un conflit et la réapplique [S15].
 
 ### Crochets : où les poser ?
+
+**Légende** : ✅ non, ou sans danger · ❌ oui, point faible
+
 | Crochet | Où | Contournable ? |
 |---|---|---|
-| `pre-commit`, `commit-msg` | Poste | **Oui**, avec `--no-verify` [S16] |
-| `pre-push` | Poste | Oui |
-| `pre-receive`, `update` | **Serveur** | Non |
+| `pre-commit`, `commit-msg` | Poste | ❌ **Oui**, avec `--no-verify` [S16] |
+| `pre-push` | Poste | ❌ Oui |
+| `pre-receive`, `update` | **Serveur** | ✅ Non |
 
 Un crochet local aide, il ne protège pas. La vraie règle se pose sur le serveur : crochet `pre-receive`, ou protection de branche de la forge. Les objets refusés sont gardés à part puis effacés [S17]. Partager les crochets d'une équipe : `git config core.hooksPath .githooks` [S16].
 

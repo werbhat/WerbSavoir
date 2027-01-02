@@ -114,24 +114,26 @@ PROFINET RT, GOOSE et EtherCAT circulent aussi directement sur Ethernet, **sans 
 ### Tous les ports, par numéro
 Colonne « Registre IANA » [S1] : **Oui** si le port est attribué à ce protocole ; « Autre usage » avec le nom du service enregistré ; « — » si rien n'est attribué.
 
+**Légende** : ✅ enregistré pour cet usage · ⚠️ enregistré pour un autre usage
+
 | Port | Protocole ou produit | Registre IANA |
 |---|---|---|
-| TCP 80 | OPC UA XML | Oui, pour le web en général |
-| TCP 102 | ICCP | Oui : `iso-tsap`, le transport d'ICCP |
-| TCP 443 | OPC UA XML | Oui, pour le web en général |
-| TCP 502 | Modbus TCP | **Oui** |
-| TCP et UDP 1089 | Foundation Fieldbus HSE | **Oui** |
-| TCP et UDP 1090 | Foundation Fieldbus HSE | **Oui** |
-| TCP et UDP 1091 | Foundation Fieldbus HSE | **Oui** |
-| TCP et UDP 1541 | Foxboro/Invensys Foxboro DCS Informix | Autre usage : `rds2` |
-| UDP 2222 | EtherNet/IP | **Oui** |
-| TCP et UDP 4000 | Emerson/Fisher ROC Plus | Autre usage : `terabase` |
-| TCP 4840 | OPC UA Discovery Server | **Oui** |
-| UDP 5050 à 5051 | Telvent OASyS DNA | Autre usage : `ita-agent`, `mmcc` |
-| TCP 5052 | Telvent OASyS DNA | Autre usage : `ita-manager` |
-| TCP 5065 | Telvent OASyS DNA | Autre usage : `ca-2` |
-| TCP 5450 | OSIsoft PI Server | Autre usage : `tiepie` |
-| TCP et UDP 9600 | OMRON FINS | Autre usage : `micromuse-ncpw` |
+| TCP 80 | OPC UA XML | ✅ Oui, pour le web en général |
+| TCP 102 | ICCP | ✅ Oui : `iso-tsap`, le transport d'ICCP |
+| TCP 443 | OPC UA XML | ✅ Oui, pour le web en général |
+| TCP 502 | Modbus TCP | ✅ **Oui** |
+| TCP et UDP 1089 | Foundation Fieldbus HSE | ✅ **Oui** |
+| TCP et UDP 1090 | Foundation Fieldbus HSE | ✅ **Oui** |
+| TCP et UDP 1091 | Foundation Fieldbus HSE | ✅ **Oui** |
+| TCP et UDP 1541 | Foxboro/Invensys Foxboro DCS Informix | ⚠️ Autre usage : `rds2` |
+| UDP 2222 | EtherNet/IP | ✅ **Oui** |
+| TCP et UDP 4000 | Emerson/Fisher ROC Plus | ⚠️ Autre usage : `terabase` |
+| TCP 4840 | OPC UA Discovery Server | ✅ **Oui** |
+| UDP 5050 à 5051 | Telvent OASyS DNA | ⚠️ Autre usage : `ita-agent`, `mmcc` |
+| TCP 5052 | Telvent OASyS DNA | ⚠️ Autre usage : `ita-manager` |
+| TCP 5065 | Telvent OASyS DNA | ⚠️ Autre usage : `ca-2` |
+| TCP 5450 | OSIsoft PI Server | ⚠️ Autre usage : `tiepie` |
+| TCP et UDP 9600 | OMRON FINS | ⚠️ Autre usage : `micromuse-ncpw` |
 | TCP 10307 | ABB Ranger 2003 | — |
 | TCP 10311 | ABB Ranger 2003 | — |
 | TCP 10364 à 10365 | ABB Ranger 2003 | — |
@@ -143,21 +145,21 @@ Colonne « Registre IANA » [S1] : **Oui** si le port est attribué à ce protoc
 | TCP 10431 à 10432 | ABB Ranger 2003 | — |
 | TCP 10447 | ABB Ranger 2003 | — |
 | TCP 10449 à 10450 | ABB Ranger 2003 | — |
-| TCP et UDP 11001 | Johnson Controls Metasys N1 | **Oui** |
+| TCP et UDP 11001 | Johnson Controls Metasys N1 | ✅ **Oui** |
 | TCP 12135 à 12137 | Telvent OASyS DNA | — |
 | TCP 12316 | ABB Ranger 2003 | — |
 | TCP 12645 | ABB Ranger 2003 | — |
 | TCP 12647 à 12648 | ABB Ranger 2003 | — |
-| TCP 13722 | ABB Ranger 2003 | Autre usage : `bpjava-msvc` |
-| TCP 13724 | ABB Ranger 2003 | Autre usage : `vnetd` |
-| TCP 13782 à 13783 | ABB Ranger 2003 | Autre usage : `bpcd`, `vopied` |
-| TCP 18000 | Iconics Genesis32 GenBroker (TCP) | Autre usage : `biimenu` |
-| TCP et UDP 20000 | DNP3 | **Oui** |
-| TCP et UDP 34962 | PROFINET | **Oui** |
-| TCP et UDP 34963 | PROFINET | **Oui** |
-| TCP et UDP 34964 | PROFINET | **Oui** |
-| UDP 34980 | EtherCAT | **Oui** |
-| TCP 38000 à 38001 | SNC GENe | Autre usage : `ivs-database`, `ivs-insertion` |
+| TCP 13722 | ABB Ranger 2003 | ⚠️ Autre usage : `bpjava-msvc` |
+| TCP 13724 | ABB Ranger 2003 | ⚠️ Autre usage : `vnetd` |
+| TCP 13782 à 13783 | ABB Ranger 2003 | ⚠️ Autre usage : `bpcd`, `vopied` |
+| TCP 18000 | Iconics Genesis32 GenBroker (TCP) | ⚠️ Autre usage : `biimenu` |
+| TCP et UDP 20000 | DNP3 | ✅ **Oui** |
+| TCP et UDP 34962 | PROFINET | ✅ **Oui** |
+| TCP et UDP 34963 | PROFINET | ✅ **Oui** |
+| TCP et UDP 34964 | PROFINET | ✅ **Oui** |
+| UDP 34980 | EtherCAT | ✅ **Oui** |
+| TCP 38000 à 38001 | SNC GENe | ⚠️ Autre usage : `ivs-database`, `ivs-insertion` |
 | TCP 38011 à 38012 | SNC GENe | — |
 | TCP 38014 à 38015 | SNC GENe | — |
 | TCP 38200 | SNC GENe | — |
@@ -171,9 +173,9 @@ Colonne « Registre IANA » [S1] : **Oui** si le port est attribué à ce protoc
 | TCP 38971 | ABB Ranger 2003 | — |
 | TCP 39129 | ABB Ranger 2003 | — |
 | TCP 39278 | ABB Ranger 2003 | — |
-| TCP et UDP 44818 | EtherNet/IP | **Oui** |
-| TCP et UDP 45678 | Foxboro/Invensys Foxboro DCS AIMAPI | Autre usage : `eba` |
-| UDP 47808 | BACnet/IP | **Oui** |
+| TCP et UDP 44818 | EtherNet/IP | ✅ **Oui** |
+| TCP et UDP 45678 | Foxboro/Invensys Foxboro DCS AIMAPI | ⚠️ Autre usage : `eba` |
+| UDP 47808 | BACnet/IP | ✅ **Oui** |
 | TCP 50001 à 50016 | Siemens Spectrum Power TG | — |
 | TCP 50018 à 50020 | Siemens Spectrum Power TG | — |
 | UDP 50020 à 50021 | Siemens Spectrum Power TG | — |

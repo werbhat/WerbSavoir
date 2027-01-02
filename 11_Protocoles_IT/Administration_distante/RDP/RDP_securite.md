@@ -52,9 +52,11 @@ sources:
 ### Le problème des identifiants laissés derrière soi
 Une session RDP ordinaire dépose sur le serveur de quoi vous imiter. Si ce serveur est compromis, votre compte l'est aussi.
 
+**Légende** : ✅ protégé · ❌ exposé
+
 | | RDP ordinaire | *Restricted Admin* | *Remote Credential Guard* |
 |---|---|---|---|
-| Identifiants envoyés | **Oui** | Non | Non [S2] |
+| Identifiants envoyés | ❌ **Oui** | ✅ Non | ✅ Non [S2] |
 | Identité pour rebondir plus loin | La vôtre | Celle de la **machine** | La vôtre, demandes renvoyées à votre poste [S2] |
 | Kerberos obligatoire | Non | Non | **Oui**, pas de repli NTLM [S2] |
 | Faut-il être administrateur du serveur ? | Non | Oui | Non |

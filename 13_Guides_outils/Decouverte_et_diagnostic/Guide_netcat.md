@@ -45,17 +45,20 @@ sources:
 
 ## Fonctionnement
 ### Trois programmes, un seul nom
+
+**Légende** : ✅ présent · ⚠️ selon la version · ❌ absent
+
 | | `nc.openbsd` | `nc.traditional` | `ncat` |
 |---|---|---|---|
 | Origine | OpenBSD [S1] | Version d'origine [S2] | Projet Nmap [S3] |
 | Paquet Debian | `netcat-openbsd` | `netcat-traditional` | `ncat` |
 | Écouter sur le port 9000 | `nc -l 9000` | `nc -l -p 9000` | `ncat -l 9000` |
-| Lancer un programme (`-e`, `-c`) | **Absent** (paquet Debian essayé) | Oui | Oui |
-| Chiffrement TLS | `-c` sur OpenBSD ; **absent** du paquet Debian essayé | Non | `--ssl` |
-| Plusieurs clients | `-k`, l'un après l'autre | Non | `-k`, en même temps (100 au plus par défaut) |
-| Liste d'adresses autorisées | Non | Non | `--allow`, `--deny` |
-| Mandataire | `-x`, `-X` | Non | `--proxy` ; peut **servir** de mandataire HTTP |
-| Windows | Non | Non | Oui |
+| Lancer un programme (`-e`, `-c`) | ❌ **Absent** (paquet Debian essayé) | ✅ Oui | ✅ Oui |
+| Chiffrement TLS | ⚠️ `-c` sur OpenBSD ; **absent** du paquet Debian essayé | ❌ Non | ✅ `--ssl` |
+| Plusieurs clients | ✅ `-k`, l'un après l'autre | ❌ Non | ✅ `-k`, en même temps (100 au plus par défaut) |
+| Liste d'adresses autorisées | ❌ Non | ❌ Non | ✅ `--allow`, `--deny` |
+| Mandataire | ✅ `-x`, `-X` | ❌ Non | ✅ `--proxy` ; peut **servir** de mandataire HTTP |
+| Windows | ❌ Non | ❌ Non | ✅ Oui |
 
 **Savoir lequel répond à `nc` :**
 ```bash

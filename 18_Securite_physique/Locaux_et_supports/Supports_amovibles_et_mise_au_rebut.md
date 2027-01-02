@@ -101,13 +101,16 @@ Le support amovible reste aussi un moyen d'atteindre les réseaux **isolés**. M
  Table des fichiers :  rapport.doc ─► blocs 120 à 180        SUPPRIMER efface cette ligne
  Blocs            :  [..données..données..données..]         ...et laisse ceci intact
 ```
+
+**Légende** : ✅ non récupérable · ⚠️ incertain · ❌ récupérable
+
 | Action | Effet réel | Récupérable ? |
 |---|---|---|
-| Mettre à la corbeille | Déplacement | Oui, d'un clic |
-| Supprimer | Retire la référence | Oui, avec un logiciel gratuit |
-| Formatage rapide | Nouvelle table vide | Souvent oui |
-| Réécriture complète, disque magnétique | Remplace les blocs accessibles | Non, par des moyens ordinaires |
-| Réécriture complète, **SSD ou clé** | Une partie échappe à l'écriture | **Peut-être** |
+| Mettre à la corbeille | Déplacement | ❌ Oui, d'un clic |
+| Supprimer | Retire la référence | ❌ Oui, avec un logiciel gratuit |
+| Formatage rapide | Nouvelle table vide | ❌ Souvent oui |
+| Réécriture complète, disque magnétique | Remplace les blocs accessibles | ✅ Non, par des moyens ordinaires |
+| Réécriture complète, **SSD ou clé** | Une partie échappe à l'écriture | ⚠️ **Peut-être** |
 
 ### Pourquoi un SSD est différent
 Un SSD contient plus de mémoire qu'il n'en annonce : une réserve sert à l'endurance et à la vitesse. Le NIST donne l'exemple d'un support de 1024 Go dont 900 seulement sont accessibles ; des données peuvent se trouver dans **les 1024** [S3]. Le contrôleur choisit où il écrit, et une copie ancienne peut rester dans la réserve.

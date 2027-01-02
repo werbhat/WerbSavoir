@@ -76,14 +76,17 @@ sources:
 L'ordre compte : vérifier le programme **avant** de verrouiller. Passer sur RUN fige ce qui est chargé, y compris une logique malveillante [S2].
 
 ### Ce que chaque famille permet
+
+**Légende** : ✅ oui · ⚠️ en partie ou sous condition · ❌ non
+
 | Famille | Communication protégée | Correctifs | Fiche |
 |---|---|---|---|
-| Siemens S7-1200, S7-1500 | TLS, TIA Portal V17 et plus | Oui | [[Siemens_S7_1200]], [[Siemens_S7_1500]] |
-| Siemens S7-300, S7-400 | Non | Limités | [[Siemens_S7_300]], [[Siemens_S7_400]] |
-| Schneider M580, M340 | Selon modèle et module | Oui | [[Schneider_Modicon_M580]], [[Schneider_Modicon_M340]] |
-| Schneider M241, M251, M262 | Selon modèle | Oui | [[Schneider_Modicon_M241]], [[Schneider_Modicon_M251]], [[Schneider_Modicon_M262]] |
-| Rockwell ControlLogix 5580, CompactLogix 5380 | CIP Security | Oui | [[Rockwell_ControlLogix_5580]], [[Rockwell_CompactLogix_5380]] |
-| Matériel ancien, toutes marques | Non | Non | Isoler, remplacer |
+| Siemens S7-1200, S7-1500 | ✅ TLS, TIA Portal V17 et plus | ✅ Oui | [[Siemens_S7_1200]], [[Siemens_S7_1500]] |
+| Siemens S7-300, S7-400 | ❌ Non | ⚠️ Limités | [[Siemens_S7_300]], [[Siemens_S7_400]] |
+| Schneider M580, M340 | ⚠️ Selon modèle et module | ✅ Oui | [[Schneider_Modicon_M580]], [[Schneider_Modicon_M340]] |
+| Schneider M241, M251, M262 | ⚠️ Selon modèle | ✅ Oui | [[Schneider_Modicon_M241]], [[Schneider_Modicon_M251]], [[Schneider_Modicon_M262]] |
+| Rockwell ControlLogix 5580, CompactLogix 5380 | ✅ CIP Security | ✅ Oui | [[Rockwell_ControlLogix_5580]], [[Rockwell_CompactLogix_5380]] |
+| Matériel ancien, toutes marques | ❌ Non | ❌ Non | Isoler, remplacer |
 
 ### Protéger ce qui ne peut pas l'être
 ```text

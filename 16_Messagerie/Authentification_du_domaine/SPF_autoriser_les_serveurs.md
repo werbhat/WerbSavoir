@@ -81,15 +81,17 @@ L'adresse IP est difficile à falsifier, car une connexion TCP doit s'établir d
 ### Lire un enregistrement
 Un enregistrement est une suite de termes lue **de gauche à droite** ; le premier qui correspond décide.
 
+**Légende** : ✅ non · ⚠️ oui, à compter
+
 | Mécanisme | Correspond si l'adresse… | Coûte une recherche DNS |
 |---|---|---|
-| `ip4:192.0.2.32/28`, `ip6:` | est dans la plage | Non |
-| `a`, `a:nom` | est celle du nom (A ou AAAA) | **Oui** |
-| `mx`, `mx:nom` | est celle d'un serveur de réception du domaine | **Oui** |
-| `include:nom` | obtient `pass` avec le SPF de ce nom | **Oui**, plus celles qu'il contient |
-| `exists:nom` | fait exister ce nom (avec macros) | **Oui** |
-| `ptr` | a un nom inverse dans le domaine | **Oui** ; inutile et peu fiable d'après la norme [S1] |
-| `all` | toujours | Non |
+| `ip4:192.0.2.32/28`, `ip6:` | est dans la plage | ✅ Non |
+| `a`, `a:nom` | est celle du nom (A ou AAAA) | ⚠️ **Oui** |
+| `mx`, `mx:nom` | est celle d'un serveur de réception du domaine | ⚠️ **Oui** |
+| `include:nom` | obtient `pass` avec le SPF de ce nom | ⚠️ **Oui**, plus celles qu'il contient |
+| `exists:nom` | fait exister ce nom (avec macros) | ⚠️ **Oui** |
+| `ptr` | a un nom inverse dans le domaine | ⚠️ **Oui** ; inutile et peu fiable d'après la norme [S1] |
+| `all` | toujours | ✅ Non |
 
 | Préfixe | Résultat | Sens |
 |---|---|---|

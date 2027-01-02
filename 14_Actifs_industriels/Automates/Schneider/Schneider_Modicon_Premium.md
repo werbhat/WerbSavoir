@@ -158,14 +158,17 @@ La lettre vaut pour la région de son émetteur : **faire confirmer** par votre 
 | Chiffrement, module HSM | **Aucun** |
 
 ### 3. Interfaces réseau et ports
+
+**Légende** : 🔓 ouvert · ✅ réglable · ❌ non réglable · ⚠️ selon la version ou le réglage · 🔴 critique · 🟠 élevé · 🟡 moyen
+
 | Port | Protocole | Service | État | Peut-on le fermer ? | Criticité |
 |---|---|---|---|---|---|
-| **502** | TCP | Modbus **et programmation** | **Ouvert** | Non ; liste d'adresses selon le module [S3] | **Critique** |
-| 80 | TCP | Web | Ouvert sur les versions anciennes | **Oui**, selon module et version [S3] | Élevée |
-| 21 | TCP | FTP | Idem | **Oui**, idem | Élevée |
-| 69 | UDP | TFTP | Idem | **Oui**, idem | Élevée |
-| 161 | UDP | SNMP v1 | Idem | **Oui**, idem | Moyenne |
-| 44818 | TCP, UDP | EtherNet/IP | Selon le module | Oui | Moyenne |
+| **502** | TCP | Modbus **et programmation** | 🔓 **Ouvert** | ❌ Non ; liste d'adresses selon le module [S3] | 🔴 **Critique** |
+| 80 | TCP | Web | ⚠️ Ouvert sur les versions anciennes | ✅ **Oui**, selon module et version [S3] | 🟠 Élevée |
+| 21 | TCP | FTP | Idem | ✅ **Oui**, idem | 🟠 Élevée |
+| 69 | UDP | TFTP | Idem | ✅ **Oui**, idem | 🟠 Élevée |
+| 161 | UDP | SNMP v1 | Idem | ✅ **Oui**, idem | 🟡 Moyenne |
+| 44818 | TCP, UDP | EtherNet/IP | ⚠️ Selon le module | ✅ Oui | 🟡 Moyenne |
 
 Les notes répondent « difficile » ou « impossible » : le guide de 2026 décrit pourtant des services désactivables et un contrôle d'accès :
 - processeurs **TSXP574634M, 575634M, 576634M** ;
@@ -181,17 +184,20 @@ nmap -sT -p 21,80,502,44818 <IP_PREMIUM>
 Préférer l'**écoute passive** : [[Analyser_le_trafic_OT_avec_Wireshark]].
 
 ### 4. Protocoles de communication
+
+**Légende** : ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Intégrité | Remarques |
 |---|---|---|---|---|---|
-| **Modbus TCP** | Supervision | Non | Non | Non | Vecteur principal |
-| **Programmation (fonction 90)** | Unity Pro, Control Expert | Non | Mot de passe facultatif | Non | Même port 502 |
-| **Modbus Plus** | Réseau propriétaire | Non | Non | Non | Support dédié |
-| **Uni-Telway** | Programmation locale, série | Non | Non | Non | Héritage Télémécanique |
-| **Fipio, Fipway** | Terrain | Non | Non | Non | Héritage Télémécanique |
-| **FTP** | Fichiers | Non | Compte | Non | À fermer |
-| **TFTP** | Fichiers système | Non | **Non** | Non | À fermer |
-| **HTTP** | Web | Non | Faible ou absente | Non | Pas de HTTPS |
-| **SNMP v1** | Surveillance | Non | `public` trop souvent laissé | Non | À fermer |
+| **Modbus TCP** | Supervision | ❌ Non | ❌ Non | ❌ Non | Vecteur principal |
+| **Programmation (fonction 90)** | Unity Pro, Control Expert | ❌ Non | ⚠️ Mot de passe facultatif | ❌ Non | Même port 502 |
+| **Modbus Plus** | Réseau propriétaire | ❌ Non | ❌ Non | ❌ Non | Support dédié |
+| **Uni-Telway** | Programmation locale, série | ❌ Non | ❌ Non | ❌ Non | Héritage Télémécanique |
+| **Fipio, Fipway** | Terrain | ❌ Non | ❌ Non | ❌ Non | Héritage Télémécanique |
+| **FTP** | Fichiers | ❌ Non | ⚠️ Compte | ❌ Non | À fermer |
+| **TFTP** | Fichiers système | ❌ Non | ❌ **Non** | ❌ Non | À fermer |
+| **HTTP** | Web | ❌ Non | ⚠️ Faible ou absente | ❌ Non | Pas de HTTPS |
+| **SNMP v1** | Surveillance | ❌ Non | ⚠️ `public` trop souvent laissé | ❌ Non | À fermer |
 
 ### 5. Services exposés
 | Point | Valeur |
@@ -202,14 +208,17 @@ Préférer l'**écoute passive** : [[Analyser_le_trafic_OT_avec_Wireshark]].
 | FTP | Non chiffré ; sert aux failles de 2020 [S4] |
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ❌ non
+
 | Mécanisme | Disponible | Notes |
 |---|---|---|
-| Mot de passe du programme | **Oui** | Contournable ; à poser quand même |
+| Mot de passe du programme | ✅ **Oui** | Contournable ; à poser quand même |
 | Protection physique | **Entrée** réglable en commande RUN/STOP, où STOP est prioritaire ; **bit de protection de la mémoire** contre toute modification du programme [S20] | Les deux se règlent dans le projet |
-| Liste d'adresses | **Oui**, sur les modules cités en partie 3 [S3] | Des notes disaient « non disponible » |
-| Services désactivables | **Oui**, mêmes modules [S3] | Prévoir un essai |
-| HTTPS, chiffrement | Non | — |
-| Journal de sécurité | Non [S3] | Sonde réseau |
+| Liste d'adresses | ✅ **Oui**, sur les modules cités en partie 3 [S3] | Des notes disaient « non disponible » |
+| Services désactivables | ✅ **Oui**, mêmes modules [S3] | Prévoir un essai |
+| HTTPS, chiffrement | ❌ Non | — |
+| Journal de sécurité | ❌ Non [S3] | Sonde réseau |
 
 ## Risques et attaques
 ### 7. Vulnérabilités connues
@@ -255,17 +264,20 @@ CVE-2022-45789 et CVE-2021-22779, attribuées au Premium par des notes, ne le ci
 | 2010 | « Stuxnet a balayé des TSX » | **Faux** : Stuxnet visait des Siemens S7. [[Attaque_Stuxnet]] |
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S13] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, sans authentification solide |
-| *Program Upload* : **lire** le programme | T0845 | Oui |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Network Connection Enumeration* | T0840 | Oui : écoute ou balayage |
-| *Exploitation of Remote Services* | T0866 | CVE-2020-7562, si FTP est ouvert |
-| *Denial of Service* | T0814 | CVE-2018-7794 |
-| *Loss of Availability* | T0826 | Redémarrage à froid nécessaire |
-| *Loss of Control* | T0827 | Oui |
+| *Program Download* : **écrire** le programme | T0843 | ❌ Oui, sans authentification solide |
+| *Program Upload* : **lire** le programme | T0845 | ❌ Oui |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Network Connection Enumeration* | T0840 | ❌ Oui : écoute ou balayage |
+| *Exploitation of Remote Services* | T0866 | ⚠️ CVE-2020-7562, si FTP est ouvert |
+| *Denial of Service* | T0814 | ⚠️ CVE-2018-7794 |
+| *Loss of Availability* | T0826 | ⚠️ Redémarrage à froid nécessaire |
+| *Loss of Control* | T0827 | ❌ Oui |
 
 ### 9. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

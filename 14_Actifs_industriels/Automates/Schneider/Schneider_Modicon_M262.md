@@ -125,23 +125,26 @@ Des notes donnent des mémoires de programme de 100 à 512 Ko pour ces automates
 
 ### 3. Interfaces réseau et ports
 #### 3.1 Tableau des ports
+
+**Légende** : 🔴 critique · 🟠 élevé · 🟡 moyen · 🟢 faible
+
 | Port | Protocole | Service | Par défaut | Criticité |
 |---|---|---|---|---|
-| **1740 à 1743** | UDP | Programmation [S3] | **Actif** | **Critique** |
-| **11740** | TCP | Accès distant *Fast TCP* | **Actif** | **Critique** |
-| **502** | TCP | Modbus | Inactif | **Critique** s'il est ouvert |
-| 20, 21 | TCP | FTP | **Actif** | Élevée |
-| 443 | TCP | Web sécurisé | **Actif** | Moyenne |
-| 8080, 8089 | TCP | WebVisualisation, HTTP et HTTPS | Inactif | Moyenne |
-| 5353, 3702, 5357 | UDP, TCP | Découverte (Bonjour, services web) | Selon la version | Faible |
-| 45000 à 45004, 35021 | UDP | SafeLogger, Machine Assistant | Selon l'usage | Faible |
+| **1740 à 1743** | UDP | Programmation [S3] | **Actif** | 🔴 **Critique** |
+| **11740** | TCP | Accès distant *Fast TCP* | **Actif** | 🔴 **Critique** |
+| **502** | TCP | Modbus | Inactif | 🔴 **Critique** s'il est ouvert |
+| 20, 21 | TCP | FTP | **Actif** | 🟠 Élevée |
+| 443 | TCP | Web sécurisé | **Actif** | 🟡 Moyenne |
+| 8080, 8089 | TCP | WebVisualisation, HTTP et HTTPS | Inactif | 🟡 Moyenne |
+| 5353, 3702, 5357 | UDP, TCP | Découverte (Bonjour, services web) | Selon la version | 🟢 Faible |
+| 45000 à 45004, 35021 | UDP | SafeLogger, Machine Assistant | Selon l'usage | 🟢 Faible |
 | 1883, 8883 | TCP | MQTT, **sortant** vers un serveur | Si programmé | Selon le chiffrement |
-| 4840 | TCP | OPC UA | Inactif, à configurer | Moyenne |
-| 27126, 27127 | UDP | Découverte | **Actif** | Faible |
-| 161, 162 | UDP | SNMP | Inactif | Moyenne |
-| 44818, 2222 | TCP, UDP | EtherNet/IP | Si configuré | Moyenne |
-| 1202 | UDP | Variables réseau (NVL) | Si configuré | Moyenne |
-| 69 | UDP | TFTP, remplacement d'équipement (FDR) | Si configuré | Moyenne |
+| 4840 | TCP | OPC UA | Inactif, à configurer | 🟡 Moyenne |
+| 27126, 27127 | UDP | Découverte | **Actif** | 🟢 Faible |
+| 161, 162 | UDP | SNMP | Inactif | 🟡 Moyenne |
+| 44818, 2222 | TCP, UDP | EtherNet/IP | Si configuré | 🟡 Moyenne |
+| 1202 | UDP | Variables réseau (NVL) | Si configuré | 🟡 Moyenne |
+| 69 | UDP | TFTP, remplacement d'équipement (FDR) | Si configuré | 🟡 Moyenne |
 
 Deux erreurs fréquentes dans les notes :
 - **TCP 20547** comme port de programmation : absent du guide lu. Une règle écrite pour ce port ne protège rien.
@@ -155,18 +158,21 @@ nmap --script modbus-discover -p 502 <IP_AUTOMATE>
 ```
 
 ### 4. Protocoles de communication
+
+**Légende** : ✅ présent · ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Remarques |
 |---|---|---|---|---|
-| **Modbus TCP** | Supervision | Non | Non | Risque principal |
-| **Machine Expert** | Programmation | Possible dans les versions récentes | Droits d'utilisateur | À activer |
-| **EtherNet/IP** | Autres automates | Non | Non | — |
-| **OPC UA** | Client et serveur | TLS | Certificats | Recommandé pour la supervision |
-| **MQTT** | Vers un serveur, local ou en nuage | Selon le réglage | Selon le réglage | Spécificité de cette gamme |
-| **Sercos III** | Axes | Non | Non | Réseau physique réservé |
-| **EtherCAT** | Annoncé par des notes | Non | Non | **À écarter** : le catalogue donne **Sercos III** au M262 et réserve EtherCAT à une autre gamme de contrôleurs [S2] |
-| **FTP** | Fichiers, programme | Non | Oui | À fermer |
-| **HTTPS** | Web | TLS | Oui | — |
-| **Modbus RTU** | Série | Non | Non | — |
+| **Modbus TCP** | Supervision | ❌ Non | ❌ Non | Risque principal |
+| **Machine Expert** | Programmation | ⚠️ Possible dans les versions récentes | ✅ Droits d'utilisateur | À activer |
+| **EtherNet/IP** | Autres automates | ❌ Non | ❌ Non | — |
+| **OPC UA** | Client et serveur | ✅ TLS | ✅ Certificats | Recommandé pour la supervision |
+| **MQTT** | Vers un serveur, local ou en nuage | ⚠️ Selon le réglage | ⚠️ Selon le réglage | Spécificité de cette gamme |
+| **Sercos III** | Axes | ❌ Non | ❌ Non | Réseau physique réservé |
+| **EtherCAT** | Annoncé par des notes | ❌ Non | ❌ Non | **À écarter** : le catalogue donne **Sercos III** au M262 et réserve EtherCAT à une autre gamme de contrôleurs [S2] |
+| **FTP** | Fichiers, programme | ❌ Non | ⚠️ Oui | À fermer |
+| **HTTPS** | Web | ✅ TLS | ✅ Oui | — |
+| **Modbus RTU** | Série | ❌ Non | ❌ Non | — |
 
 ### 5. Services exposés
 #### 5.1 Comptes et premier accès
@@ -194,15 +200,18 @@ Le M262 peut envoyer des données vers un serveur MQTT, local ou public.
 Détails du protocole : [[MQTT]].
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ⚠️ selon la version, le modèle ou une option
+
 | Mécanisme | Disponible | Par défaut | Notes |
 |---|---|---|---|
-| Droits d'utilisateur | **Oui** | Compte créé au premier accès | Ne pas les désactiver |
-| **Pare-feu intégré** | **Oui** | Règles à écrire | Fichier `/usr/Cfg/FirewallDefault.cmd` ; par interface, adresse, port |
-| Désactivation des services | **Oui** | — | Paramètres de sécurité de l'interface Ethernet |
-| HTTPS | **Oui** | Actif | — |
-| OPC UA sécurisé | **Oui** | À configurer | — |
-| MQTT sur TLS | **Oui** | À programmer | — |
-| Journal | Limité | — | Journal du pare-feu et du réseau en complément |
+| Droits d'utilisateur | ✅ **Oui** | Compte créé au premier accès | Ne pas les désactiver |
+| **Pare-feu intégré** | ✅ **Oui** | Règles à écrire | Fichier `/usr/Cfg/FirewallDefault.cmd` ; par interface, adresse, port |
+| Désactivation des services | ✅ **Oui** | — | Paramètres de sécurité de l'interface Ethernet |
+| HTTPS | ✅ **Oui** | Actif | — |
+| OPC UA sécurisé | ✅ **Oui** | À configurer | — |
+| MQTT sur TLS | ✅ **Oui** | À programmer | — |
+| Journal | ⚠️ Limité | — | Journal du pare-feu et du réseau en complément |
 
 Des notes disent « filtrage : non natif, pare-feu externe » : c'est **faux** pour cette gamme.
 
@@ -254,16 +263,19 @@ Comme cet automate contient un moteur **CODESYS**, suivre aussi les avis CODESYS
 **INCONTROLLER** : une boîte à outils découverte **avant** usage. Son module pour Schneider cherche les automates, essaie des mots de passe, lit et charge des fichiers, coupe la connexion et peut bloquer l'automate [S9]. Récit complet : [[Attaque_INCONTROLLER_PIPEDREAM]].
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S10] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, si les droits d'utilisateur sont désactivés |
-| *Program Upload* : **lire** le programme | T0845 | Oui, idem |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui, si Modbus est ouvert |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Denial of Service* | T0814 | CVE-2025-13901 (M262) |
-| *Exploitation of Remote Services* | T0866 | Série CODESYS, avec un compte |
-| *Remote System Information Discovery* | T0888 | Oui |
-| *Loss of Control* | T0827 | Oui |
+| *Program Download* : **écrire** le programme | T0843 | ⚠️ Oui, si les droits d'utilisateur sont désactivés |
+| *Program Upload* : **lire** le programme | T0845 | ❌ Oui, idem |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ⚠️ Oui, si Modbus est ouvert |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Denial of Service* | T0814 | ⚠️ CVE-2025-13901 (M262) |
+| *Exploitation of Remote Services* | T0866 | ⚠️ Série CODESYS, avec un compte |
+| *Remote System Information Discovery* | T0888 | ❌ Oui |
+| *Loss of Control* | T0827 | ❌ Oui |
 
 ### 9. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

@@ -16,14 +16,14 @@ date_verification: 2026-12-26
 |---|---|---|---|
 | Repères (glossaire, parcours) | 2 | 2 | 0 |
 | Réseaux | 14 | 14 | 0 |
-| Systèmes Linux, Windows et Active Directory | 17 | 17 | 0 |
+| Systèmes Linux, Windows et Active Directory | 21 | 17 | 4 |
 | Scripts et code | 7 | 7 | 0 |
 | Identités et accès | 8 | 8 | 0 |
 | Sécurité web et API | 8 | 8 | 0 |
 | Défense, détection et forensique | 15 | 15 | 0 |
 | Sécurité offensive (laboratoire) | 8 | 8 | 0 |
 | Cloud, conteneurs et VM | 15 | 15 | 0 |
-| Cryptographie et PKI | 41 | 29 | 12 |
+| Cryptographie et PKI | 42 | 29 | 13 |
 | Gouvernance et risques | 9 | 8 | 1 |
 | Protocoles IT | 33 | 33 | 0 |
 | Protocoles OT | 26 | 25 | 1 |
@@ -34,7 +34,7 @@ date_verification: 2026-12-26
 | Mobiles | 5 | 5 | 0 |
 | Sécurité physique | 5 | 5 | 0 |
 
-**Total : 396 fiches de contenu** (hors Index, Niveaux_et_statuts et Plan_du_recueil), dont 310 vérifiées et 86 à vérifier.
+**Total : 399 fiches de contenu** (hors Index, Niveaux_et_statuts et Plan_du_recueil), dont 310 vérifiées et 89 à vérifier.
 
 ## Points « À VÉRIFIER »
 | Fiches | Ce qui manque |
@@ -54,6 +54,9 @@ date_verification: 2026-12-26
 | [[Guide_Splunk]] | Requêtes et exercice non exécutés (licence commerciale à accepter) |
 | [[Guide_Microsoft_Sentinel]] | Requêtes et exercice non exécutés (abonnement Azure nécessaire) |
 | [[Guide_RSAT]] | Commandes et exercice non exécutés (domaine Active Directory nécessaire) |
+| [[Administrer_Active_Directory_en_PowerShell]], [[Integrer_une_machine_Windows_au_domaine]] | Cmdlets et paramètres vérifiés dans la doc Microsoft ; exemples non exécutés contre un domaine de production |
+| [[Mettre_en_place_RDP_dans_Active_Directory]] | Procédure non rejouée sur un domaine, ni depuis un poste hors domaine (point 3.5) ; RDS (étape 5) et IPsec avec certificat non joués ; IPsec, stratégie d'authentification avec RDP ordinaire, taille de clé d'une carte virtuelle, libellés français de quelques écrans |
+| [[Consoles_et_outils_d_administration_Windows]] | Consoles de serveur non ouvertes (pas de Windows Server ni de RSAT) ; noms `dhcpmgmt`, `gpme`, `ocsp`, `rrasmgmt`, `fsrm`, `adfs` et `schmmgmt` à confirmer ; consoles absentes de l'édition Famille ; quelques options |
 | [[Guide_Centreon]] | Plateforme non installée : commandes, services et chemins des journaux non exécutés |
 | [[Guide_Pare_feu_Windows]] | Exercice non exécuté en entier (création réelle de règles, journal, priorité du blocage) |
 | [[Guide_KAPE]] | Outil non installé (licence à accepter) : commandes et exercice non exécutés |
@@ -105,8 +108,9 @@ date_verification: 2026-12-26
 ## Systèmes Linux et Windows, par thème
 - **Durcir Linux** : [[Durcissement_d_un_serveur_Linux]] · [[SSH_securise]] · [[Systemd_durcissement_des_services]] · [[SELinux]] · [[AppArmor]]
 - **Durcir Windows** : [[Durcissement_d_un_poste_Windows]] · [[Comptes_locaux_et_LAPS]] · [[GPO_de_securite]]
+- **Administrer Windows** : [[Consoles_et_outils_d_administration_Windows]] · [[Guide_RSAT]] · [[Guide_PowerShell]]
 - **Chiffrer les disques** : [[LUKS_chiffrement_de_disque]] · [[BitLocker]]
-- **Active Directory** : [[Fondamentaux_Active_Directory]] · [[Modele_d_administration_en_niveaux]] · [[Attaques_courantes_Active_Directory]]
+- **Active Directory** : [[Fondamentaux_Active_Directory]] · [[Modele_d_administration_en_niveaux]] · [[Attaques_courantes_Active_Directory]] · [[Integrer_une_machine_Windows_au_domaine]] · [[Administrer_Active_Directory_en_PowerShell]] · [[Mettre_en_place_RDP_dans_Active_Directory]]
 - **Journaux et mises à jour** : [[Journalisation_Linux]] · [[Journaux_d_evenements_Windows]] · [[Gestion_des_correctifs]] · [[Fin_de_support_et_obsolescence]]
 
 ## Défense et réponse à incident, par thème
@@ -191,5 +195,5 @@ date_verification: 2026-12-26
 - **Fondamentaux** : [[Principes_fondamentaux_de_la_cryptographie]] · [[Chiffrement_symetrique_et_asymetrique]] · [[Fonctions_de_hachage]] · [[Signature_electronique]] · [[Generation_d_alea]] · [[Modes_de_chiffrement_et_AEAD]] · [[MAC_et_derivation_de_cles]] · [[Echange_de_cles_et_confidentialite_persistante]] · [[Protocoles_cryptographiques]] · [[Attaques_celebres_et_lecons]]
 - **Recommandations** : [[Tailles_de_cles_et_algorithmes]] · [[Cryptographie_post_quantique]] · [[Algorithmes_obsoletes_et_audit_cryptographique]] · [[Protection_et_rotation_des_cles]] · [[Chiffrement_des_donnees_au_repos]] · [[OpenPGP_avec_GnuPG]]
 - **PKI** : [[PKI_infrastructure_de_gestion_de_cles]] · [[Cycle_de_vie_des_certificats]] · [[Certificat_X509_et_chaine_de_confiance]] · [[Formats_de_certificats_et_conversions]] · [[Monter_une_PKI_avec_OpenSSL]] · [[Revocation_CRL_et_OCSP]] · [[Automatisation_ACME]] · [[Authentification_mutuelle_TLS]] · [[Depannage_des_certificats]] · [[Certificats_en_environnement_industriel]] · [[Renouveler_une_autorite_de_certification]] · [[Types_de_certificats_et_usages]] · [[Magasins_de_confiance_par_systeme]] · [[Creer_un_certificat_selon_l_outil]] · [[Aide_memoire_OpenSSL]]
-- **AD_CS** : [[Architecture_et_installation_AD_CS]] · [[Modeles_et_inscription_automatique_AD_CS]] · [[Durcissement_AD_CS]] · [[Exploitation_et_sauvegarde_AD_CS]] · [[LDAPS_sur_Active_Directory]] · [[Modeles_par_defaut_et_OID_AD_CS]] · [[Certificats_RDP_et_802_1X_avec_AD_CS]]
+- **AD_CS** : [[Architecture_et_installation_AD_CS]] · [[Modeles_et_inscription_automatique_AD_CS]] · [[Durcissement_AD_CS]] · [[Exploitation_et_sauvegarde_AD_CS]] · [[LDAPS_sur_Active_Directory]] · [[Modeles_par_defaut_et_OID_AD_CS]] · [[Certificats_RDP_et_802_1X_avec_AD_CS]] · [[Racine_OpenSSL_hors_ligne_et_AD_CS]]
 - **Signature** : [[Signature_de_code_et_horodatage]] · [[Signer_des_scripts_PowerShell]] · [[Signer_sous_Linux_Git_et_conteneurs]]

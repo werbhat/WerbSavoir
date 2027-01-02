@@ -80,12 +80,15 @@ Contrôleur                                        Appareil « four-1 »
 **Le nom est la clé.** Après un remplacement, l'appareil neuf n'a pas de nom : l'automate ne le trouve pas. On le nomme avec l'outil d'ingénierie, ou l'automate le fait seul s'il connaît la **topologie** (quel appareil sur quel port).
 
 ### DCP, le protocole des noms
+
+**Légende** : ✅ lecture seule · ⚠️ modifie l'appareil
+
 | Service | Rôle | Agit sur l'appareil ? |
 |---|---|---|
-| Identify | Chercher un appareil, en diffusion | Non |
-| Get | Lire nom, adresse, fabricant | Non |
-| **Set** | **Donner un nom, une adresse, faire clignoter, remettre à zéro** | **Oui** |
-| Hello | S'annoncer au démarrage | Non |
+| Identify | Chercher un appareil, en diffusion | ✅ Non |
+| Get | Lire nom, adresse, fabricant | ✅ Non |
+| **Set** | **Donner un nom, une adresse, faire clignoter, remettre à zéro** | ⚠️ **Oui** |
+| Hello | S'annoncer au démarrage | ✅ Non |
 
 ### Les trames, octet par octet
 Recherche de « four-1 » :

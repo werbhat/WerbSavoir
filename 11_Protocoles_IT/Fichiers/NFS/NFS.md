@@ -60,12 +60,15 @@ sources:
 Choisir la 4.1 ou 4.2 : une seule règle de pare-feu.
 
 ### Qui vérifie l'identité ?
+
+**Légende** : ✅ oui · ❌ non
+
 | `sec=` [S4] | Identité | Intégrité | Chiffrement |
 |---|---|---|---|
-| `sys` (défaut) | **Déclarée par le client** | Non | Non |
-| `krb5` | Kerberos | Non | Non |
-| `krb5i` | Kerberos | Oui | Non |
-| **`krb5p`** | Kerberos | Oui | **Oui** |
+| `sys` (défaut) | **Déclarée par le client** | ❌ Non | ❌ Non |
+| `krb5` | Kerberos | ❌ Non | ❌ Non |
+| `krb5i` | Kerberos | ✅ Oui | ❌ Non |
+| **`krb5p`** | Kerberos | ✅ Oui | ✅ **Oui** |
 
 | `xprtsec=` [S4] | Transport |
 |---|---|
@@ -82,15 +85,18 @@ TLS [S3] protège le **transport** et identifie la **machine** ; l'utilisateur r
 │              └ clients autorisés
 └ dossier
 ```
+
+**Légende** : ✅ autorisé ou conseillé · ⛔ interdit ou à éviter
+
 | Option [S4] | Effet | Avis |
 |---|---|---|
-| `ro` / `rw` | Lecture / écriture | `ro` si possible |
-| **`root_squash`** | root du client devient un compte sans droit | **Toujours**, c'est le défaut |
-| `no_root_squash` | root du client = root du serveur | **Jamais**, ou presque |
+| `ro` / `rw` | Lecture / écriture | ✅ `ro` si possible |
+| **`root_squash`** | root du client devient un compte sans droit | ✅ **Toujours**, c'est le défaut |
+| `no_root_squash` | root du client = root du serveur | ⛔ **Jamais**, ou presque |
 | `all_squash`, `anonuid` | Tout le monde devient un compte donné | Dépôt de sauvegarde |
-| `sync` | Réponse après écriture réelle | Oui |
-| `insecure` | Accepte un port source non réservé | Non |
-| `no_subtree_check` | Évite des erreurs | Oui |
+| `sync` | Réponse après écriture réelle | ✅ Oui |
+| `insecure` | Accepte un port source non réservé | ⛔ Non |
+| `no_subtree_check` | Évite des erreurs | ✅ Oui |
 
 **Le piège de l'espace** : `10.20.0.5 (rw)` donne la lecture à 10.20.0.5, et l'**écriture à tout le monde**. L'exercice le détecte.
 

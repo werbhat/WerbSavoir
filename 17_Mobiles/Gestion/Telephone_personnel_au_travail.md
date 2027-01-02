@@ -105,14 +105,17 @@ Le salarié ajoute un compte professionnel ; l'appareil range alors ces données
 À l'inverse, un iPhone **supervisé** l'affiche en haut des réglages : l'organisation « peut surveiller le trafic et localiser cet appareil » [S9]. Ce mode n'a rien à faire sur un téléphone personnel.
 
 ### Ce que l'employeur peut et ne peut pas faire
+
+**Légende** : ✅ permis · ⚠️ sous condition · ⛔ interdit
+
 | Action | Appareil personnel | Fondement |
 |---|---|---|
-| Exiger un code, le chiffrement, des mises à jour | Oui, comme **condition d'accès** | Mesures de sécurité élémentaires [S1] |
-| Effacer à distance la partie professionnelle | Oui, si prévu et annoncé | CNIL [S1] |
-| Effacer **tout** le téléphone | **Non** | CNIL [S1] |
-| Consulter photos, agenda, contacts, navigation | **Non** | CNIL [S1] |
-| Interdire d'installer des applications privées | **Non** | Entrave à l'usage privé [S1] [S3] |
-| Interdire l'accès si le système est modifié | Oui | L'accès est refusé, l'appareil reste libre |
+| Exiger un code, le chiffrement, des mises à jour | ✅ Oui, comme **condition d'accès** | Mesures de sécurité élémentaires [S1] |
+| Effacer à distance la partie professionnelle | ⚠️ Oui, si prévu et annoncé | CNIL [S1] |
+| Effacer **tout** le téléphone | ⛔ **Non** | CNIL [S1] |
+| Consulter photos, agenda, contacts, navigation | ⛔ **Non** | CNIL [S1] |
+| Interdire d'installer des applications privées | ⛔ **Non** | Entrave à l'usage privé [S1] [S3] |
+| Interdire l'accès si le système est modifié | ✅ Oui | L'accès est refusé, l'appareil reste libre |
 
 La nuance est toujours la même : l'employeur règle **l'accès à ses données**, pas la vie de l'appareil.
 

@@ -118,11 +118,13 @@ sources:
 2. L'autorité propose un défi ; le client y répond ; l'autorité vérifie.
 3. Le client envoie sa demande (CSR) et reçoit le certificat [S1].
 
+**Légende** : ✅ oui · ❌ non
+
 | Défi [S2] | Preuve | Joker ? |
 |---|---|---|
-| **HTTP-01** | Un fichier servi sur le port 80 | Non |
-| **DNS-01** | Un enregistrement TXT | **Oui** |
-| **TLS-ALPN-01** | Une réponse sur le port 443 | Non |
+| **HTTP-01** | Un fichier servi sur le port 80 | ❌ Non |
+| **DNS-01** | Un enregistrement TXT | ✅ **Oui** |
+| **TLS-ALPN-01** | Une réponse sur le port 443 | ❌ Non |
 
 ACME n'est pas réservé à Internet : une autorité **interne** comme `step-ca` le propose aussi [S3].
 

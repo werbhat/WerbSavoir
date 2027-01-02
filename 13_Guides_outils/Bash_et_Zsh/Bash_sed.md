@@ -130,12 +130,15 @@ Sans adresse, la commande s'applique à **toutes** les lignes.
 | `sed --sandbox '…' f` | Interdit de lire, d'écrire ou d'exécuter autre chose (GNU) |
 
 ### GNU ou BSD ?
+
+**Légende** : ✅ oui · ⚠️ en partie ou sous condition
+
 | | GNU (Linux) | BSD et macOS |
 |---|---|---|
 | Modifier sans copie | `sed -i '…' f` | `sed -i '' '…' f` : l'argument est obligatoire [S2] |
 | Avec copie | `sed -i.bak '…' f` | `sed -i.bak '…' f` : **marche partout** |
-| `2~4`, `0,/x/`, `\U`, `I` | Oui | Non, ou selon la version |
-| `a texte` sur une ligne | Oui | Selon la version |
+| `2~4`, `0,/x/`, `\U`, `I` | ✅ Oui | ⚠️ Non, ou selon la version |
+| `a texte` sur une ligne | ✅ Oui | ⚠️ Selon la version |
 
 ## Cas d'usage commentés
 ### Changer une valeur de configuration, qu'elle soit commentée ou non

@@ -134,21 +134,23 @@ Ce découpage est une simplification du modèle de Purdue ; un même protocole p
 ### Tableau comparatif
 Ports contrôlés dans le registre IANA [S2] et, pour BACnet/SC, dans le guide de l'ANSSI [S1]. « Aucune » signifie : rien dans le protocole d'origine.
 
+**Légende** : ✅ prévue · ⚠️ faible ou à compléter · ❌ aucune
+
 | Protocole | Usage | Transport et port | Sécurité d'origine | Évolution sécurisée |
 |---|---|---|---|---|
-| **Modbus TCP** | Lire et écrire des registres | TCP 502 | Aucune | Modbus/TCP Security : TLS mutuel, **TCP 802** [S4] |
-| **Modbus RTU** | Idem, sur liaison série | RS-485 | Aucune (le CRC ne protège que des erreurs) | Aucune : protéger le câble ou passer par une passerelle |
-| **S7comm** | Automates Siemens | TCP 102 | Très faible | Communication PG/HMI sécurisée par TLS [S5] |
-| **PROFINET** | Automate vers entrées-sorties | Ethernet, UDP et TCP 34962 à 34964 | Aucune | Classes de sécurité 1, 2 et 3 [S6] |
-| **EtherNet/IP** (CIP) | Automate vers entrées-sorties | TCP et UDP 44818, UDP 2222 | Aucune | CIP Security : TLS et DTLS [S7], port 2221 |
-| **EtherCAT** | Mouvement, temps réel | Ethernet, port 34980 enregistré | Aucune (avis) | Isolement physique (avis) |
-| **OPC UA** | Échanges entre systèmes | TCP 4840 | **Signature et chiffrement prévus** [S8] | Refuser le mode `None` |
-| **MQTT** | Messagerie légère, objets connectés | TCP 1883 | Mot de passe facultatif, en clair | MQTT sur TLS, **TCP 8883** [S9] |
-| **IEC 60870-5-104** | Téléconduite électrique | TCP 2404 | Aucune | IEC 62351-3 et 62351-5 [S10] ; port 19998 enregistré |
-| **DNP3** | Téléconduite (eau, énergie) | TCP et UDP 20000 | Aucune | IEC 62351-5 [S10] ; port 19999 enregistré |
-| **IEC 61850** | Postes électriques | TCP 102 (MMS) ; Ethernet (GOOSE, SV) | Aucune | IEC 62351-4 et 62351-6 [S10] |
-| **BACnet/IP** | Bâtiment | UDP 47808 | Aucune en pratique | BACnet/SC : WebSocket sur TLS 1.3 [S11] |
-| **KNXnet/IP** | Bâtiment | UDP 3671 | Aucune | KNX IP Secure et KNX Data Secure [S12] |
+| **Modbus TCP** | Lire et écrire des registres | TCP 502 | ❌ Aucune | ✅ Modbus/TCP Security : TLS mutuel, **TCP 802** [S4] |
+| **Modbus RTU** | Idem, sur liaison série | RS-485 | ❌ Aucune (le CRC ne protège que des erreurs) | ❌ Aucune : protéger le câble ou passer par une passerelle |
+| **S7comm** | Automates Siemens | TCP 102 | ❌ Très faible | ✅ Communication PG/HMI sécurisée par TLS [S5] |
+| **PROFINET** | Automate vers entrées-sorties | Ethernet, UDP et TCP 34962 à 34964 | ❌ Aucune | ✅ Classes de sécurité 1, 2 et 3 [S6] |
+| **EtherNet/IP** (CIP) | Automate vers entrées-sorties | TCP et UDP 44818, UDP 2222 | ❌ Aucune | ✅ CIP Security : TLS et DTLS [S7], port 2221 |
+| **EtherCAT** | Mouvement, temps réel | Ethernet, port 34980 enregistré | ❌ Aucune (avis) | ⚠️ Isolement physique (avis) |
+| **OPC UA** | Échanges entre systèmes | TCP 4840 | ✅ **Signature et chiffrement prévus** [S8] | ⚠️ Refuser le mode `None` |
+| **MQTT** | Messagerie légère, objets connectés | TCP 1883 | ⚠️ Mot de passe facultatif, en clair | ✅ MQTT sur TLS, **TCP 8883** [S9] |
+| **IEC 60870-5-104** | Téléconduite électrique | TCP 2404 | ❌ Aucune | ✅ IEC 62351-3 et 62351-5 [S10] ; port 19998 enregistré |
+| **DNP3** | Téléconduite (eau, énergie) | TCP et UDP 20000 | ❌ Aucune | ✅ IEC 62351-5 [S10] ; port 19999 enregistré |
+| **IEC 61850** | Postes électriques | TCP 102 (MMS) ; Ethernet (GOOSE, SV) | ❌ Aucune | ✅ IEC 62351-4 et 62351-6 [S10] |
+| **BACnet/IP** | Bâtiment | UDP 47808 | ❌ Aucune en pratique | ✅ BACnet/SC : WebSocket sur TLS 1.3 [S11] |
+| **KNXnet/IP** | Bâtiment | UDP 3671 | ❌ Aucune | ✅ KNX IP Secure et KNX Data Secure [S12] |
 
 **À retenir :** « il existe une version sécurisée » ne veut pas dire « mon équipement la prend en charge ». Vérifier la référence, la version du micrologiciel **et** la configuration.
 

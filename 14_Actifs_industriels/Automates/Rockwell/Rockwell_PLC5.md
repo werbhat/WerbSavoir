@@ -158,24 +158,30 @@ Valeurs de la présentation de 04/2002 [S1]. Elles sont en **mots**, et non en o
 
 ### 3. Interfaces réseau et ports
 #### 3.1 Ports d'un PLC-5 Ethernet
+
+**Légende** : 🔓 ouvert · ✅ réglable · ❌ non réglable · ⚠️ selon la version ou le réglage · ❔ non confirmé · 🔴 critique · 🟠 élevé · 🟡 moyen · 🟢 faible
+
 | Port | Protocole | Service | État | Modifiable | Criticité |
 |---|---|---|---|---|---|
-| 44818 | TCP, UDP | EtherNet/IP (CIP) : messages, transfert du programme [S3] | **Ouvert** | Non | **Critique** |
-| 2222 | TCP, UDP | CSP, protocole propre à Allen-Bradley, et EtherNet/IP [S3] | **Ouvert** | Non | **Critique** |
-| 80 | TCP | Serveur web [S3] | **Ouvert** | Difficile : « À VÉRIFIER » | Élevée |
-| 161 | UDP | SNMP [S3] | **Ouvert** | « À VÉRIFIER » | Moyenne |
-| 67, 68 | UDP | BOOTP, DHCP, client seulement [S3] | Au démarrage | Oui | Faible |
+| 44818 | TCP, UDP | EtherNet/IP (CIP) : messages, transfert du programme [S3] | 🔓 **Ouvert** | ❌ Non | 🔴 **Critique** |
+| 2222 | TCP, UDP | CSP, protocole propre à Allen-Bradley, et EtherNet/IP [S3] | 🔓 **Ouvert** | ❌ Non | 🔴 **Critique** |
+| 80 | TCP | Serveur web [S3] | 🔓 **Ouvert** | ⚠️ Difficile : « À VÉRIFIER » | 🟠 Élevée |
+| 161 | UDP | SNMP [S3] | 🔓 **Ouvert** | ❔ « À VÉRIFIER » | 🟡 Moyenne |
+| 67, 68 | UDP | BOOTP, DHCP, client seulement [S3] | ⚠️ Au démarrage | ✅ Oui | 🟢 Faible |
 
 Un PLC-5 **sans** suffixe E et sans 1785-ENET n'a aucun port TCP/IP : on le joint par DH+, ou par une passerelle.
 
 #### 3.2 Liaisons propriétaires, hors IP
+
+**Légende** : ❌ aucune protection · ⚠️ crée une exposition
+
 | Interface | Protocole | Sécurité |
 |---|---|---|
-| DH+ (*Data Highway Plus*) | Propriétaire | **Aucune** : réseau physique dédié |
-| DH-485 | Propriétaire | **Aucune** |
-| Remote I/O (RIO) | Propriétaire | **Aucune** |
-| ControlNet | IEC 61158 | **Aucune** |
-| Convertisseur série vers Ethernet | — | **Transforme** une liaison locale en service réseau : le trouver, le filtrer |
+| DH+ (*Data Highway Plus*) | Propriétaire | ❌ **Aucune** : réseau physique dédié |
+| DH-485 | Propriétaire | ❌ **Aucune** |
+| Remote I/O (RIO) | Propriétaire | ❌ **Aucune** |
+| ControlNet | IEC 61158 | ❌ **Aucune** |
+| Convertisseur série vers Ethernet | — | ⚠️ **Transforme** une liaison locale en service réseau : le trouver, le filtrer |
 
 #### 3.3 Commandes de reconnaissance
 Sur son propre parc, avec autorisation, hors production :
@@ -194,24 +200,30 @@ Exemple de réponse (valeurs d'illustration) :
 Un scan peut mettre en défaut un automate de cette génération. Commencer par l'écoute passive : [[Panorama_des_actifs_industriels]].
 
 ### 4. Protocoles de communication
+
+**Légende** : ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Intégrité | Remarques |
 |---|---|---|---|---|---|
-| **EtherNet/IP (CIP)** | Programmation, supervision | Non | Non | Non | [[EtherNet_IP_et_CIP]] |
-| **PCCC, DF1 sur Ethernet** | Programmation RSLogix 5 | Non | Non | Non | Commandes PCCC transportées par CIP ou CSP |
-| **Data Highway Plus (DH+)** | Réseau d'automates, supervision | Non | Non | Non | Câble propriétaire |
-| **DF1 série** | Programmation locale RS-232 | Non | Non | Non | Câble direct ou **modem** |
-| **Remote I/O (RIO)** | Entrées et sorties distribuées | Non | Non | Non | Bus propriétaire |
-| **ControlNet** | Bus temps réel | Non | Non | Non | Par version ou module |
-| **HTTP** | Pages web | Non | **Non** | Non | Pas de HTTPS |
-| **SNMP v1** | Supervision réseau | Non | Nom de communauté | Non | Communauté `public` fréquente |
+| **EtherNet/IP (CIP)** | Programmation, supervision | ❌ Non | ❌ Non | ❌ Non | [[EtherNet_IP_et_CIP]] |
+| **PCCC, DF1 sur Ethernet** | Programmation RSLogix 5 | ❌ Non | ❌ Non | ❌ Non | Commandes PCCC transportées par CIP ou CSP |
+| **Data Highway Plus (DH+)** | Réseau d'automates, supervision | ❌ Non | ❌ Non | ❌ Non | Câble propriétaire |
+| **DF1 série** | Programmation locale RS-232 | ❌ Non | ❌ Non | ❌ Non | Câble direct ou **modem** |
+| **Remote I/O (RIO)** | Entrées et sorties distribuées | ❌ Non | ❌ Non | ❌ Non | Bus propriétaire |
+| **ControlNet** | Bus temps réel | ❌ Non | ❌ Non | ❌ Non | Par version ou module |
+| **HTTP** | Pages web | ❌ Non | ❌ **Non** | ❌ Non | Pas de HTTPS |
+| **SNMP v1** | Supervision réseau | ❌ Non | ⚠️ Nom de communauté | ❌ Non | Communauté `public` fréquente |
 
 ### 5. Services exposés
 #### 5.1 Interface web
+
+**Légende** : ❌ aucune protection
+
 | Paramètre | Valeur |
 |---|---|
 | **Adresse** | `http://[IP]/` |
 | **HTTPS** | **Non disponible** |
-| **Authentification** | **Aucune** : pages lisibles par tous |
+| **Authentification** | ❌ **Aucune** : pages lisibles par tous |
 | **Contenu** | Diagnostic, et pages personnalisées, « accessibles à tout internaute ayant un accès réseau au PLC-5 » selon la présentation du constructeur [S1] |
 
 L'interface expose donc **en clair et sans mot de passe** des informations de réseau et de procédé.
@@ -226,16 +238,19 @@ L'interface expose donc **en clair et sans mot de passe** des informations de r�
 | **Écriture** | **Possible** si rien n'est protégé et si la clé n'est pas sur RUN |
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ❌ non
+
 | Mécanisme | Disponible | Notes |
 |---|---|---|
-| Mots de passe et privilèges | Oui | **Quatre classes** ; limitent l'accès aux voies, aux nœuds distants, aux fichiers de programme et de données [S1]. Efficacité limitée |
-| Versions protégées /26, /46, /86 | Oui | Protection plus fine : éléments de données, fichier d'état [S1] |
-| Commutateur RUN, REM, PROG | Oui | Clé physique ; la reprise après CVE-2012-4690 passe par lui [S4] |
-| Chiffrement des communications | Non | Aucun |
-| HTTPS | Non | — |
-| Filtrage d'adresses IP | Non | Pare-feu externe obligatoire |
-| Journalisation des accès | Non | À remplacer par l'écoute du réseau |
-| CIP Security | Non | Réservé aux Logix récents |
+| Mots de passe et privilèges | ✅ Oui | **Quatre classes** ; limitent l'accès aux voies, aux nœuds distants, aux fichiers de programme et de données [S1]. Efficacité limitée |
+| Versions protégées /26, /46, /86 | ✅ Oui | Protection plus fine : éléments de données, fichier d'état [S1] |
+| Commutateur RUN, REM, PROG | ✅ Oui | Clé physique ; la reprise après CVE-2012-4690 passe par lui [S4] |
+| Chiffrement des communications | ❌ Non | Aucun |
+| HTTPS | ❌ Non | — |
+| Filtrage d'adresses IP | ❌ Non | Pare-feu externe obligatoire |
+| Journalisation des accès | ❌ Non | À remplacer par l'écoute du réseau |
+| CIP Security | ❌ Non | Réservé aux Logix récents |
 
 
 ### 7. Préparer le remplacement
@@ -287,17 +302,20 @@ L'interface expose donc **en clair et sans mot de passe** des informations de r�
 **Havex, le chemin** : une mise à jour logicielle piégée ou un site compromis infecte un poste ; le module OPC interroge ensuite les serveurs OPC, qui connaissent les automates. L'automate n'est pas attaqué : il est **recensé**. D'où l'intérêt de protéger aussi les postes OPC : [[DCOM_securite_et_evolutions]].
 
 #### 9.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S14] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, par le réseau |
-| *Program Upload* : **lire** le programme | T0845 | Oui, par le réseau |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui : CIP sans authentification |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Remote System Information Discovery* | T0888 | Oui : `enip-info`, web |
-| *Activate Firmware Update Mode* | T0800 | Carte Ethernet : CVE-2012-6437 |
-| *Denial of Service* | T0814 | CVE-2012-4690 |
-| *Loss of Control* | T0827 | Oui |
-| *Loss of Availability* | T0826 | Oui |
+| *Program Download* : **écrire** le programme | T0843 | ❌ Oui, par le réseau |
+| *Program Upload* : **lire** le programme | T0845 | ❌ Oui, par le réseau |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui : CIP sans authentification |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Remote System Information Discovery* | T0888 | ❌ Oui : `enip-info`, web |
+| *Activate Firmware Update Mode* | T0800 | ⚠️ Carte Ethernet : CVE-2012-6437 |
+| *Denial of Service* | T0814 | ⚠️ CVE-2012-4690 |
+| *Loss of Control* | T0827 | ❌ Oui |
+| *Loss of Availability* | T0826 | ❌ Oui |
 
 ### 10. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

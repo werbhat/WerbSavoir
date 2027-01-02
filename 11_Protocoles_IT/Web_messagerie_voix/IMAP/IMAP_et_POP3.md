@@ -70,11 +70,14 @@ sources:
 
 ## Fonctionnement
 ### Choisir
+
+**Légende** : ✅ oui · ❌ non
+
 | | IMAP [S1] | POP3 [S2] |
 |---|---|---|
 | Messages | Restent sur le serveur | Téléchargés, souvent effacés |
-| Plusieurs appareils | Oui, synchronisés | Non |
-| Dossiers, recherche | Oui | Non |
+| Plusieurs appareils | ✅ Oui, synchronisés | ❌ Non |
+| Dossiers, recherche | ✅ Oui | ❌ Non |
 | Sauvegarde | Côté serveur | À la charge du poste |
 | Ports [S9] | 143, **993** | 110, **995** |
 | Usage restant | Clients de messagerie | Applications qui relèvent une boîte |

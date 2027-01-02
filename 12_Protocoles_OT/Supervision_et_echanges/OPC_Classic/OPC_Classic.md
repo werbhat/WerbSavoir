@@ -89,13 +89,16 @@ Le niveau d'authentification doit être au moins *Packet Integrity* (niveau 5) [
 **Ne pas désinstaller le correctif** : mettre à jour le client, ou employer un tunnel.
 
 ### Architectures
+
+**Légende** : ✅ bon choix · ⚠️ sous condition · ⛔ à éviter
+
 | Solution | Sécurité | Effort |
 |---|---|---|
-| DCOM à travers un pare-feu | **À éviter** | Fort |
-| Client et serveur sur la **même machine** | Bonne, si elle est cloisonnée | Faible |
-| **Tunnel OPC** : un petit logiciel de chaque côté, un seul port, chiffré | Bonne | Moyen |
-| **Passerelle OPC UA** devant l'ancien serveur | Très bonne | Moyen |
-| Remplacement par OPC UA | La cible | Fort |
+| DCOM à travers un pare-feu | ⛔ **À éviter** | Fort |
+| Client et serveur sur la **même machine** | ⚠️ Bonne, si elle est cloisonnée | Faible |
+| **Tunnel OPC** : un petit logiciel de chaque côté, un seul port, chiffré | ✅ Bonne | Moyen |
+| **Passerelle OPC UA** devant l'ancien serveur | ✅ Très bonne | Moyen |
+| Remplacement par OPC UA | ✅ La cible | Fort |
 
 ```text
 Zone automate                       DMZ             Zone gestion

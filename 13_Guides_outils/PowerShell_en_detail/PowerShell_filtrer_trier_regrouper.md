@@ -141,11 +141,14 @@ Pour une liste **déjà en mémoire** :
 En 5.1, deux éléments égaux peuvent sortir dans n'importe quel ordre : ajouter une **seconde clé** de tri (`role, nom`).
 
 ### Enlever les doublons
+
+**Légende** : ✅ oui · ❌ non
+
 | Écriture | Doublons éloignés ? | Casse | Garde l'ordre ? |
 |---|---|---|---|
-| `Sort-Object -Unique` | Oui | Ignorée : `A` et `a` ne font qu'un | Non, trie |
-| `Select-Object -Unique` | Oui | **Respectée** : `aa` et `Aa` restent deux [S5] | Oui |
-| `Get-Unique` | Non : seulement s'ils se **suivent** | Respectée | Oui |
+| `Sort-Object -Unique` | ✅ Oui | Ignorée : `A` et `a` ne font qu'un | ❌ Non, trie |
+| `Select-Object -Unique` | ✅ Oui | **Respectée** : `aa` et `Aa` restent deux [S5] | ✅ Oui |
+| `Get-Unique` | ❌ Non : seulement s'ils se **suivent** | Respectée | ✅ Oui |
 
 `Select-Object -Unique -CaseInsensitive` existe depuis la version 7.4 [S5].
 

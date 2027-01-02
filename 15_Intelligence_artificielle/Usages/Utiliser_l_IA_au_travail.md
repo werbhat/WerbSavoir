@@ -69,11 +69,14 @@ Les réponses diffèrent entre l'offre gratuite et l'offre professionnelle **du 
 Un compte volé donne accès à tout l'historique. Le CERT-FR rappelle que plus de 100 000 comptes ChatGPT ont été compromis entre 2022 et 2023, et que des salariés d'une grande entreprise avaient livré des informations sensibles en utilisant l'outil [S2].
 
 ### Le feu tricolore des données
+
+**Légende** : ✅ permis · ⚠️ sous condition · ⛔ interdit
+
 | | Exemples | Outil grand public | Outil autorisé par l'entreprise |
 |---|---|---|---|
-| **Vert** | Texte déjà public, question générale, exemple inventé | Oui | Oui |
-| **Orange** | Courriel interne, procédure, code sans secret, données retirées de tout nom | Non | Oui, selon la règle interne |
-| **Rouge** | Données de clients ou de salariés, santé, contrats, secrets, mots de passe, plans, failles | **Jamais** | Seulement si cet outil a été validé **pour ces données** |
+| **Vert** | Texte déjà public, question générale, exemple inventé | ✅ Oui | ✅ Oui |
+| **Orange** | Courriel interne, procédure, code sans secret, données retirées de tout nom | ⛔ Non | ⚠️ Oui, selon la règle interne |
+| **Rouge** | Données de clients ou de salariés, santé, contrats, secrets, mots de passe, plans, failles | ⛔ **Jamais** | ⚠️ Seulement si cet outil a été validé **pour ces données** |
 
 Retirer le nom ne suffit pas toujours. « Le client de la rue des Lilas qui a eu un accident en mars » reste reconnaissable.
 

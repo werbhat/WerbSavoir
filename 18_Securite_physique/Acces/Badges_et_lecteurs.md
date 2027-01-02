@@ -69,21 +69,26 @@ L'ANSSI relie la technologie à la résistance attendue [S1] :
 La deuxième ligne surprend souvent. Un vieux badge « crypté » dont l'algorithme a été cassé vaut un simple numéro. **Demander par écrit** au fournisseur la référence exacte de la puce et l'usage qui en est fait : une excellente carte dont l'installateur ne lit que le numéro de série retombe à la première ligne.
 
 ### Identifier n'est pas authentifier
+
+**Légende** : ✅ non, ou sans danger · ⚠️ en partie ou sous condition · ❌ oui, point faible
+
 | | Identification seule | Authentification |
 |---|---|---|
 | Échange | « Je suis le n° 4521 » | « Voici un nombre au hasard. » « Voici sa transformation par ma clé. » |
-| Rejouable ? | Oui, toujours le même | Non, le nombre change |
-| Copiable ? | Oui | Non, si la puce protège sa clé |
+| Rejouable ? | ❌ Oui, toujours le même | ✅ Non, le nombre change |
+| Copiable ? | ❌ Oui | ⚠️ Non, si la puce protège sa clé |
 
 ### Quatre architectures, une seule recommandée
 L'ANSSI décrit quatre configurations types [S1] :
 
+**Légende** : ✅ sûr · ⚠️ déconseillé · ❌ exposé · ⛔ à proscrire
+
 | N° | Badge | Lecteur | Câble lecteur-UTL | Avis de l'ANSSI |
 |---|---|---|---|---|
-| **1** | Sécurisé, s'authentifie **auprès de l'UTL** | Transparent, **aucun secret** | Protégé de bout en bout | **Recommandée** |
-| 2 | Sécurisé, s'authentifie auprès du lecteur | Contient les clés, côté exposé | Protégé | Déconseillée |
-| 3 | Non sécurisé | Simple relais | Protégé | **À proscrire** |
-| 4 | Sécurisé | Contient les clés | **En clair** | **À proscrire** |
+| **1** | ✅ Sécurisé, s'authentifie **auprès de l'UTL** | Transparent, **aucun secret** | ✅ Protégé de bout en bout | ✅ **Recommandée** |
+| 2 | ✅ Sécurisé, s'authentifie auprès du lecteur | Contient les clés, côté exposé | ✅ Protégé | ⚠️ Déconseillée |
+| 3 | ❌ Non sécurisé | Simple relais | ✅ Protégé | ⛔ **À proscrire** |
+| 4 | ✅ Sécurisé | Contient les clés | ❌ **En clair** | ⛔ **À proscrire** |
 
 La configuration 1 est élégante : voler ou ouvrir le lecteur n'apprend rien, puisqu'il ne sait rien. En contrepartie, l'UTL porte les clés et doit être d'autant mieux protégée.
 

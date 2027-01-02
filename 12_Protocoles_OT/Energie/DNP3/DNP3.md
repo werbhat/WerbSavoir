@@ -127,11 +127,13 @@ Codes contrôlés dans les tables du décodeur Wireshark.
 
 La page de l'IEEE classe la norme 1815-2012 comme *inactive-reserved* et mentionne un projet de révision [S3]. **Demander au fabricant quelle version est réellement livrée** : « compatible DNP3 » ne dit rien de la sécurité.
 
+**Légende** : ✅ oui · ⚠️ en partie ou sous condition · ❌ non
+
 | | TLS (port 19999) | Secure Authentication |
 |---|---|---|
 | Protège | La connexion TCP | Le message, même à travers un concentrateur |
-| Liaison série | Non | **Oui** |
-| Chiffre | Oui | En SAv6 seulement |
+| Liaison série | ❌ Non | ✅ **Oui** |
+| Chiffre | ✅ Oui | ⚠️ En SAv6 seulement |
 
 Les deux se complètent.
 

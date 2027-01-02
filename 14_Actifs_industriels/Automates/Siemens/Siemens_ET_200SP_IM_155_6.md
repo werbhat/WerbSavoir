@@ -120,11 +120,14 @@ Le suffixe compte : **deux coupleurs voisins n'ont pas les mêmes correctifs**.
 | Mise à jour | Oui, par le réseau ou la console ; **micrologiciel signé** traité dans le manuel système |
 
 ### 3. Interfaces réseau et ports
+
+**Légende** : 🔴 critique · 🟡 moyen
+
 | Port | Protocole | Service | État | Criticité |
 |---|---|---|---|---|
-| **102** | TCP | S7 (COTP) : diagnostic, mise à jour | **Ouvert** sur les modèles touchés [S1] | **Critique** |
-| 34962 à 34964 | UDP | PROFINET | **Ouvert** | Moyenne |
-| 161 | UDP | SNMP [S2] | Selon le réglage | Moyenne |
+| **102** | TCP | S7 (COTP) : diagnostic, mise à jour | **Ouvert** sur les modèles touchés [S1] | 🔴 **Critique** |
+| 34962 à 34964 | UDP | PROFINET | **Ouvert** | 🟡 Moyenne |
+| 161 | UDP | SNMP [S2] | Selon le réglage | 🟡 Moyenne |
 
 Des notes disent que ce coupleur « n'expose que PROFINET » : l'avis de 2026 prouve que **TCP 102 répond**.
 
@@ -135,39 +138,47 @@ nmap -sT -p 102 <IP_COUPLEUR>
 **Ne pas lancer `s7-info`** sur un coupleur non corrigé en service : le script ouvre et ferme une session S7.
 
 ### 4. Protocoles de communication
+
+**Légende** : ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Remarques |
 |---|---|---|---|---|
-| **PROFINET IO** | Échanges avec l'automate | Non | Non | [[PROFINET_securite]] |
-| **PROFINET DCP** | Nom et adresse | Non | Non | Modifiables par tout poste du même réseau, sauf lecture seule |
-| **S7 (COTP)** | Diagnostic, mise à jour | Non | Non | Vecteur de CVE-2025-40944 |
-| **SNMP** | Supervision | Selon la version | Nom de communauté | — |
-| **LLDP** | Voisinage | Non | Non | Dessine le réseau |
+| **PROFINET IO** | Échanges avec l'automate | ❌ Non | ❌ Non | [[PROFINET_securite]] |
+| **PROFINET DCP** | Nom et adresse | ❌ Non | ❌ Non | Modifiables par tout poste du même réseau, sauf lecture seule |
+| **S7 (COTP)** | Diagnostic, mise à jour | ❌ Non | ❌ Non | Vecteur de CVE-2025-40944 |
+| **SNMP** | Supervision | ⚠️ Selon la version | ⚠️ Nom de communauté | — |
+| **LLDP** | Voisinage | ❌ Non | ❌ Non | Dessine le réseau |
 
 ### 5. Services exposés
 Ni interface web, ni compte : **aucune** protection par mot de passe à régler. La sécurité dépend de l'automate maître et du réseau.
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ❌ non
+
 | Mécanisme | Disponible | Notes |
 |---|---|---|
-| Authentification | Non | — |
-| Chiffrement | Non | — |
-| Micrologiciel signé | **Oui** sur l'IM 155-6 PN ST `6ES7155-6AU02-0BN0` [S2] | Sans démarrage vérifié (*Secure Boot : No*) [S2]. Pour une autre référence, lire la ligne *signed firmware update* de son manuel |
+| Authentification | ❌ Non | — |
+| Chiffrement | ❌ Non | — |
+| Micrologiciel signé | ✅ **Oui** sur l'IM 155-6 PN ST `6ES7155-6AU02-0BN0` [S2] | Sans démarrage vérifié (*Secure Boot : No*) [S2]. Pour une autre référence, lire la ligne *signed firmware update* de son manuel |
 | Journal | Diagnostic envoyé à l'automate | — |
-| Filtrage | Non | Pare-feu ou commutateur |
+| Filtrage | ❌ Non | Pare-feu ou commutateur |
 
 ## Risques et attaques
 ### 7. Vulnérabilités connues
 **CVE-2025-40944**, note 7,5 (v3) et 8,7 (v4), avis du 13/01/2026, mis à jour le 09/06/2026 [S1] :
 
+**Légende** : ✅ correctif publié · ❌ aucun correctif
+
 | Modèle | Touché | Correctif |
 |---|---|---|
-| IM 155-6 PN **HA** | Avant V1.3 | **V1.3** |
-| IM 155-6 PN **R1** | Avant V6.0.1 | **V6.0.1** |
-| IM 155-6 PN**/2 HF** | De V4.2.0 à avant V4.2.5 | **V4.2.5** |
-| IM 155-6 PN**/3 HF** | Avant V4.2.2 | **V4.2.2** |
-| IM 155-6 **MF HF** | Toutes | **Aucun prévu** |
-| ET 200MP IM 155-5 PN HF | À partir de V4.2.0 | **Aucun prévu** |
-| ET 200AL IM 157-1 PN | Toutes | **Aucun prévu** |
+| IM 155-6 PN **HA** | Avant V1.3 | ✅ **V1.3** |
+| IM 155-6 PN **R1** | Avant V6.0.1 | ✅ **V6.0.1** |
+| IM 155-6 PN**/2 HF** | De V4.2.0 à avant V4.2.5 | ✅ **V4.2.5** |
+| IM 155-6 PN**/3 HF** | Avant V4.2.2 | ✅ **V4.2.2** |
+| IM 155-6 **MF HF** | Toutes | ❌ **Aucun prévu** |
+| ET 200MP IM 155-5 PN HF | À partir de V4.2.0 | ❌ **Aucun prévu** |
+| ET 200AL IM 157-1 PN | Toutes | ❌ **Aucun prévu** |
 | IM 155-6 PN **BA, ST, HS** | **Non cités** par l'avis | — |
 
 **Déroulement** : le message est conforme au protocole, donc un filtre qui cherche des paquets malformés ne voit rien. Seul le **filtrage par source** protège.

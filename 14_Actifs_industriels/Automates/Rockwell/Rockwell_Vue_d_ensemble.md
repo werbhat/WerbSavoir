@@ -240,14 +240,17 @@ sources:
 **CIP n'a, dans sa version courante, ni authentification ni chiffrement.** Tout poste du réseau industriel peut envoyer un ordre à l'automate. Détail : [[EtherNet_IP_et_CIP]].
 
 ### 4. CIP Security, par gamme
+
+**Légende** : ✅ oui · ⚠️ selon la version, le modèle ou une option · ❌ non · ❔ non confirmé
+
 | Gamme | Disponible | Comment |
 |---|---|---|
-| ControlLogix 5580 | Oui | Port frontal, version 32 au moins, ou 1756-EN4TR [S6] |
-| CompactLogix 5380 | Oui | Ports intégrés |
-| ControlLogix 5570 | Par module | 1756-EN4TR, version 31 au moins [S6] |
-| CompactLogix 5370 | **Non** | Mode RUN, filtrage [S6] |
-| Micro800 | Non : aucune mention aux manuels [S30] [S31] | Filtrage |
-| PLC-5, SLC 500, MicroLogix | **Non** | Filtrage |
+| ControlLogix 5580 | ✅ Oui | Port frontal, version 32 au moins, ou 1756-EN4TR [S6] |
+| CompactLogix 5380 | ✅ Oui | Ports intégrés |
+| ControlLogix 5570 | ⚠️ Par module | 1756-EN4TR, version 31 au moins [S6] |
+| CompactLogix 5370 | ❌ **Non** | Mode RUN, filtrage [S6] |
+| Micro800 | ❔ Non : aucune mention aux manuels [S30] [S31] | Filtrage |
+| PLC-5, SLC 500, MicroLogix | ❌ **Non** | Filtrage |
 
 Conditions : micrologiciel récent **et** gestion de certificats. Jamais active d'origine.
 
@@ -264,34 +267,40 @@ Conditions : micrologiciel récent **et** gestion de certificats. Jamais active 
 CVE-2025-7353, souvent attribuée à Studio 5000, concerne en fait des modules Ethernet 1756 [S12].
 
 ### 6. Comparatif
+
+**Légende** : ✅ favorable · ⚠️ partiel ou en option · ❌ défavorable
+
 | Famille | Lancement | Fin de vente | Authentification réseau | Chiffrement | Risque |
 |---|---|---|---|---|---|
-| PLC-5 | 1985 [S34] | **Oui**, 2017 [S13] | Aucune | Aucun | **Critique** |
-| SLC 500 | 1991 [S34] | **Oui**, 2024 [S14] | Aucune | Aucun | **Critique** |
-| MicroLogix | 1994 [S34] | Partielle | Très faible | Aucun | Élevé |
-| Micro800 | 2011 [S34] | Non | Basique | Aucun | Moyen |
-| CompactLogix | 2006 [S34] | Non | CIP Security sur 5380 | TLS en option | Élevé |
-| ControlLogix | 1997 [S34] | Non | CIP Security sur 5580, ou EN4TR | TLS en option | Élevé |
+| PLC-5 | 1985 [S34] | ❌ **Oui**, 2017 [S13] | ❌ Aucune | ❌ Aucun | **Critique** |
+| SLC 500 | 1991 [S34] | ❌ **Oui**, 2024 [S14] | ❌ Aucune | ❌ Aucun | **Critique** |
+| MicroLogix | 1994 [S34] | ⚠️ Partielle | ❌ Très faible | ❌ Aucun | Élevé |
+| Micro800 | 2011 [S34] | ✅ Non | ⚠️ Basique | ❌ Aucun | Moyen |
+| CompactLogix | 2006 [S34] | ✅ Non | ⚠️ CIP Security sur 5380 | ⚠️ TLS en option | Élevé |
+| ControlLogix | 1997 [S34] | ✅ Non | ⚠️ CIP Security sur 5580, ou EN4TR | ⚠️ TLS en option | Élevé |
 
 Un risque « élevé » sur une gamme récente vient surtout de son **emploi** : elle conduit les installations les plus importantes, et elle est la plus étudiée.
 
 ## Risques et attaques
 ### 7. Quelle faille pour quelle gamme ?
+
+**Légende** : ❌ touché · ⚠️ certaines versions ou certains modèles
+
 | CVE | PLC-5, SLC 500 | MicroLogix | Micro800 | 5370 | 5380 | 5570 | 5580 | Modules 1756 |
 |---|---|---|---|---|---|---|---|---|
-| CVE-2012-4690 [S3] | **Oui** | **Oui** | — | — | — | — | — | — |
-| CVE-2012-6435 à 6437 [S15] | Non nommés | 1100, 1400 | — | — | — | Logix jusqu'à 20 | — | ENBT, EWEB |
-| CVE-2017-14462 [S16] | — | **1400 B** | — | — | — | — | — | — |
-| CVE-2017-12088 à 12093 [S17] | — | 1100, 1400 | — | — | — | — | — | — |
-| CVE-2017-9312 [S18] | — | — | — | **Oui** | — | — | — | — |
-| CVE-2021-22681 [S6] | — | — | — | **Oui** | **Oui** | **Oui** | **Oui** | — |
-| CVE-2022-1161 [S19] | — | — | — | **Oui** | **Oui** | **Oui** | **Oui** | — |
-| CVE-2022-3157 [S20] | — | — | — | **Oui** | — | **Oui** | — | — |
+| CVE-2012-4690 [S3] | ❌ **Oui** | ❌ **Oui** | — | — | — | — | — | — |
+| CVE-2012-6435 à 6437 [S15] | Non nommés | ⚠️ 1100, 1400 | — | — | — | ⚠️ Logix jusqu'à 20 | — | ENBT, EWEB |
+| CVE-2017-14462 [S16] | — | ⚠️ **1400 B** | — | — | — | — | — | — |
+| CVE-2017-12088 à 12093 [S17] | — | ⚠️ 1100, 1400 | — | — | — | — | — | — |
+| CVE-2017-9312 [S18] | — | — | — | ❌ **Oui** | — | — | — | — |
+| CVE-2021-22681 [S6] | — | — | — | ❌ **Oui** | ❌ **Oui** | ❌ **Oui** | ❌ **Oui** | — |
+| CVE-2022-1161 [S19] | — | — | — | ❌ **Oui** | ❌ **Oui** | ❌ **Oui** | ❌ **Oui** | — |
+| CVE-2022-3157 [S20] | — | — | — | ❌ **Oui** | — | ❌ **Oui** | — | — |
 | CVE-2023-3595 [S21] | — | — | — | — | — | — | — | **EN2, EN3** |
-| CVE-2024-6242 [S22] | — | — | — | — | — | — | **Oui** | **EN2, EN3, EN4** |
-| CVE-2024-7507, 7515 [S23] [S24] | — | — | — | — | **Oui** | — | **Oui** | — |
+| CVE-2024-6242 [S22] | — | — | — | — | — | — | ❌ **Oui** | **EN2, EN3, EN4** |
+| CVE-2024-7507, 7515 [S23] [S24] | — | — | — | — | ❌ **Oui** | — | ❌ **Oui** | — |
 | CVE-2025-7353 [S12] | — | — | — | — | — | — | — | **EN2, EN3 récents** |
-| CVE-2025-13824 [S25] | — | — | **Oui** | — | — | — | — | — |
+| CVE-2025-13824 [S25] | — | — | ❌ **Oui** | — | — | — | — | — |
 
 Un tiret signifie « non cité par l'avis », pas « prouvé sain ».
 

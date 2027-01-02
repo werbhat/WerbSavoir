@@ -165,15 +165,18 @@ sources:
 
 ### 3. Interfaces réseau et ports
 #### 3.1 Ports, côté automate
+
+**Légende** : 🔓 ouvert · 🔒 fermé · ⚠️ selon la version ou le réglage · 🔴 critique · 🟠 élevé · 🟡 moyen
+
 | Port | Protocole | Service | État | Criticité |
 |---|---|---|---|---|
-| **102** | TCP | S7, ancien mode **et** communication sécurisée (TLS) | **Ouvert** | **Critique** sans mode sécurisé |
-| 80 | TCP | Serveur web HTTP | Fermé d'origine [S20] | Élevée |
-| 443 | TCP | Serveur web HTTPS | Fermé d'origine [S20] | Moyenne |
-| 81, 343 | TCP | Serveur web de l'automate **par une interface Windows**, valeurs d'origine [S3] | Selon le projet | Moyenne |
-| 4840 | TCP | OPC UA : port d'usage | Fermé d'origine [S20] | Moyenne |
-| 161 | UDP | SNMP | **Ouvert** d'origine jusqu'à la V2.9, fermé à partir de la V3.0 [S20] | Moyenne |
-| 34962 à 34964 | UDP | PROFINET | **Ouvert** | Moyenne |
+| **102** | TCP | S7, ancien mode **et** communication sécurisée (TLS) | 🔓 **Ouvert** | 🔴 **Critique** sans mode sécurisé |
+| 80 | TCP | Serveur web HTTP | 🔒 Fermé d'origine [S20] | 🟠 Élevée |
+| 443 | TCP | Serveur web HTTPS | 🔒 Fermé d'origine [S20] | 🟡 Moyenne |
+| 81, 343 | TCP | Serveur web de l'automate **par une interface Windows**, valeurs d'origine [S3] | ⚠️ Selon le projet | 🟡 Moyenne |
+| 4840 | TCP | OPC UA : port d'usage | 🔒 Fermé d'origine [S20] | 🟡 Moyenne |
+| 161 | UDP | SNMP | ⚠️ **Ouvert** d'origine jusqu'à la V2.9, fermé à partir de la V3.0 [S20] | 🟡 Moyenne |
+| 34962 à 34964 | UDP | PROFINET | 🔓 **Ouvert** | 🟡 Moyenne |
 
 Le port **8448** parfois cité pour « S7comm+ » n'a été retrouvé dans aucun document de Siemens : la communication sécurisée passe par **102**.
 
@@ -185,12 +188,15 @@ Le port **8448** parfois cité pour « S7comm+ » n'a été retrouvé dans aucun
 Un projet peut avoir changé ces réglages : relever l'état réel sur votre machine. Le seuil V2.9 / V3.0 est celui des automates S7-1500 ; le manuel ne le traduit pas dans la numérotation V21 et V30 de l'automate logiciel. Contrôler SNMP dans les propriétés de l'unité centrale.
 
 #### 3.2 Ports, côté Windows
+
+**Légende** : 🔴 critique · 🟠 élevé
+
 | Port | Protocole | Service | Criticité |
 |---|---|---|---|
-| 3389 | TCP | Bureau à distance (RDP) | **Critique** s'il est exposé |
-| 445 | TCP | Partage de fichiers (SMB) | **Critique** |
-| 135 | TCP | RPC, DCOM | Élevée |
-| 5985, 5986 | TCP | WinRM | Élevée |
+| 3389 | TCP | Bureau à distance (RDP) | 🔴 **Critique** s'il est exposé |
+| 445 | TCP | Partage de fichiers (SMB) | 🔴 **Critique** |
+| 135 | TCP | RPC, DCOM | 🟠 Élevée |
+| 5985, 5986 | TCP | WinRM | 🟠 Élevée |
 
 Sous Industrial OS, chercher plutôt **SSH (22)**.
 
@@ -202,15 +208,18 @@ nmap --script s7-info -p 102 <IP_AUTOMATE>
 ```
 
 ### 4. Protocoles de communication
+
+**Légende** : ✅ présent · ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Remarques |
 |---|---|---|---|---|
-| **S7, ancien mode** | Programmation, IHM | Non | Faible | À refuser : [[S7comm_securite]] |
-| **Communication sécurisée** | TIA Portal, IHM | **TLS 1.3** proposé en premier | Certificats | V2.9.2 et V17 au moins [S4] |
-| **PROFINET** | Entrées et sorties, par X1 | Non | Non | [[PROFINET_securite]] |
-| **HTTP, HTTPS** | Serveur web | HTTPS seul | Comptes | HTTPS uniquement |
-| **OPC UA** | Supervision | Oui, si réglé | Certificats, comptes | [[OPC_UA_securite]] |
-| **SMB** | Fichiers Windows | Selon la version | Compte Windows | [[SMB_securite]] |
-| **RDP** | Bureau à distance | TLS | Compte Windows | [[RDP_securite]] |
+| **S7, ancien mode** | Programmation, IHM | ❌ Non | ⚠️ Faible | À refuser : [[S7comm_securite]] |
+| **Communication sécurisée** | TIA Portal, IHM | ✅ **TLS 1.3** proposé en premier | ✅ Certificats | V2.9.2 et V17 au moins [S4] |
+| **PROFINET** | Entrées et sorties, par X1 | ❌ Non | ❌ Non | [[PROFINET_securite]] |
+| **HTTP, HTTPS** | Serveur web | ✅ HTTPS seul | ✅ Comptes | HTTPS uniquement |
+| **OPC UA** | Supervision | ⚠️ Oui, si réglé | ✅ Certificats, comptes | [[OPC_UA_securite]] |
+| **SMB** | Fichiers Windows | ⚠️ Selon la version | ✅ Compte Windows | [[SMB_securite]] |
+| **RDP** | Bureau à distance | ✅ TLS | ✅ Compte Windows | [[RDP_securite]] |
 
 ### 5. Services exposés
 Trois surfaces à la fois, ce qu'un automate classique n'a pas :
@@ -222,17 +231,20 @@ Trois surfaces à la fois, ce qu'un automate classique n'a pas :
 Le manuel décrit un **filtre d'écriture** (UWF) : les modifications du disque sont perdues au redémarrage [S2]. Utile contre une altération durable, mais il faut le lever pour appliquer les mises à jour.
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui
+
 | Mécanisme | Disponible | Notes |
 |---|---|---|
-| Niveaux de protection du programme | Oui | Quatre niveaux, jusqu'à « aucun accès » |
-| Communication sécurisée par certificats | Oui | V21.9 au moins |
-| Refus de l'ancien mode S7 | Oui | Réglage « uniquement communication sécurisée » [S1] |
-| HTTPS | Oui | — |
-| Journal vers un serveur (Syslog) | Oui | Automate logiciel 30.1 : voir [[Siemens_Software_Controller]] |
-| Mises à jour du système | Oui | À organiser avec la production |
-| Antivirus, liste d'applications admises | Oui | À essayer avant la production |
-| Pare-feu Windows | Oui | — |
-| Filtre d'écriture UWF | Oui | [S2] |
+| Niveaux de protection du programme | ✅ Oui | Quatre niveaux, jusqu'à « aucun accès » |
+| Communication sécurisée par certificats | ✅ Oui | V21.9 au moins |
+| Refus de l'ancien mode S7 | ✅ Oui | Réglage « uniquement communication sécurisée » [S1] |
+| HTTPS | ✅ Oui | — |
+| Journal vers un serveur (Syslog) | ✅ Oui | Automate logiciel 30.1 : voir [[Siemens_Software_Controller]] |
+| Mises à jour du système | ✅ Oui | À organiser avec la production |
+| Antivirus, liste d'applications admises | ✅ Oui | À essayer avant la production |
+| Pare-feu Windows | ✅ Oui | — |
+| Filtre d'écriture UWF | ✅ Oui | [S2] |
 
 ## Risques et attaques
 ### 7. Vulnérabilités connues
@@ -267,15 +279,18 @@ Le manuel décrit un **filtre d'écriture** (UWF) : les modifications du disque 
 | **2026** | AA26-231A : menace active sur les automates Siemens S7 [S14] | S7-1500 cité, « toutes CPU » |
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S15] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, si l'ancien mode ou un mot de passe faible restent |
-| *Program Upload* : **lire** le programme | T0845 | Idem |
-| *Exploitation of Remote Services* | T0866 | CVE-2020-15782 |
-| *Denial of Service* | T0814 | CVE-2023-46156, CVE-2021-37204 |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui, par l'ancien mode |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | PROFINET, ou clé commune : CVE-2022-38465 |
-| *Remote System Information Discovery* | T0888 | Oui : `s7-info`, web |
+| *Program Download* : **écrire** le programme | T0843 | ⚠️ Oui, si l'ancien mode ou un mot de passe faible restent |
+| *Program Upload* : **lire** le programme | T0845 | ⚠️ Idem |
+| *Exploitation of Remote Services* | T0866 | ⚠️ CVE-2020-15782 |
+| *Denial of Service* | T0814 | ⚠️ CVE-2023-46156, CVE-2021-37204 |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui, par l'ancien mode |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ⚠️ PROFINET, ou clé commune : CVE-2022-38465 |
+| *Remote System Information Discovery* | T0888 | ❌ Oui : `s7-info`, web |
 
 ### 9. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

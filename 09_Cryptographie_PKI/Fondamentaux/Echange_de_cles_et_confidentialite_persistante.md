@@ -56,11 +56,13 @@ sources:
 ## Fonctionnement
 Exemple jouet avec `p = 29` et `g = 3` : Alice garde 13 et envoie 19 ; Bob garde 15 et envoie 26. Chacun calcule **10**. L'espion voit 29, 3, 19 et 26, mais doit retrouver un exposant : trivial ici, hors de portée avec de vraies tailles.
 
+**Légende** : ✅ oui · ❌ non
+
 | Variante | Confidentialité persistante |
 |---|---|
-| Transport de clé RSA (TLS 1.2, suites sans `DHE`) | **Non** |
-| DH ou ECDH à clé fixe | **Non** |
-| **ECDHE / DHE** (clé neuve à chaque session) | **Oui** |
+| Transport de clé RSA (TLS 1.2, suites sans `DHE`) | ❌ **Non** |
+| DH ou ECDH à clé fixe | ❌ **Non** |
+| **ECDHE / DHE** (clé neuve à chaque session) | ✅ **Oui** |
 
 - TLS 1.3 a **supprimé** les suites RSA et Diffie-Hellman statiques [S1].
 - En Diffie-Hellman classique, préférez les groupes normalisés `ffdhe` [S2]. Pour les tailles minimales, voir [[Tailles_de_cles_et_algorithmes]] : l'avis de l'ANSSI du 18/12/2026 [S3] s'applique aussi aux échanges de clés.
@@ -88,13 +90,15 @@ Bob   : secret b → envoie B = gᵇ mod p
 Secret commun : Bᵃ = Aᵇ = gᵃᵇ mod p
 ```
 
+**Légende** : ✅ public · 🔒 secret
+
 | Symbole | Signification | Public ? |
 |---|---|---|
-| `p` | Grand nombre premier : tous les calculs se font modulo `p` | Oui |
-| `g` | **Générateur** : ses puissances successives parcourent un grand nombre de valeurs différentes | Oui |
-| `a`, `b` | Exposants tirés au hasard | **Non** |
-| `A`, `B` | Valeurs échangées | Oui |
-| `gᵃᵇ` | Secret commun | **Non**, et jamais envoyé |
+| `p` | Grand nombre premier : tous les calculs se font modulo `p` | ✅ Oui |
+| `g` | **Générateur** : ses puissances successives parcourent un grand nombre de valeurs différentes | ✅ Oui |
+| `a`, `b` | Exposants tirés au hasard | 🔒 **Non** |
+| `A`, `B` | Valeurs échangées | ✅ Oui |
+| `gᵃᵇ` | Secret commun | 🔒 **Non**, et jamais envoyé |
 
 **Pourquoi les deux résultats sont égaux** : `Bᵃ = (gᵇ)ᵃ = gᵇᵃ` et `Aᵇ = (gᵃ)ᵇ = gᵃᵇ`. L'ordre des exposants ne compte pas.
 

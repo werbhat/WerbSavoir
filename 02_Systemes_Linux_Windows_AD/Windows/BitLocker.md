@@ -84,14 +84,16 @@ Comme pour LUKS, on peut avoir plusieurs protecteurs pour un même volume, et en
 Le choix doit être fait **avant** le chiffrement : changer la stratégie ne modifie pas les volumes déjà chiffrés. Il faut les déchiffrer, puis les chiffrer de nouveau.
 
 ### Protecteurs du disque système
+**Légende** : ✅ protégé · ⚠️ protection partielle · ❌ protection insuffisante
+
 | Protecteur | L'utilisateur doit | Contre un voleur ordinaire | Contre un attaquant équipé |
 |---|---|---|---|
-| TPM seul | Rien | Oui | Insuffisant |
-| TPM + PIN | Saisir un code avant Windows | Oui | **Oui**, surtout avec un code étendu |
-| TPM + clé de démarrage | Brancher une clé USB | Oui | Oui, si la clé n'est pas dans le même sac |
-| TPM + PIN + clé | Les deux | Oui | Oui |
-| Clé de démarrage sans TPM | Brancher la clé USB | Oui | Aucun contrôle du démarrage |
-| Mot de passe seul | Le saisir | Partiel | Aucun blocage après plusieurs essais |
+| TPM seul | Rien | ✅ Oui | ❌ Insuffisant |
+| TPM + PIN | Saisir un code avant Windows | ✅ Oui | ✅ **Oui**, surtout avec un code étendu |
+| TPM + clé de démarrage | Brancher une clé USB | ✅ Oui | ⚠️ Oui, si la clé n'est pas dans le même sac |
+| TPM + PIN + clé | Les deux | ✅ Oui | ✅ Oui |
+| Clé de démarrage sans TPM | Brancher la clé USB | ✅ Oui | ❌ Aucun contrôle du démarrage |
+| Mot de passe seul | Le saisir | ⚠️ Partiel | ❌ Aucun blocage après plusieurs essais |
 
 Un code PIN fait 4 à 20 chiffres selon la stratégie, 6 au minimum si elle n'est pas configurée [S3]. Un **code étendu** accepte lettres et symboles ; tous les claviers de démarrage ne les gèrent pas, il faut tester [S3]. La puce se verrouille après trop d'essais [S4] : un code court résiste donc bien mieux qu'un mot de passe de même longueur sur un disque copié.
 
@@ -194,15 +196,17 @@ Procédure pour le support [S9] :
 Si le disque est endommagé, `repair-bde` tente de reconstruire les données avec la clé de récupération, vers un **autre** disque.
 
 ## Risques et attaques
+**Légende** : ✅ protégé · ⚠️ dépend du cas · ❌ exposé
+
 | Situation | TPM seul | TPM + PIN |
 |---|---|---|
-| Disque retiré et lu ailleurs | Protégé | Protégé |
-| Portable éteint volé, voleur ordinaire | Protégé par le mot de passe Windows | Protégé |
-| Portable éteint, attaquant équipé (écoute des composants) | **Exposé** | Protégé, code à trouver |
-| Portable volé en **veille** | Exposé : clé en mémoire | **Exposé** aussi : aucun PIN n'est demandé à la reprise |
-| Portable en hibernation ou éteint | Selon les lignes ci-dessus | Protégé |
-| Session ouverte, programme malveillant | Non protégé | Non protégé |
-| Protection suspendue | Non protégé | Non protégé |
+| Disque retiré et lu ailleurs | ✅ Protégé | ✅ Protégé |
+| Portable éteint volé, voleur ordinaire | ⚠️ Protégé par le mot de passe Windows | ✅ Protégé |
+| Portable éteint, attaquant équipé (écoute des composants) | ❌ **Exposé** | ✅ Protégé, code à trouver |
+| Portable volé en **veille** | ❌ Exposé : clé en mémoire | ❌ **Exposé** aussi : aucun PIN n'est demandé à la reprise |
+| Portable en hibernation ou éteint | ⚠️ Selon les lignes ci-dessus | ✅ Protégé |
+| Session ouverte, programme malveillant | ❌ Non protégé | ❌ Non protégé |
+| Protection suspendue | ❌ Non protégé | ❌ Non protégé |
 
 Microsoft distingue deux profils [S2] :
 - **Attaquant occasionnel**, accès bref, pas de matériel : le TPM seul convient.

@@ -99,11 +99,13 @@ sources:
 ### 3. Interfaces réseau et ports
 **Sans module ETZ, aucun port réseau.** Avec :
 
+**Légende** : 🔴 critique · 🟠 élevé
+
 | Port | Protocole | Service | État | Criticité |
 |---|---|---|---|---|
-| **502** | TCP | Modbus, et protocole de programmation **UNI-TE** par-dessus | **Ouvert** | **Critique** |
-| 80 | TCP | Web : **serveur intégré** aux modules ETZ [S10] | À considérer ouvert | Élevée |
-| 21 | TCP | FTP du module | Absent du catalogue [S10] ; à contrôler par un balayage | Élevée |
+| **502** | TCP | Modbus, et protocole de programmation **UNI-TE** par-dessus | **Ouvert** | 🔴 **Critique** |
+| 80 | TCP | Web : **serveur intégré** aux modules ETZ [S10] | À considérer ouvert | 🟠 Élevée |
+| 21 | TCP | FTP du module | Absent du catalogue [S10] ; à contrôler par un balayage | 🟠 Élevée |
 | 20547 | TCP | PL7, d'après des notes | **Retrouvé dans aucun document** : « À VÉRIFIER » | — |
 
 ```bash
@@ -112,13 +114,16 @@ nmap -sT -p 21,80,502 <IP_ETZ>
 ```
 
 ### 4. Protocoles de communication
+
+**Légende** : ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Remarques |
 |---|---|---|---|---|
-| **Uni-Telway** | Programmation, écrans | Non | Non | RS-485, propriétaire |
-| **UNI-TE** | Messagerie d'application | Non | Non | Passe aussi par Ethernet |
-| **Modbus TCP** | Supervision | Non | Non | Par le module ETZ |
-| **Modbus RTU** | Série | Non | Non | — |
-| **HTTP** | Web du module | Non | Faible ou absente | Pas de HTTPS |
+| **Uni-Telway** | Programmation, écrans | ❌ Non | ❌ Non | RS-485, propriétaire |
+| **UNI-TE** | Messagerie d'application | ❌ Non | ❌ Non | Passe aussi par Ethernet |
+| **Modbus TCP** | Supervision | ❌ Non | ❌ Non | Par le module ETZ |
+| **Modbus RTU** | Série | ❌ Non | ❌ Non | — |
+| **HTTP** | Web du module | ❌ Non | ⚠️ Faible ou absente | Pas de HTTPS |
 
 ### 5. Services exposés
 La connexion de PL7 par le réseau permet de **lire et charger** le programme, sans compte dans la plupart des installations. Le seul obstacle est le chemin réseau.
@@ -126,12 +131,15 @@ La connexion de PL7 par le réseau permet de **lire et charger** le programme, s
 La **prise terminal** est aussi une porte : un écran, un modem ou un convertisseur Ethernet peut y être branché. Suivre **chaque câble** qui en sort.
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ⚠️ selon la version, le modèle ou une option · ❌ non · ❔ non confirmé
+
 | Mécanisme | Disponible | Notes |
 |---|---|---|
-| Protection du programme | **Oui** | Contre la copie et la modification ; efficacité faible |
-| Protection physique | Selon le modèle | L'entrée **%I1.8** peut être réglée en commande **RUN/STOP** ; un STOP par cette entrée passe avant un RUN venu du réseau [S10] |
-| Filtrage par adresse | Non signalé pour l'ETZ | Pare-feu externe |
-| HTTPS, chiffrement, journal | Non | — |
+| Protection du programme | ✅ **Oui** | Contre la copie et la modification ; efficacité faible |
+| Protection physique | ⚠️ Selon le modèle | L'entrée **%I1.8** peut être réglée en commande **RUN/STOP** ; un STOP par cette entrée passe avant un RUN venu du réseau [S10] |
+| Filtrage par adresse | ❔ Non signalé pour l'ETZ | Pare-feu externe |
+| HTTPS, chiffrement, journal | ❌ Non | — |
 
 ## Risques et attaques
 ### 7. Vulnérabilités
@@ -161,14 +169,17 @@ La **prise terminal** est aussi une porte : un écran, un modem ou un convertiss
 Le risque observé est plus banal : panne sans pièce, programme introuvable, dernier spécialiste parti. **Une copie du programme évite l'essentiel**.
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable
+
 | Technique [S6] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, sans compte |
-| *Program Upload* : **lire** le programme | T0845 | Oui, sans compte |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Loss of Availability* | T0826 | Oui |
-| *Loss of Control* | T0827 | Oui |
+| *Program Download* : **écrire** le programme | T0843 | ❌ Oui, sans compte |
+| *Program Upload* : **lire** le programme | T0845 | ❌ Oui, sans compte |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Loss of Availability* | T0826 | ❌ Oui |
+| *Loss of Control* | T0827 | ❌ Oui |
 
 ### 9. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

@@ -104,26 +104,28 @@ TIME-WAIT (deux fois la durée de vie maximale d'un segment)
 ### Tableau des services
 Numéros contrôlés dans le registre IANA [S6]. La colonne « exposition » est un avis.
 
+**Légende** : ✅ oui · ⚠️ selon le cas · ❌ non · ⛔ ne jamais exposer
+
 | Port | Service | Chiffré | Exposition à Internet |
 |---|---|---|---|
-| 20, 21 | FTP | Non | Non : préférer SFTP (port 22) |
-| 22 | SSH, SFTP | Oui | Par bastion ou VPN, voir [[SSH_securise]] |
-| 23 | Telnet | Non | Jamais |
-| 25 | SMTP entre serveurs | Selon négociation | Serveur de messagerie seulement |
-| 465, 587 | Envoi de courriel par un client | Oui (465), négocié (587) | Oui, avec authentification |
-| 53 (TCP **et** UDP) | DNS | Non | Serveur faisant autorité seulement |
-| 853 | DNS sur TLS | Oui | Selon besoin |
-| 67, 68 (UDP) | DHCP | Non | Jamais |
-| 80, 443 | HTTP, HTTPS | Non, oui | Oui ; 80 seulement pour rediriger |
-| 443 (UDP) | HTTP/3 (QUIC) | Oui | Oui, si voulu |
-| 123 (UDP) | NTP | Non | En sortie, vers des sources choisies |
-| 161, 162 (UDP) | SNMP | Version 3 seulement | Jamais |
-| 514, 6514 | Syslog, Syslog sur TLS | Non, oui | Jamais |
-| 1194, 500 et 4500 (UDP) | OpenVPN, IPsec | Oui | Oui, sur la passerelle VPN |
-| 1812 (UDP) | RADIUS | Partiel | Jamais |
-| 1433, 3306, 5432 | SQL Server, MySQL, PostgreSQL | Selon configuration | **Jamais** |
-| 3389 | Bureau à distance | Oui | **Jamais** en direct |
-| 5985, 5986 | WinRM (HTTP, HTTPS) | Message, TLS | Jamais |
+| 20, 21 | FTP | ❌ Non | ⛔ Non : préférer SFTP (port 22) |
+| 22 | SSH, SFTP | ✅ Oui | ⚠️ Par bastion ou VPN, voir [[SSH_securise]] |
+| 23 | Telnet | ❌ Non | ⛔ Jamais |
+| 25 | SMTP entre serveurs | ⚠️ Selon négociation | ⚠️ Serveur de messagerie seulement |
+| 465, 587 | Envoi de courriel par un client | ✅ Oui (465), négocié (587) | ✅ Oui, avec authentification |
+| 53 (TCP **et** UDP) | DNS | ❌ Non | ⚠️ Serveur faisant autorité seulement |
+| 853 | DNS sur TLS | ✅ Oui | ⚠️ Selon besoin |
+| 67, 68 (UDP) | DHCP | ❌ Non | ⛔ Jamais |
+| 80, 443 | HTTP, HTTPS | ⚠️ Non, oui | ✅ Oui ; 80 seulement pour rediriger |
+| 443 (UDP) | HTTP/3 (QUIC) | ✅ Oui | ✅ Oui, si voulu |
+| 123 (UDP) | NTP | ❌ Non | ⚠️ En sortie, vers des sources choisies |
+| 161, 162 (UDP) | SNMP | ⚠️ Version 3 seulement | ⛔ Jamais |
+| 514, 6514 | Syslog, Syslog sur TLS | ⚠️ Non, oui | ⛔ Jamais |
+| 1194, 500 et 4500 (UDP) | OpenVPN, IPsec | ✅ Oui | ✅ Oui, sur la passerelle VPN |
+| 1812 (UDP) | RADIUS | ⚠️ Partiel | ⛔ Jamais |
+| 1433, 3306, 5432 | SQL Server, MySQL, PostgreSQL | ⚠️ Selon configuration | ⛔ **Jamais** |
+| 3389 | Bureau à distance | ✅ Oui | ⛔ **Jamais** en direct |
+| 5985, 5986 | WinRM (HTTP, HTTPS) | ⚠️ Message, TLS | ⛔ Jamais |
 
 ### Active Directory
 Ouvrir au plus juste entre postes, serveurs et contrôleurs de domaine [S7] :

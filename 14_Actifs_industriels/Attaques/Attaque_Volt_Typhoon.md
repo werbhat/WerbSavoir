@@ -69,13 +69,16 @@ Dans un cas décrit, l'attaquant a passé neuf mois à progresser, jusqu'à un s
 | Accès possible à la climatisation de salles serveurs ou à des caméras | Voie indirecte pour nuire |
 
 ### Ce que l'on peut voir
+
+**Légende** : ✅ peu de fausses alertes · ⚠️ beaucoup de fausses alertes
+
 | Indice | Où | Bruit |
 |---|---|---|
-| `ntdsutil`, `vssadmin create shadow` sur un contrôleur | Journal des commandes (4688, Sysmon) | Faible |
-| Compte administrateur venu du VPN | Contrôleur de domaine | Faible |
-| Journal effacé (1102) ou trou dans les journaux | Serveur central | Faible |
-| Règle `portproxy` de `netsh` | Registre, poste | Faible |
-| `whoami`, `net group`, `nltest` | Postes | Élevé : chercher la **série**, pas la commande |
+| `ntdsutil`, `vssadmin create shadow` sur un contrôleur | Journal des commandes (4688, Sysmon) | ✅ Faible |
+| Compte administrateur venu du VPN | Contrôleur de domaine | ✅ Faible |
+| Journal effacé (1102) ou trou dans les journaux | Serveur central | ✅ Faible |
+| Règle `portproxy` de `netsh` | Registre, poste | ✅ Faible |
+| `whoami`, `net group`, `nltest` | Postes | ⚠️ Élevé : chercher la **série**, pas la commande |
 
 Voir [[Journaux_d_evenements_Windows]] et [[SIEM_et_cas_d_usage]].
 

@@ -228,17 +228,19 @@ Get-TransportRule | Format-Table Name,State,Priority,RedirectMessageTo,BlindCopy
 ### 5. Régler le filtrage
 Activer les **stratégies de sécurité prédéfinies** : Standard pour tous, Strict pour les personnes les plus visées (direction, finances, administrateurs). Microsoft met à jour leur contenu [S11].
 
+**Légende** : ✅ protège · ⚠️ protection légère · ❌ ne protège pas
+
 | Réglage [S12] | Par défaut | Standard | Strict |
 |---|---|---|---|
-| Pièces jointes de types dangereux | Bloquées | Bloquées | Bloquées |
+| Pièces jointes de types dangereux | ✅ Bloquées | ✅ Bloquées | ✅ Bloquées |
 | Seuil de courrier en nombre | 7 | 6 | 5 |
-| Indésirable quasi certain | Dossier Indésirable | Quarantaine | Quarantaine |
-| Usurpation détectée par analyse | Dossier Indésirable | Dossier Indésirable | Quarantaine |
-| Conseil « premier contact » | Non | **Oui** | **Oui** |
-| Respect du DMARC de l'expéditeur | Oui | Oui | Oui |
+| Indésirable quasi certain | ⚠️ Dossier Indésirable | ✅ Quarantaine | ✅ Quarantaine |
+| Usurpation détectée par analyse | ⚠️ Dossier Indésirable | ⚠️ Dossier Indésirable | ✅ Quarantaine |
+| Conseil « premier contact » | ❌ Non | ✅ **Oui** | ✅ **Oui** |
+| Respect du DMARC de l'expéditeur | ✅ Oui | ✅ Oui | ✅ Oui |
 | *Defender :* seuil de hameçonnage | 1 | 3 | 4 |
-| *Defender :* imitation d'une personne ou d'un domaine | Aucune action | Quarantaine | Quarantaine |
-| *Defender :* l'utilisateur peut passer outre l'alerte d'un lien | Oui (protection intégrée) | **Non** | **Non** |
+| *Defender :* imitation d'une personne ou d'un domaine | ❌ Aucune action | ✅ Quarantaine | ✅ Quarantaine |
+| *Defender :* l'utilisateur peut passer outre l'alerte d'un lien | ❌ Oui (protection intégrée) | ✅ **Non** | ✅ **Non** |
 
 Les lignes *Defender* demandent une licence Defender pour Office 365. La protection contre l'imitation d'une personne exige de **désigner** ces personnes, 350 au plus par stratégie prédéfinie [S11].
 

@@ -164,14 +164,17 @@ sources:
 
 ### 3. Interfaces réseau et ports
 #### 3.1 Ports
+
+**Légende** : 🔓 ouvert · ✅ réglable · ❌ non réglable · ⚠️ selon la version ou le réglage · 🔴 critique · 🟠 élevé · 🟡 moyen · 🟢 faible
+
 | Port | Protocole | Service | État | Modifiable | Criticité |
 |---|---|---|---|---|---|
-| 44818 | TCP, UDP | EtherNet/IP (CIP) : programmation, supervision [S5] | **Ouvert** | Non | **Critique** |
-| 2222 | UDP | EtherNet/IP, données cycliques [S5] | **Ouvert** | Non | **Critique** |
-| 80 | TCP | Serveur web [S5] | **Ouvert** | Désactivable | Élevée |
+| 44818 | TCP, UDP | EtherNet/IP (CIP) : programmation, supervision [S5] | 🔓 **Ouvert** | ❌ Non | 🔴 **Critique** |
+| 2222 | UDP | EtherNet/IP, données cycliques [S5] | 🔓 **Ouvert** | ❌ Non | 🔴 **Critique** |
+| 80 | TCP | Serveur web [S5] | 🔓 **Ouvert** | ✅ Désactivable | 🟠 Élevée |
 | 443 | TCP | HTTPS | Non disponible | — | — |
-| 161 | UDP | SNMP | **Ouvert** ou non selon la version : « À VÉRIFIER » | Désactivable | Moyenne |
-| 25 | TCP | SMTP, **sortant** : envoi de courriels | Si configuré | Oui | Faible |
+| 161 | UDP | SNMP | ⚠️ **Ouvert** ou non selon la version : « À VÉRIFIER » | ✅ Désactivable | 🟡 Moyenne |
+| 25 | TCP | SMTP, **sortant** : envoi de courriels | ⚠️ Si configuré | ✅ Oui | 🟢 Faible |
 
 #### 3.2 Commandes de reconnaissance
 Sur son propre parc, avec autorisation, hors production :
@@ -188,17 +191,20 @@ Exemple de réponse (valeurs d'illustration) :
 ```
 
 ### 4. Protocoles de communication
+
+**Légende** : ✅ présent · ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Intégrité | Remarques |
 |---|---|---|---|---|---|
-| **EtherNet/IP (CIP)** | Programmation, supervision, entrées et sorties | Non | Non | Non | Risque principal : [[EtherNet_IP_et_CIP]] |
+| **EtherNet/IP (CIP)** | Programmation, supervision, entrées et sorties | ❌ Non | ❌ Non | ❌ Non | Risque principal : [[EtherNet_IP_et_CIP]] |
 | **CIP Security** | — | — | — | — | **Indisponible** sur cette gamme : Rockwell renvoie au mode RUN [S2] |
-| **PCCC, DF1** | Compatibilité SLC et MicroLogix | Non | Non | Non | À fermer au pare-feu avec 44818 |
-| **HTTP** | Interface web | Non | Selon la page | Non | — |
-| **DeviceNet** (option) | Capteurs et actionneurs | Non | Non | Non | Module **1769-SDN** |
-| **ControlNet** (option) | Bus temps réel | Non | Non | Non | **À écarter** : le guide de Rockwell demande de convertir les liaisons ControlNet en EtherNet/IP pour passer au 5370 [S3] |
-| **OPC UA** | Supervision | TLS | Certificats | Oui | Par FactoryTalk Linx, sur un serveur : [[OPC_UA_securite]] |
-| **SNMP** | Supervision réseau | Non (v1) | Nom de communauté | Non | — |
-| **PTP (IEEE 1588)** | Synchronisation des horloges | Non | Non | Non | Selon l'usage |
+| **PCCC, DF1** | Compatibilité SLC et MicroLogix | ❌ Non | ❌ Non | ❌ Non | À fermer au pare-feu avec 44818 |
+| **HTTP** | Interface web | ❌ Non | ⚠️ Selon la page | ❌ Non | — |
+| **DeviceNet** (option) | Capteurs et actionneurs | ❌ Non | ❌ Non | ❌ Non | Module **1769-SDN** |
+| **ControlNet** (option) | Bus temps réel | ❌ Non | ❌ Non | ❌ Non | **À écarter** : le guide de Rockwell demande de convertir les liaisons ControlNet en EtherNet/IP pour passer au 5370 [S3] |
+| **OPC UA** | Supervision | ✅ TLS | ✅ Certificats | ✅ Oui | Par FactoryTalk Linx, sur un serveur : [[OPC_UA_securite]] |
+| **SNMP** | Supervision réseau | ❌ Non (v1) | ⚠️ Nom de communauté | ❌ Non | — |
+| **PTP (IEEE 1588)** | Synchronisation des horloges | ❌ Non | ❌ Non | ❌ Non | Selon l'usage |
 
 ### 5. Services exposés
 #### 5.1 Interface web
@@ -222,19 +228,22 @@ Cette gamme ne l'a pas. Pour protéger la liaison d'ingénierie : tunnel ou acc�
 | Mise à jour | FactoryTalk Service Platform **6.40** au moins : jusqu'à 6.31, le jeton d'un service peut être réemployé sur un autre annuaire (9,8) [S7] |
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ⚠️ selon la version, le modèle ou une option · ❌ non
+
 | Mécanisme | Disponible | Notes |
 |---|---|---|
-| Protection du code source | Oui | *Source Protection* : lecture et modification des blocs |
-| CIP Security | **Non** | — |
+| Protection du code source | ✅ Oui | *Source Protection* : lecture et modification des blocs |
+| CIP Security | ❌ **Non** | — |
 | *Trusted Slot* | **Sans objet** : pas de châssis 1756 | L'avis de 2024 ne cite que les châssis 1756 [S8] |
-| Commutateur RUN, REM, PROG | Oui, **physique** | Première protection de la gamme |
-| Verrouillage de la carte SD | Oui | — |
-| FactoryTalk Security | Option | Logiciel supplémentaire |
-| Détection de changement | Oui | Valeur d'audit à surveiller par la supervision |
-| Journal de l'automate | Oui | *Controller Log* |
-| FactoryTalk Audit | Option | Traces côté serveur |
-| Filtrage d'adresses IP | Non | Pare-feu externe |
-| Module de sécurité matériel (HSM) | Partiel : « À VÉRIFIER » | Protection de la clé privée |
+| Commutateur RUN, REM, PROG | ✅ Oui, **physique** | Première protection de la gamme |
+| Verrouillage de la carte SD | ✅ Oui | — |
+| FactoryTalk Security | ⚠️ Option | Logiciel supplémentaire |
+| Détection de changement | ✅ Oui | Valeur d'audit à surveiller par la supervision |
+| Journal de l'automate | ✅ Oui | *Controller Log* |
+| FactoryTalk Audit | ⚠️ Option | Traces côté serveur |
+| Filtrage d'adresses IP | ❌ Non | Pare-feu externe |
+| Module de sécurité matériel (HSM) | ⚠️ Partiel : « À VÉRIFIER » | Protection de la clé privée |
 
 #### 6.1 Le commutateur à trois positions
 | Position | Modification à distance | Emploi |
@@ -291,18 +300,21 @@ Laisser REM « pour gagner du temps » annule la principale protection de la gam
 | **2026** | Campagne AA26-097A contre des automates exposés | **CompactLogix nommé** : programmes modifiés, blocs AOI à contrôler [S1] |
 
 #### 9.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S17] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui ; bloqué en RUN |
-| *Program Upload* : **lire** le programme | T0845 | Oui, sans protection du code source |
-| *Exploitation of Remote Services* | T0866 | CVE-2021-22681 |
-| *Denial of Service* | T0814 | CVE-2022-3157, CVE-2017-9312 |
-| *Loss of Availability* | T0826 | Oui |
-| *Loss of Control* | T0827 | Oui, par CIP |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Modify Alarm Settings* | T0838 | Oui, par modification du programme |
-| *Loss of Safety* | T0880 | Si la part sûreté est atteinte (GuardLogix) |
+| *Program Download* : **écrire** le programme | T0843 | ⚠️ Oui ; bloqué en RUN |
+| *Program Upload* : **lire** le programme | T0845 | ⚠️ Oui, sans protection du code source |
+| *Exploitation of Remote Services* | T0866 | ⚠️ CVE-2021-22681 |
+| *Denial of Service* | T0814 | ⚠️ CVE-2022-3157, CVE-2017-9312 |
+| *Loss of Availability* | T0826 | ❌ Oui |
+| *Loss of Control* | T0827 | ❌ Oui, par CIP |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Modify Alarm Settings* | T0838 | ❌ Oui, par modification du programme |
+| *Loss of Safety* | T0880 | ⚠️ Si la part sûreté est atteinte (GuardLogix) |
 
 ### 10. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

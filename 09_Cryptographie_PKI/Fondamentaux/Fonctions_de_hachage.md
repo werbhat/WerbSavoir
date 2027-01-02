@@ -219,12 +219,14 @@ flowchart LR
     C --> N["Empreinte valable<br/>du message allongé"]
 ```
 
+**Légende** : ✅ non, ou sans danger · ❌ oui, point faible
+
 | Fonction | Ce que montre l'empreinte | Extension possible ? |
 |---|---|---|
-| SHA-256, SHA-512 | Tout l'état (256 sur 256, 512 sur 512) | Oui |
-| SHA-384, SHA-512/256 | Une partie de l'état (384 ou 256 sur 512) | Non : il manque 128 ou 256 bits |
-| SHA-3 | Une partie de l'état ; la capacité reste cachée | Non, la résistance est voulue par conception [S9] |
-| HMAC-SHA-256 | Le résultat d'un **second** hachage avec clé | Non |
+| SHA-256, SHA-512 | Tout l'état (256 sur 256, 512 sur 512) | ❌ Oui |
+| SHA-384, SHA-512/256 | Une partie de l'état (384 ou 256 sur 512) | ✅ Non : il manque 128 ou 256 bits |
+| SHA-3 | Une partie de l'état ; la capacité reste cachée | ✅ Non, la résistance est voulue par conception [S9] |
+| HMAC-SHA-256 | Le résultat d'un **second** hachage avec clé | ✅ Non |
 
 > **Pentest** : API qui signe les paramètres avec `md5(secret + params)`.
 

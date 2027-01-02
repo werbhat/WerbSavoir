@@ -74,11 +74,14 @@ utilisateurs ─────> │ interface web, configuration, base de données
                     │ collecteur (poller)    │ ──SNMP, agent, HTTP…──> équipements
                     └────────────────────────┘
 ```
+
+**Légende** : ✅ oui · ⚠️ en partie ou sous condition · ❌ non
+
 | Élément | Moteur de contrôle | Interface web | Rôle |
 |---|---|---|---|
-| **Serveur central** | Oui | Complète | Configurer, tout voir |
-| **Serveur distant** (*remote server*) | Oui | Consultation, sans menus de configuration | Voir depuis un autre site |
-| **Collecteur** (*poller*) | Oui | Non | Contrôler un réseau séparé |
+| **Serveur central** | ✅ Oui | Complète | Configurer, tout voir |
+| **Serveur distant** (*remote server*) | ✅ Oui | ⚠️ Consultation, sans menus de configuration | Voir depuis un autre site |
+| **Collecteur** (*poller*) | ✅ Oui | ❌ Non | Contrôler un réseau séparé |
 | **CMA** (*Centreon Monitoring Agent*) | — | — | Agent facultatif installé sur la machine surveillée |
 
 ### Les programmes

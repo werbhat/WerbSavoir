@@ -134,13 +134,15 @@ Les données combinées aggravent le risque : santé, pièces d'identité et don
 
 Exemples tirés des lignes directrices [S3] :
 
+**Légende** : ✅ à prévenir · ⚠️ selon le cas · ❌ pas obligatoire
+
 | Cas | Autorité | Personnes |
 |---|---|---|
-| Sauvegarde **chiffrée** sur clé USB volée, clé de chiffrement intacte, autre copie disponible | Non | Non |
-| Coupure de courant de quelques minutes dans un centre d'appels | Non, mais à inscrire au registre | Non |
-| Identifiants, mots de passe et historique d'achats publiés | Oui | Oui |
-| Dossiers médicaux indisponibles 30 heures dans un hôpital | Oui | Oui |
-| Données d'étudiants envoyées à une liste de plus de 1 000 destinataires | Oui | Selon les données et les conséquences |
+| Sauvegarde **chiffrée** sur clé USB volée, clé de chiffrement intacte, autre copie disponible | ❌ Non | ❌ Non |
+| Coupure de courant de quelques minutes dans un centre d'appels | ❌ Non, mais à inscrire au registre | ❌ Non |
+| Identifiants, mots de passe et historique d'achats publiés | ✅ Oui | ✅ Oui |
+| Dossiers médicaux indisponibles 30 heures dans un hôpital | ✅ Oui | ✅ Oui |
+| Données d'étudiants envoyées à une liste de plus de 1 000 destinataires | ✅ Oui | ⚠️ Selon les données et les conséquences |
 
 ### Étape 4, décider et notifier
 ```text

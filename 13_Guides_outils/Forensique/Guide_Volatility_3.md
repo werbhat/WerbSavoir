@@ -45,14 +45,17 @@ sources:
 
 ## Fonctionnement
 ### Pourquoi la mémoire
+
+**Légende** : ✅ oui · ⚠️ en partie ou sous condition · ❌ non
+
 | Trace | Disque | Mémoire |
 |---|---|---|
-| Processus en cours | Non | **Oui** |
-| Connexions ouvertes | Non | **Oui** |
-| Code injecté dans un programme sain | Non | **Oui** |
-| Programme lancé puis effacé | Difficile | **Oui** |
-| Clés et mots de passe en clair | Rare | Possible |
-| Historique ancien | **Oui** | Non |
+| Processus en cours | ❌ Non | ✅ **Oui** |
+| Connexions ouvertes | ❌ Non | ✅ **Oui** |
+| Code injecté dans un programme sain | ❌ Non | ✅ **Oui** |
+| Programme lancé puis effacé | ⚠️ Difficile | ✅ **Oui** |
+| Clés et mots de passe en clair | ⚠️ Rare | ⚠️ Possible |
+| Historique ancien | ✅ **Oui** | ❌ Non |
 
 La mémoire disparaît à l'extinction. Elle se copie donc **avant** le disque : voir [[Preservation_des_preuves]].
 

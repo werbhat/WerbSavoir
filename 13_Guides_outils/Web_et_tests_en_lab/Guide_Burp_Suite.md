@@ -72,14 +72,17 @@ Navigateur ──► Burp Proxy (127.0.0.1:8080) ──► Application de test
 ```
 
 ### Éditions
+
+**Légende** : ✅ oui · ⚠️ en partie ou sous condition · ❌ non
+
 | Fonction [S2] [S8] | Community | Professional |
 |---|---|---|
-| *Proxy*, *Repeater*, *Decoder*, *Comparer*, *Sequencer*, *Logger* | Oui | Oui |
-| *Scanner* : balayage automatique | Non | Oui |
-| *Collaborator* | Non | Oui |
-| *Intruder* | Démonstration [S8] | Complet |
-| *Search* | Non [S8] | Oui |
-| Fichiers de projet, pour enregistrer son travail | Non [S8] | Oui |
+| *Proxy*, *Repeater*, *Decoder*, *Comparer*, *Sequencer*, *Logger* | ✅ Oui | ✅ Oui |
+| *Scanner* : balayage automatique | ❌ Non | ✅ Oui |
+| *Collaborator* | ❌ Non | ✅ Oui |
+| *Intruder* | ⚠️ Démonstration [S8] | ✅ Complet |
+| *Search* | ❌ Non [S8] | ✅ Oui |
+| Fichiers de projet, pour enregistrer son travail | ❌ Non [S8] | ✅ Oui |
 
 Dernière version vue : 2026.12.4 [S6]. Sans fichier de projet, tout est **perdu à la fermeture** : exporter ses notes.
 

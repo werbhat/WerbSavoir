@@ -65,11 +65,14 @@ sources:
 Ouvrir un verrou n'ouvre pas les autres. L'exercice montre les trois derniers.
 
 ### Les modes
+
+**Légende** : ✅ oui · ❌ non
+
 | Mode | Intégrité, authenticité | Confidentialité | Usage |
 |---|---|---|---|
-| `None` | Non | Non | Essai seulement ; doit être désactivé par défaut quand un autre profil existe [S2] |
-| `Sign` | **Oui** | Non | Réseau maîtrisé avec sonde de détection |
-| `SignAndEncrypt` | **Oui** | **Oui** | Réseau partagé ou non maîtrisé, données sensibles |
+| `None` | ❌ Non | ❌ Non | Essai seulement ; doit être désactivé par défaut quand un autre profil existe [S2] |
+| `Sign` | ✅ **Oui** | ❌ Non | Réseau maîtrisé avec sonde de détection |
+| `SignAndEncrypt` | ✅ **Oui** | ✅ **Oui** | Réseau partagé ou non maîtrisé, données sensibles |
 
 L'ANSSI admet l'intégrité et l'authenticité seules sur un réseau maîtrisé, où le chiffrement gênerait la détection ; ailleurs, il faut chiffrer [S6].
 
@@ -107,12 +110,15 @@ Au premier essai, le certificat du client arrive dans un dossier **« rejetés �
 6. **Désactiver** l'option « accepter automatiquement », souvent activée pendant la mise en service.
 
 ### Les comptes et les droits
+
+**Légende** : ✅ autorisé · ⚠️ sous condition · ⛔ interdit
+
 | Rôle | Lire | Écrire les consignes | Appeler une méthode | Configurer |
 |---|---|---|---|---|
-| Historisation | Oui | Non | Non | Non |
-| Opérateur | Oui | Oui | Selon la méthode | Non |
-| Maintenance | Oui | Oui | Oui | Non |
-| Administrateur | Oui | Non | Non | Oui |
+| Historisation | ✅ Oui | ⛔ Non | ⛔ Non | ⛔ Non |
+| Opérateur | ✅ Oui | ✅ Oui | ⚠️ Selon la méthode | ⛔ Non |
+| Maintenance | ✅ Oui | ✅ Oui | ✅ Oui | ⛔ Non |
+| Administrateur | ✅ Oui | ⛔ Non | ⛔ Non | ✅ Oui |
 
 L'OPC Foundation demande de limiter l'identité anonyme, car on ne sait pas **qui** a agi [S1].
 

@@ -305,12 +305,15 @@ union withsource=Table SigninLogs, SecurityEvent, Syslog
 Attribuer sur le **groupe de ressources**, pas sur l'abonnement.
 
 ### Automatiser sans danger
+
+**Légende** : ✅ automatique · ⚠️ décision humaine
+
 | Action | Automatique ? |
 |---|---|
-| Ajouter réputation, propriétaire, criticité | Oui |
-| Ouvrir un ticket, prévenir | Oui |
-| Fermer les sessions d'un compte ordinaire | Oui, avec avis à l'utilisateur |
-| Désactiver un compte d'administration, isoler un serveur | **Validation humaine** |
+| Ajouter réputation, propriétaire, criticité | ✅ Oui |
+| Ouvrir un ticket, prévenir | ✅ Oui |
+| Fermer les sessions d'un compte ordinaire | ✅ Oui, avec avis à l'utilisateur |
+| Désactiver un compte d'administration, isoler un serveur | ⚠️ **Validation humaine** |
 
 ## Erreurs fréquentes
 | Symptôme | Cause | Remède |

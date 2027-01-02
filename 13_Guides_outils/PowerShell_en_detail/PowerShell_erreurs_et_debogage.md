@@ -80,11 +80,14 @@ sources:
 
 ## Fonctionnement
 ### Trois sortes d'erreurs
+
+**Légende** : ✅ oui · ❌ non
+
 | Sorte | Exemple | Effet par défaut | Attrapée par `catch` ? |
 |---|---|---|---|
-| **Non bloquante** | `Get-Item absent` | Message, puis la suite | **Non**, sauf avec `Stop` |
-| **Bloquante pour l'instruction** | `1/0`, méthode .NET en échec | L'instruction s'arrête, la suivante s'exécute | Oui |
-| **Bloquante pour le script** | `throw` | Tout s'arrête | Oui |
+| **Non bloquante** | `Get-Item absent` | Message, puis la suite | ❌ **Non**, sauf avec `Stop` |
+| **Bloquante pour l'instruction** | `1/0`, méthode .NET en échec | L'instruction s'arrête, la suivante s'exécute | ✅ Oui |
+| **Bloquante pour le script** | `throw` | Tout s'arrête | ✅ Oui |
 
 Ces trois sortes sont celles de la documentation [S1]. Résultat obtenu :
 

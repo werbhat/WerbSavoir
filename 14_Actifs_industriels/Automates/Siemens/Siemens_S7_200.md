@@ -122,11 +122,13 @@ S7-200 et S7-200 **SMART** n'ont ni le même logiciel, ni les mêmes ports, ni l
 #### 3.1 Ports
 Sans module CP, **aucun port réseau**. Avec un CP 243-1 :
 
+**Légende** : ✅ réglable · ❌ non réglable · ⚠️ selon la version ou le réglage · 🔴 critique · 🟠 élevé
+
 | Port | Protocole | Service | État | Modifiable | Criticité |
 |---|---|---|---|---|---|
-| 102 | TCP | S7 (ISO-TSAP) | **Ouvert** avec CP 243-1 | Non | **Critique** |
-| 502 | TCP | Modbus TCP : cité par des notes, **absent du manuel** : Modbus n'y existe qu'en série, par bibliothèque [S1] | — | — | Élevée |
-| 80, 21 | TCP | Web et FTP, avec **CP 243-1 IT** seulement | Selon réglage | Oui | Élevée |
+| 102 | TCP | S7 (ISO-TSAP) | ⚠️ **Ouvert** avec CP 243-1 | ❌ Non | 🔴 **Critique** |
+| 502 | TCP | Modbus TCP : cité par des notes, **absent du manuel** : Modbus n'y existe qu'en série, par bibliothèque [S1] | — | — | 🟠 Élevée |
+| 80, 21 | TCP | Web et FTP, avec **CP 243-1 IT** seulement | ⚠️ Selon réglage | ✅ Oui | 🟠 Élevée |
 
 #### 3.2 Commandes de reconnaissance
 Sur son propre parc, avec autorisation, hors production :
@@ -136,27 +138,33 @@ nmap --script s7-info -p 102 <IP_CP243>
 ```
 
 ### 4. Protocoles de communication
+
+**Légende** : ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Intégrité | Remarques |
 |---|---|---|---|---|---|
-| **PPI** | Programmation, RS-485 | Non | Mot de passe facultatif | Non | *Point-to-Point Interface* ; câble multimaître |
-| **S7** | Par CP 243-1 | Non | Non | Non | [[S7comm_securite]] |
-| **Modbus RTU** | RS-485, par bibliothèque | Non | Non | Non | — |
-| **MPI, PROFIBUS** | Esclave, par module EM 277 [S1] | Non | Non | Non | [[PROFIBUS]] |
-| **HTTP, FTP, courriel** | CP 243-1 IT | Non | Faible | Non | — |
-| **Freeport** | Protocole libre du programme | Selon le programme | Selon le programme | Selon le programme | À recenser |
+| **PPI** | Programmation, RS-485 | ❌ Non | ⚠️ Mot de passe facultatif | ❌ Non | *Point-to-Point Interface* ; câble multimaître |
+| **S7** | Par CP 243-1 | ❌ Non | ❌ Non | ❌ Non | [[S7comm_securite]] |
+| **Modbus RTU** | RS-485, par bibliothèque | ❌ Non | ❌ Non | ❌ Non | — |
+| **MPI, PROFIBUS** | Esclave, par module EM 277 [S1] | ❌ Non | ❌ Non | ❌ Non | [[PROFIBUS]] |
+| **HTTP, FTP, courriel** | CP 243-1 IT | ❌ Non | ⚠️ Faible | ❌ Non | — |
+| **Freeport** | Protocole libre du programme | ⚠️ Selon le programme | ⚠️ Selon le programme | ⚠️ Selon le programme | À recenser |
 
 ### 5. Services exposés
 #### 5.1 Interface web
 Aucune sur l'automate. Le **CP 243-1 IT** ajoute web, FTP et courriel : à retirer si personne ne s'en sert.
 
 #### 5.2 Accès par le logiciel : quatre niveaux
+
+**Légende** : 🔓 libre · 🔑 mot de passe demandé · ⛔ impossible
+
 | Fonction [S1] | Niveau 1 (**d'origine**) | Niveau 2 | Niveau 3 | Niveau 4 |
 |---|---|---|---|---|
-| Lire et écrire les données | Oui | Oui | Oui | Oui |
-| Démarrer, arrêter | Oui | Oui | Oui | Oui |
-| **Lire** le programme | Oui | Oui | Mot de passe | **Jamais** |
-| **Écrire** le programme | Oui | Mot de passe | Mot de passe | Mot de passe ; jamais le bloc système |
-| Modifier en marche | Oui | Mot de passe | Mot de passe | Jamais |
+| Lire et écrire les données | 🔓 Oui | 🔓 Oui | 🔓 Oui | 🔓 Oui |
+| Démarrer, arrêter | 🔓 Oui | 🔓 Oui | 🔓 Oui | 🔓 Oui |
+| **Lire** le programme | 🔓 Oui | 🔓 Oui | 🔑 Mot de passe | ⛔ **Jamais** |
+| **Écrire** le programme | 🔓 Oui | 🔑 Mot de passe | 🔑 Mot de passe | 🔑 Mot de passe ; jamais le bloc système |
+| Modifier en marche | 🔓 Oui | 🔑 Mot de passe | 🔑 Mot de passe | ⛔ Jamais |
 
 À retenir :
 - Même au niveau 4, **les données restent modifiables sans mot de passe** : consignes et commandes passent.
@@ -164,15 +172,18 @@ Aucune sur l'automate. Le **CP 243-1 IT** ajoute web, FTP et courriel : à retir
 - Mot de passe perdu : il faut **effacer** l'automate, donc avoir le projet.
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ❌ non · ❔ non confirmé
+
 | Mécanisme | Disponible | Notes |
 |---|---|---|
-| Mot de passe à 4 niveaux | Oui | Non actif d'origine ; ne protège pas les données |
-| Chiffrement des échanges | Non | — |
-| HTTPS | Non | — |
-| Filtrage d'adresses IP | Aucun décrit [S1] | Pare-feu externe |
-| Journalisation des accès | Non | Écoute du réseau |
-| Commutateur physique | Oui | RUN, TERM, STOP |
-| Micrologiciel authentifié | Ni contrôle, ni mise à jour du micrologiciel décrits [S1] | — |
+| Mot de passe à 4 niveaux | ✅ Oui | Non actif d'origine ; ne protège pas les données |
+| Chiffrement des échanges | ❌ Non | — |
+| HTTPS | ❌ Non | — |
+| Filtrage d'adresses IP | ❔ Aucun décrit [S1] | Pare-feu externe |
+| Journalisation des accès | ❌ Non | Écoute du réseau |
+| Commutateur physique | ✅ Oui | RUN, TERM, STOP |
+| Micrologiciel authentifié | ❔ Ni contrôle, ni mise à jour du micrologiciel décrits [S1] | — |
 
 ## Risques et attaques
 ### 7. Vulnérabilités connues
@@ -198,14 +209,17 @@ Aucun avis de Siemens ProductCERT propre au S7-200 classique n'a été trouvé. 
 | **2026** | AA26-231A : menace active sur les automates Siemens S7 [S6] | Protocole S7 sur 102, sans protection forte |
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S7] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, par CP 243-1 ou PPI |
-| *Program Upload* : **lire** le programme | T0845 | Oui, sauf niveau 4 |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui : données modifiables à tous les niveaux |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Loss of Availability* | T0826 | Oui |
-| *Loss of Control* | T0827 | Oui |
+| *Program Download* : **écrire** le programme | T0843 | ❌ Oui, par CP 243-1 ou PPI |
+| *Program Upload* : **lire** le programme | T0845 | ⚠️ Oui, sauf niveau 4 |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui : données modifiables à tous les niveaux |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Loss of Availability* | T0826 | ❌ Oui |
+| *Loss of Control* | T0827 | ❌ Oui |
 
 ### 9. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

@@ -46,6 +46,15 @@ Légende : niveau d'exigence **E** Essentiel · **R** Renforcé · **É** Élev�
 | `Linux` | SELinux · AppArmor · systemd : enfermer un service · LUKS : chiffrer un disque | R–É | T |
 | `Windows` | BitLocker : chiffrer et récupérer un poste | R | T |
 
+**Complément du 2027-01-02** (fiches SAV-02-018 à SAV-02-021) :
+
+| Sous-dossier | Fiche ajoutée | Niv. | Public |
+|---|---|---|---|
+| `Active_Directory` | Intégrer une machine Windows au domaine - réseau et jonction en PowerShell | E | T |
+| `Active_Directory` | Administrer Active Directory en PowerShell - commandes essentielles | E | T |
+| `Active_Directory` | Mettre en place RDP dans Active Directory - quatre niveaux de sécurité | R | T |
+| `Windows` | Consoles et outils d'administration de Windows - noms de fichiers (.msc, .cpl, .exe) | E | T |
+
 ## 03_Scripts_et_code
 | Sous-dossier | Fiches | Niv. | Public |
 |---|---|---|---|
@@ -134,6 +143,12 @@ Légende : niveau d'exigence **E** Essentiel · **R** Renforcé · **É** Élev�
 | `PKI` | Types de certificats et usages · Magasins de confiance par système · Créer un certificat selon l'outil · Aide-mémoire OpenSSL · Renouveler une autorité de certification | E–É | T–X |
 | `AD_CS` | Modèles par défaut et OID · Certificats RDP et 802.1X | R | T–X |
 | `Signature` | Signer sous Linux, dans Git et pour les conteneurs | R | T |
+
+**Complément du 2026-12-31** (fiche SAV-09-042) :
+
+| Sous-dossier | Fiche ajoutée | Niv. | Public |
+|---|---|---|---|
+| `AD_CS` | AD CS avec une racine OpenSSL hors ligne (racine Linux hors ligne qui signe l'AC d'émission d'entreprise) | R | T |
 
 ## 10_Gouvernance_risques
 | Sous-dossier | Fiches | Niv. | Public |

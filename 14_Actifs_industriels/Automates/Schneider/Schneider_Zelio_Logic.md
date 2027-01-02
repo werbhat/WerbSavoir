@@ -153,19 +153,25 @@ Les modules ne vont que sur certains SR3 (24 V continu). Au 27/12/2026, le site 
 nmap -sT -p 502 <IP_ZELIO>
 ```
 #### 3.3 Zelio Soft 2, la vraie surface d'attaque
+
+**Légende** : 🔴 critique · 🟠 élevé
+
 | Vecteur | Description | Criticité |
 |---|---|---|
-| Fichier de projet fabriqué (extension **.zm2** [S13][S14] ; le « .zbo » lu dans des notes n'est cité par aucun de ces avis) | Exécution de code **sur le PC** à l'ouverture | **Critique** |
-| Logiciel ancien | Failles publiées non corrigées | Élevée |
-| Poste relié au réseau industriel | Rebond vers les automates | Élevée |
+| Fichier de projet fabriqué (extension **.zm2** [S13][S14] ; le « .zbo » lu dans des notes n'est cité par aucun de ces avis) | Exécution de code **sur le PC** à l'ouverture | 🔴 **Critique** |
+| Logiciel ancien | Failles publiées non corrigées | 🟠 Élevée |
+| Poste relié au réseau industriel | Rebond vers les automates | 🟠 Élevée |
 
 ### 4. Protocoles de communication
+
+**Légende** : ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent · ❔ non confirmé
+
 | Protocole | Usage | Chiffrement | Authentification |
 |---|---|---|---|
-| **Propriétaire Zelio** | Programmation | Non | Mot de passe du programme |
-| **Modbus RTU, Modbus TCP** | Par modules SR3 | Non | Non |
-| **Réseau mobile** | Alarmes, commande | Celui de l'opérateur | **Aucun contrôle de l'appelant décrit** par le catalogue de 2017, alors qu'un téléphone peut forcer des valeurs [S16] : le tenir pour absent |
-| **Bluetooth** | Programmation | Selon l'accessoire | Celui de l'adaptateur Bluetooth du PC, vu par le logiciel comme un port COM [S12] |
+| **Propriétaire Zelio** | Programmation | ❌ Non | ⚠️ Mot de passe du programme |
+| **Modbus RTU, Modbus TCP** | Par modules SR3 | ❌ Non | ❌ Non |
+| **Réseau mobile** | Alarmes, commande | ⚠️ Celui de l'opérateur | ❔ **Aucun contrôle de l'appelant décrit** par le catalogue de 2017, alors qu'un téléphone peut forcer des valeurs [S16] : le tenir pour absent |
+| **Bluetooth** | Programmation | ⚠️ Selon l'accessoire | ⚠️ Celui de l'adaptateur Bluetooth du PC, vu par le logiciel comme un port COM [S12] |
 
 ### 5. La chaîne de programmation
 1. Un technicien reçoit un projet par message, clé USB ou partage.
@@ -176,14 +182,17 @@ nmap -sT -p 502 <IP_ZELIO>
 Le relais n'est pas touché : c'est l'usine derrière le PC qui l'est.
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ❌ non
+
 | Mécanisme | Disponible | Notes |
 |---|---|---|
-| Mot de passe du programme | **Oui** | Chiffres seulement, tous à 0 au départ ; **cinq erreurs de suite le verrouillent 30 minutes** [S12]. Retarde, n'arrête pas |
-| Verrouillage de la façade | **Oui** | Contre une modification sur place |
-| Mot de passe des macros | **Oui** | Cache leur contenu [S1] |
-| Projets signés | Non | — |
-| Journal | Non | — |
-| Capot plombable | **Oui** | Trace d'une ouverture |
+| Mot de passe du programme | ✅ **Oui** | Chiffres seulement, tous à 0 au départ ; **cinq erreurs de suite le verrouillent 30 minutes** [S12]. Retarde, n'arrête pas |
+| Verrouillage de la façade | ✅ **Oui** | Contre une modification sur place |
+| Mot de passe des macros | ✅ **Oui** | Cache leur contenu [S1] |
+| Projets signés | ❌ Non | — |
+| Journal | ❌ Non | — |
+| Capot plombable | ✅ **Oui** | Trace d'une ouverture |
 
 ## Risques et attaques
 ### 7. Vulnérabilités connues, toutes dans Zelio Soft 2
@@ -216,20 +225,26 @@ Le relais n'est pas touché : c'est l'usine derrière le PC qui l'est.
 | — | **Aucune attaque de terrain connue** contre ce relais dans les sources lues |
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S9] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui : câble, cartouche, Bluetooth |
-| *Program Upload* : **lire** le programme | T0845 | Oui, si le mot de passe est absent ou trouvé |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Seulement avec un module Modbus ou un modem |
-| *Loss of Control* | T0827 | Oui, localement |
+| *Program Download* : **écrire** le programme | T0843 | ❌ Oui : câble, cartouche, Bluetooth |
+| *Program Upload* : **lire** le programme | T0845 | ⚠️ Oui, si le mot de passe est absent ou trouvé |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ⚠️ Seulement avec un module Modbus ou un modem |
+| *Loss of Control* | T0827 | ❌ Oui, localement |
 
 ### 9. Surface d'attaque
+
+**Légende** : 🟠 élevé · 🟡 moyen · 🟢 faible
+
 | Vecteur | Vraisemblance | Impact | Risque |
 |---|---|---|---|
-| Projet piégé ouvert sur le PC | Moyenne | Critique pour le poste | Élevé |
-| Modem ou module Ethernet joignable | Faible à moyenne | Élevé | Élevé |
-| Cartouche ou câble, armoire ouverte | Moyenne | Moyen, local | Moyen |
-| Mot de passe essayé sur place | Faible | Moyen | Faible |
+| Projet piégé ouvert sur le PC | 🟡 Moyenne | Critique pour le poste | 🟠 Élevé |
+| Modem ou module Ethernet joignable | 🟡 Faible à moyenne | Élevé | 🟠 Élevé |
+| Cartouche ou câble, armoire ouverte | 🟡 Moyenne | Moyen, local | 🟡 Moyen |
+| Mot de passe essayé sur place | 🟢 Faible | Moyen | 🟢 Faible |
 | Réseau, sans module | Impossible | — | Sans objet |
 
 *Cotation indicative, à refaire avec votre analyse de risques.*

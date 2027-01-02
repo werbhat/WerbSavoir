@@ -259,14 +259,16 @@ Des notes affirment qu'« il n'existe aucune version sécurisée de Modbus TCP �
 ### 5. FTP et TFTP : ouverts ou non ?
 « Schneider les ouvre par défaut sur toute la gamme » : vrai des **anciennes** versions, faux aujourd'hui.
 
+**Légende** : 🔓 ouvert · 🔒 fermé · ❔ non confirmé
+
 | Automate | FTP par défaut, d'après les guides lus |
 |---|---|
-| M221 | Aucun serveur FTP décrit [S3] |
-| M241, M262 | **Actif** [S4] [S5] |
-| M251 | Actif, **sur TLS** dans les versions récentes [S6] |
-| M258 | Inactif [S7] |
-| M580 | Fermé à partir de 4.20 [S2] |
-| MC80 | Fermé [S8] |
+| M221 | ❔ Aucun serveur FTP décrit [S3] |
+| M241, M262 | 🔓 **Actif** [S4] [S5] |
+| M251 | 🔓 Actif, **sur TLS** dans les versions récentes [S6] |
+| M258 | 🔒 Inactif [S7] |
+| M580 | 🔒 Fermé à partir de 4.20 [S2] |
+| MC80 | 🔒 Fermé [S8] |
 
 **Un projet converti garde ses anciens réglages** : contrôler sur place.
 
@@ -290,37 +292,43 @@ Des notes affirment qu'« il n'existe aucune version sécurisée de Modbus TCP �
 | **Unity Pro**, **PL7**, **Concept** | Anciens | Plus suivis : poste isolé |
 
 ### 8. Comparatif
+
+**Légende** : ✅ bon niveau · ⚠️ partiel ou compensé · ❌ absent ou terminé · ❔ non confirmé
+
 | Famille | Lancement | Authentification du protocole de données | Chiffrement | Correctifs | Risque |
 |---|---|---|---|---|---|
-| **TSX Micro** | 1993 : « À VÉRIFIER » | Aucune | Aucun | Terminés | **Critique** |
-| **Premium** | 1998 [S32] ; 1995 d'après des notes | Aucune | Aucun | Terminés | **Critique** |
-| **Quantum** | 1994 [S32] | Aucune | Aucun | Terminés | **Critique** |
-| **Momentum** | 1998 [S32] ; 1997 d'après des notes | Aucune | Aucun | SV2.90 | **Critique** |
-| **MC80** | 2010 : « À VÉRIFIER » | Aucune, adresses filtrées | Aucun | Partiels | **Critique** |
-| **M221** | Présenté dans la presse en **janvier 2014** [S34] ; 2013 d'après des notes | Aucune | Propriétaire, cassé | Partiels | Moyen |
-| **M241, M251** | Présentés dans la presse en **janvier 2014** [S34] ; 2013 d'après des notes | Aucune ; pare-feu intégré | HTTPS, OPC UA | Oui | Moyen |
-| **M258, LMC058** | 2010 : « À VÉRIFIER » | Aucune ; pare-feu intégré | Aucun décrit en 2020 | V5.0.4.19 | Élevé |
-| **M262** | 2019 [S35] | Aucune ; pare-feu intégré | HTTPS, OPC UA, MQTT | Oui | Moyen |
-| **M340** | 2007 [S33] ; 2006 d'après des notes | Aucune, adresses filtrées | Aucun | SV3.70 | Élevé |
-| **M580** | 2015 [S33] ; 2013 d'après des notes | TLS dès 4.60 | HTTPS, TLS, IPsec | Oui | Élevé |
-| **Zelio** | 1997 d'après des notes, 2000 d'après un forum [S36] : « À VÉRIFIER » | Sans objet, sauf module | Aucun | Logiciel : 5.4.2.2 | Moyen |
+| **TSX Micro** | 1993 : « À VÉRIFIER » | ❌ Aucune | ❌ Aucun | ❌ Terminés | **Critique** |
+| **Premium** | 1998 [S32] ; 1995 d'après des notes | ❌ Aucune | ❌ Aucun | ❌ Terminés | **Critique** |
+| **Quantum** | 1994 [S32] | ❌ Aucune | ❌ Aucun | ❌ Terminés | **Critique** |
+| **Momentum** | 1998 [S32] ; 1997 d'après des notes | ❌ Aucune | ❌ Aucun | ✅ SV2.90 | **Critique** |
+| **MC80** | 2010 : « À VÉRIFIER » | ⚠️ Aucune, adresses filtrées | ❌ Aucun | ⚠️ Partiels | **Critique** |
+| **M221** | Présenté dans la presse en **janvier 2014** [S34] ; 2013 d'après des notes | ❌ Aucune | ❌ Propriétaire, cassé | ⚠️ Partiels | Moyen |
+| **M241, M251** | Présentés dans la presse en **janvier 2014** [S34] ; 2013 d'après des notes | ⚠️ Aucune ; pare-feu intégré | ✅ HTTPS, OPC UA | ✅ Oui | Moyen |
+| **M258, LMC058** | 2010 : « À VÉRIFIER » | ⚠️ Aucune ; pare-feu intégré | ❔ Aucun décrit en 2020 | ✅ V5.0.4.19 | Élevé |
+| **M262** | 2019 [S35] | ⚠️ Aucune ; pare-feu intégré | ✅ HTTPS, OPC UA, MQTT | ✅ Oui | Moyen |
+| **M340** | 2007 [S33] ; 2006 d'après des notes | ⚠️ Aucune, adresses filtrées | ❌ Aucun | ✅ SV3.70 | Élevé |
+| **M580** | 2015 [S33] ; 2013 d'après des notes | ✅ TLS dès 4.60 | ✅ HTTPS, TLS, IPsec | ✅ Oui | Élevé |
+| **Zelio** | 1997 d'après des notes, 2000 d'après un forum [S36] : « À VÉRIFIER » | Sans objet, sauf module | ❌ Aucun | ✅ Logiciel : 5.4.2.2 | Moyen |
 
 Des notes datent le M258 de 2015 ; un guide de programmation d'**octobre 2010** existe déjà.
 
 ## Risques et attaques
 ### 9. Quelle faille pour quelle gamme ?
+
+**Légende** : ❌ touché · ⚠️ certaines versions ou certains modèles
+
 | CVE | M340 | M580 | MC80 | Momentum | Quantum, Premium | M241, M251 | M258 | M262 |
 |---|---|---|---|---|---|---|---|---|
-| CVE-2017-6034 [S14] | **Oui** | **Oui** | Protocole | Protocole | **Oui** | — | — | — |
-| CVE-2020-7562 à 7564 [S15] | **Oui** | — | — | — | **Oui** | — | — | — |
-| CVE-2021-22779 [S16] | **Oui** | **Oui** | — | — | — | — | — | — |
-| CVE-2022-45789 [S17] | **Oui** | **Oui** | — | — | — | — | — | — |
-| CVE-2023-6408 [S18] | Avant 3.60 | Avant 4.20 | **Toutes** | Avant 2.90 | — | — | — | — |
-| CVE-2024-8938 [S19] | Avant 3.65 | — | Avant 2.1 | Avant 2.80 | — | — | — | — |
-| CVE-2024-8933 [S20] | Avant 3.70 | — | **Toutes** | Avant 2.90 | — | — | — | — |
-| CVE-2024-11737 [S21] | — | — | — | — | — | Avant 5.2.11.29 | Avant 5.0.4.19 | — |
-| CVE-2025-2875 [S22] | — | — | — | — | — | Avant 5.3.12.48 | Avant 5.0.4.19 | — |
-| CVE-2025-13901 [S23] | — | — | — | — | — | Avant 5.4.13.12 | — | Avant 5.4.10.12 |
+| CVE-2017-6034 [S14] | ❌ **Oui** | ❌ **Oui** | ⚠️ Protocole | ⚠️ Protocole | ❌ **Oui** | — | — | — |
+| CVE-2020-7562 à 7564 [S15] | ❌ **Oui** | — | — | — | ❌ **Oui** | — | — | — |
+| CVE-2021-22779 [S16] | ❌ **Oui** | ❌ **Oui** | — | — | — | — | — | — |
+| CVE-2022-45789 [S17] | ❌ **Oui** | ❌ **Oui** | — | — | — | — | — | — |
+| CVE-2023-6408 [S18] | ⚠️ Avant 3.60 | ⚠️ Avant 4.20 | ⚠️ **Toutes** | ⚠️ Avant 2.90 | — | — | — | — |
+| CVE-2024-8938 [S19] | ⚠️ Avant 3.65 | — | ⚠️ Avant 2.1 | ⚠️ Avant 2.80 | — | — | — | — |
+| CVE-2024-8933 [S20] | ⚠️ Avant 3.70 | — | ⚠️ **Toutes** | ⚠️ Avant 2.90 | — | — | — | — |
+| CVE-2024-11737 [S21] | — | — | — | — | — | ⚠️ Avant 5.2.11.29 | ⚠️ Avant 5.0.4.19 | — |
+| CVE-2025-2875 [S22] | — | — | — | — | — | ⚠️ Avant 5.3.12.48 | ⚠️ Avant 5.0.4.19 | — |
+| CVE-2025-13901 [S23] | — | — | — | — | — | ⚠️ Avant 5.4.13.12 | — | Avant 5.4.10.12 |
 
 Un tiret signifie « non cité par l'avis lu », pas « prouvé sain ».
 
@@ -337,17 +345,20 @@ Un tiret signifie « non cité par l'avis lu », pas « prouvé sain ».
 Récits détaillés : [[Attaque_TRITON]], [[Attaque_INCONTROLLER_PIPEDREAM]], [[Attaque_Havex_Dragonfly]].
 
 #### 10.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S29] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, sur les modèles non corrigés ou sans mot de passe |
-| *Program Upload* : **lire** le programme | T0845 | Oui, idem |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui : Modbus |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Exploitation of Remote Services* | T0866 | CVE-2020-7562, CVE-2024-11737 |
-| *Denial of Service* | T0814 | Nombreuses CVE |
-| *Remote System Information Discovery* | T0888 | Oui |
-| *Loss of Control* | T0827 | Oui |
-| *Loss of Safety* | T0880 | M580 de sûreté, Triconex |
+| *Program Download* : **écrire** le programme | T0843 | ⚠️ Oui, sur les modèles non corrigés ou sans mot de passe |
+| *Program Upload* : **lire** le programme | T0845 | ❌ Oui, idem |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui : Modbus |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Exploitation of Remote Services* | T0866 | ⚠️ CVE-2020-7562, CVE-2024-11737 |
+| *Denial of Service* | T0814 | ⚠️ Nombreuses CVE |
+| *Remote System Information Discovery* | T0888 | ❌ Oui |
+| *Loss of Control* | T0827 | ❌ Oui |
+| *Loss of Safety* | T0880 | ⚠️ M580 de sûreté, Triconex |
 
 ## Protections et exigences
 ### 11. Mesures communes à toute la gamme

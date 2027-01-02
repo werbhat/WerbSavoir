@@ -60,11 +60,14 @@ sources:
 
 ## Fonctionnement
 ### Les trois niveaux de la version 3
+
+**Légende** : ✅ oui · ⚠️ à éviter · ❌ non · ⛔ interdit
+
 | Niveau [S1] | Identité vérifiée | Chiffré | Usage |
 |---|---|---|---|
-| `noAuthNoPriv` | Non | Non | Interdit |
-| `authNoPriv` | Oui | Non | À éviter |
-| **`authPriv`** | Oui | **Oui** | **Le seul à employer** [S6] |
+| `noAuthNoPriv` | ❌ Non | ❌ Non | ⛔ Interdit |
+| `authNoPriv` | ✅ Oui | ❌ Non | ⚠️ À éviter |
+| **`authPriv`** | ✅ Oui | ✅ **Oui** | ✅ **Le seul à employer** [S6] |
 
 ### Les algorithmes
 | Rôle | À éviter | À employer |
@@ -132,15 +135,18 @@ La syntaxe varie selon les versions : à contrôler dans la notice de votre équ
 | Rien n'écoute ailleurs | `ss -lnup \| grep 161` |
 
 ## Risques et attaques
+
+**Légende** : ✅ non, ou sans danger · ⚠️ en partie ou sous condition · ❌ oui, point faible
+
 | Attaque | Encore possible en v3 ? | Parade |
 |---|---|---|
-| Lire le mot de passe sur le réseau | Non | – |
-| Deviner la phrase à partir d'une capture | **Oui**, hors ligne, si elle est courte | 16 caractères aléatoires au moins |
-| Deviner un nom d'utilisateur | Oui, les réponses diffèrent | Filtrage |
-| Rejouer un ordre | Non au-delà de 150 s | Horloge |
-| Modifier la configuration | Si l'écriture est permise | Lecture seule |
-| Lire les processus, les comptes | Si la vue est large | Vue réduite |
-| Vol des phrases dans l'outil de supervision | **Oui** | Protéger ce serveur comme un serveur d'administration |
+| Lire le mot de passe sur le réseau | ✅ Non | – |
+| Deviner la phrase à partir d'une capture | ❌ **Oui**, hors ligne, si elle est courte | 16 caractères aléatoires au moins |
+| Deviner un nom d'utilisateur | ❌ Oui, les réponses diffèrent | Filtrage |
+| Rejouer un ordre | ✅ Non au-delà de 150 s | Horloge |
+| Modifier la configuration | ⚠️ Si l'écriture est permise | Lecture seule |
+| Lire les processus, les comptes | ⚠️ Si la vue est large | Vue réduite |
+| Vol des phrases dans l'outil de supervision | ❌ **Oui** | Protéger ce serveur comme un serveur d'administration |
 
 ## Protections et exigences
 | Mesure | Niveau | Nature | Source |

@@ -109,13 +109,16 @@ Si le parent disparaît, l'enfant est adopté par le processus 1 (vérifié : `P
 | `Z` | **Zombie** : terminé, mais le parent n'a pas lu son code | Il n'occupe plus de mémoire ; c'est le **parent** qu'il faut corriger |
 
 ### Les signaux
+
+**Légende** : ✅ oui · ❌ non
+
 | Numéro | Nom | Effet voulu | Peut être ignoré ? |
 |---|---|---|---|
-| 1 | `HUP` | Terminal fermé ; pour un service, souvent « relire la configuration » | Oui |
-| 2 | `INT` | `Ctrl-C` | Oui |
-| 15 | `TERM` | **Demande d'arrêt** : défaut de `kill` [S2] | Oui |
-| 9 | `KILL` | Arrêt immédiat | **Non** [S4] |
-| 19 | `STOP` | Suspendre | **Non** |
+| 1 | `HUP` | Terminal fermé ; pour un service, souvent « relire la configuration » | ✅ Oui |
+| 2 | `INT` | `Ctrl-C` | ✅ Oui |
+| 15 | `TERM` | **Demande d'arrêt** : défaut de `kill` [S2] | ✅ Oui |
+| 9 | `KILL` | Arrêt immédiat | ❌ **Non** [S4] |
+| 19 | `STOP` | Suspendre | ❌ **Non** |
 | 18 | `CONT` | Reprendre | |
 
 Avec `KILL`, le programme n'enregistre rien, n'efface pas ses fichiers temporaires, ne libère pas ses verrous écrits à la main.
@@ -203,13 +206,16 @@ Pour un travail long à distance, `tmux` est plus pratique : on y revient. Voir 
 | Sortie | Envoyée par courriel, à l'adresse de `MAILTO` [S8] |
 
 ### Cron ou minuterie systemd ?
+
+**Légende** : ✅ prévu · ⚠️ à surveiller · ❌ absent
+
 | | cron | Minuterie systemd |
 |---|---|---|
 | Mise en place | Une ligne | Deux fichiers |
-| Rattraper une exécution manquée | Non | `Persistent=true` [S10] |
+| Rattraper une exécution manquée | ❌ Non | ✅ `Persistent=true` [S10] |
 | Journal | À faire soi-même | `journalctl -u nom` |
-| Deux exécutions à la fois | Possible | Non : c'est le même service |
-| Limites et protections | Non | Toutes celles de systemd |
+| Deux exécutions à la fois | ⚠️ Possible | ✅ Non : c'est le même service |
+| Limites et protections | ❌ Non | ✅ Toutes celles de systemd |
 
 Voir [[Systemd_durcissement_des_services]].
 

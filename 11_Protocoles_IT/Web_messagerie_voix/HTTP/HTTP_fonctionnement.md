@@ -85,16 +85,19 @@ Cache-Control: no-store
 ```
 
 ### Méthodes [S1]
+
+**Légende** : ✅ oui · ❌ non
+
 | Méthode | Usage | Sûre (ne modifie rien) | Répétable sans effet de plus |
 |---|---|---|---|
-| `GET` | Lire | Oui | Oui |
-| `HEAD` | En-têtes seuls | Oui | Oui |
-| `OPTIONS` | Possibilités offertes | Oui | Oui |
-| `POST` | Créer, soumettre | Non | **Non** |
-| `PUT` | Remplacer | Non | Oui |
-| `PATCH` | Modifier en partie | Non | Non |
-| `DELETE` | Supprimer | Non | Oui |
-| `QUERY` | Interroger avec un corps [S6] | Oui | Oui |
+| `GET` | Lire | ✅ Oui | ✅ Oui |
+| `HEAD` | En-têtes seuls | ✅ Oui | ✅ Oui |
+| `OPTIONS` | Possibilités offertes | ✅ Oui | ✅ Oui |
+| `POST` | Créer, soumettre | ❌ Non | ❌ **Non** |
+| `PUT` | Remplacer | ❌ Non | ✅ Oui |
+| `PATCH` | Modifier en partie | ❌ Non | ❌ Non |
+| `DELETE` | Supprimer | ❌ Non | ✅ Oui |
+| `QUERY` | Interroger avec un corps [S6] | ✅ Oui | ✅ Oui |
 
 `QUERY` est récente (RFC de juin 2026) : elle évite de mettre une longue recherche dans l'adresse, ou d'employer `POST` pour une lecture. Vérifier que serveurs et pare-feu applicatifs la connaissent.
 

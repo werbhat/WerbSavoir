@@ -218,14 +218,16 @@ La note va de 0,0 (très enfermé) à 10,0 (aucune restriction). Elle ne regarde
 ### Le service qui sert de porte d'entrée
 Une faille dans une application donne à l'attaquant les droits du service. Sur la machine de test, le même programme, avant et après durcissement :
 
+**Légende** : ✅ sûr, ou action légitime · ❌ trop permissif
+
 | Action tentée depuis le service | Avant | Après |
 |---|---|---|
-| Identité | `root` (0) | compte éphémère (62104) |
-| Lire `/etc/shadow` | Réussi | Refusé |
-| Lister `/home` | Réussi | Refusé |
-| Écrire dans `/etc` | Réussi | Refusé, lecture seule |
-| Écrire dans ses propres données | Réussi | Réussi |
-| Note d'exposition | 9,6 | 1,1 |
+| Identité | ❌ `root` (0) | ✅ compte éphémère (62104) |
+| Lire `/etc/shadow` | ❌ Réussi | ✅ Refusé |
+| Lister `/home` | ❌ Réussi | ✅ Refusé |
+| Écrire dans `/etc` | ❌ Réussi | ✅ Refusé, lecture seule |
+| Écrire dans ses propres données | ✅ Réussi | ✅ Réussi |
+| Note d'exposition | ❌ 9,6 | ✅ 1,1 |
 
 ### systemd comme moyen de persistance
 Un attaquant devenu `root` crée volontiers un service ou un minuteur, pour revenir après un redémarrage. MITRE ATT&CK décrit les deux techniques : services (T1543.002) [S7] et minuteurs (T1053.006) [S8].

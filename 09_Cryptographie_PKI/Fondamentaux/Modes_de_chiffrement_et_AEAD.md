@@ -179,13 +179,16 @@ sources:
 - Par défaut, choisissez un chiffrement **authentifié** (AEAD) : AES-GCM ou ChaCha20-Poly1305.
 
 ## Fonctionnement
+
+**Légende** : ✅ oui · ❌ non
+
 | Mode | Principe | Intégrité | Usage |
 |---|---|---|---|
-| **ECB** | Chaque bloc chiffré séparément : deux blocs identiques donnent le même résultat [S2] | Non | À proscrire pour des données (avis) |
-| **CBC** | Chaque bloc dépend du précédent ; le vecteur d'initialisation doit être **imprévisible** [S2] | Non [S1] | Existant, avec un code d'authentification en plus |
-| **CTR** | Transforme AES en flot de clé | Non [S1] | Brique interne |
-| **GCM** | CTR et authentification en une opération [S3] | **Oui** | Choix courant |
-| **ChaCha20-Poly1305** | Flot et code d'authentification, nonce de 96 bits [S5] | **Oui** | Sans accélération matérielle AES (avis) |
+| **ECB** | Chaque bloc chiffré séparément : deux blocs identiques donnent le même résultat [S2] | ❌ Non | À proscrire pour des données (avis) |
+| **CBC** | Chaque bloc dépend du précédent ; le vecteur d'initialisation doit être **imprévisible** [S2] | ❌ Non [S1] | Existant, avec un code d'authentification en plus |
+| **CTR** | Transforme AES en flot de clé | ❌ Non [S1] | Brique interne |
+| **GCM** | CTR et authentification en une opération [S3] | ✅ **Oui** | Choix courant |
+| **ChaCha20-Poly1305** | Flot et code d'authentification, nonce de 96 bits [S5] | ✅ **Oui** | Sans accélération matérielle AES (avis) |
 
 - Un AEAD protège aussi des **données associées** non chiffrées, comme un en-tête [S4].
 - Au déchiffrement, si un seul bit a changé, l'opération **échoue** et rien n'est rendu.
@@ -488,12 +491,14 @@ Avant les AEAD, on combinait soi-même un chiffrement et un **MAC** (code d'auth
 
 *Section adaptée et traduite de l'article « Authenticated encryption » de Wikipédia (CC BY-SA 4.0) [S16], contrôlée et complétée avec les sources citées. Schémas : WerbSavoir.*
 
+**Légende** : ✅ oui · ❌ non
+
 | | Encrypt-then-MAC (**EtM**) | Encrypt-and-MAC (**E&M**) | MAC-then-Encrypt (**MtE**) |
 |---|---|---|---|
 | En français | Chiffrer **puis** authentifier | Chiffrer **et** authentifier | Authentifier **puis** chiffrer |
 | Le MAC porte sur | Le **chiffré** | Le clair | Le clair |
 | Le MAC est envoyé | En clair, à côté du chiffré | En clair, à côté du chiffré | **Chiffré** avec le message |
-| Vérification possible avant de déchiffrer | **Oui** | Non | Non |
+| Vérification possible avant de déchiffrer | ✅ **Oui** | ❌ Non | ❌ Non |
 | Exemple | IPsec ESP [S18], TLS avec l'extension EtM [S17], SSH `-etm` [S25] | SSH d'origine [S20] | TLS jusqu'à la version 1.2, suites CBC [S24] |
 | Verdict | ✅ sûr avec un MAC solide | ⚠️ le MAC du clair peut révéler des informations | ⚠️ source de Lucky13 et POODLE [S7] |
 

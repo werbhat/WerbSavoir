@@ -100,13 +100,16 @@ sources:
 
 ## Fonctionnement
 ### Quand l'utiliser
+
+**Légende** : ✅ oui · ⚠️ en partie ou sous condition · ❌ non
+
 | Question | Wireshark y répond-il ? |
 |---|---|
-| Le serveur répond-il, et en combien de temps ? | Oui |
-| Qui coupe la connexion : client, pare-feu ou serveur ? | Oui |
-| Quel processus envoie ce trafic ? | Non : voir le poste (`netstat`, EDR) |
-| Que dit une page HTTPS ? | Seulement avec les clés de session [S7] |
-| Surveiller un réseau en continu ? | Non : c'est le rôle d'une sonde IDS |
+| Le serveur répond-il, et en combien de temps ? | ✅ Oui |
+| Qui coupe la connexion : client, pare-feu ou serveur ? | ✅ Oui |
+| Quel processus envoie ce trafic ? | ❌ Non : voir le poste (`netstat`, EDR) |
+| Que dit une page HTTPS ? | ⚠️ Seulement avec les clés de session [S7] |
+| Surveiller un réseau en continu ? | ❌ Non : c'est le rôle d'une sonde IDS |
 
 ### Installer sans tout lancer en administrateur
 La version stable est la **5.0.1**, l'ancienne branche la 4.6.11 [S10] ; les essais de cette fiche ont été faits en 4.4.19.

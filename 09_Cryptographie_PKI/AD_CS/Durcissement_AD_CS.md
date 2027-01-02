@@ -169,11 +169,13 @@ Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\Kdc" -Name StrongCerti
 
 **Lien faible et lien fort, avec un exemple** :
 
+**Légende** : ✅ non, ou sans danger · ❌ oui, point faible
+
 | | Lien faible | Lien fort |
 |---|---|---|
 | Ce que l'on compare | Un **nom** : `alice@exemple.lan` | Un **identifiant** : le SID du compte |
-| Change-t-il si l'on renomme le compte ? | Oui | Non [S10] |
-| Attaque possible | Renommer un compte pour prendre l'identité d'un autre | Aucune par simple renommage |
+| Change-t-il si l'on renomme le compte ? | ❌ Oui | ✅ Non [S10] |
+| Attaque possible | ❌ Renommer un compte pour prendre l'identité d'un autre | ✅ Aucune par simple renommage |
 
 Le SID est inscrit dans le certificat par l'autorité au moment de l'émission. Un certificat émis avant la mise à jour de mai 2022 ne l'a pas : il faut le **réémettre**, ou poser un lien explicite fort sur le compte [S4].
 

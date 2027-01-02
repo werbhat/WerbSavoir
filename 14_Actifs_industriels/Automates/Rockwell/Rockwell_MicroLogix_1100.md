@@ -146,15 +146,17 @@ sources:
 ### 3. Interfaces réseau et ports
 #### 3.1 Ports
 
+**Légende** : 🔓 ouvert · ✅ réglable · ❌ non réglable · ⚠️ selon la version ou le réglage · ❔ non confirmé · 🔴 critique · 🟠 élevé · 🟡 moyen · 🟢 faible
+
 | Port | Protocole | Service | État | Modifiable | Criticité |
 |---|---|---|---|---|---|
-| 44818 | TCP, UDP | EtherNet/IP (CIP), transfert du programme [S3] | **Ouvert** | Non | **Critique** |
-| 2222 | TCP, UDP | Cité par les avis de 2012 pour ce modèle [S4] ; absent du tableau de Rockwell pour lui : **les deux sources divergent**, contrôler par un balayage | À relever | Non | **Critique** |
-| 80 | TCP | Serveur web [S3] | **Ouvert** | Désactivable | Élevée |
-| 161 | UDP | SNMP : absent du tableau de Rockwell pour ce modèle, mais une faille de 2022 passe par lui [S5] | À relever | Désactivable | Moyenne |
-| 502 | TCP | Modbus TCP, selon la série : « À VÉRIFIER » | Si activé | Oui | Élevée |
-| 25 | TCP | SMTP, **sortant** : envoi de courriels [S3] | Si configuré | Oui | Faible |
-| 67, 68 | UDP | BOOTP, DHCP, client [S3] | Au démarrage | Oui | Faible |
+| 44818 | TCP, UDP | EtherNet/IP (CIP), transfert du programme [S3] | 🔓 **Ouvert** | ❌ Non | 🔴 **Critique** |
+| 2222 | TCP, UDP | Cité par les avis de 2012 pour ce modèle [S4] ; absent du tableau de Rockwell pour lui : **les deux sources divergent**, contrôler par un balayage | ❔ À relever | ❌ Non | 🔴 **Critique** |
+| 80 | TCP | Serveur web [S3] | 🔓 **Ouvert** | ✅ Désactivable | 🟠 Élevée |
+| 161 | UDP | SNMP : absent du tableau de Rockwell pour ce modèle, mais une faille de 2022 passe par lui [S5] | ❔ À relever | ✅ Désactivable | 🟡 Moyenne |
+| 502 | TCP | Modbus TCP, selon la série : « À VÉRIFIER » | ⚠️ Si activé | ✅ Oui | 🟠 Élevée |
+| 25 | TCP | SMTP, **sortant** : envoi de courriels [S3] | ⚠️ Si configuré | ✅ Oui | 🟢 Faible |
+| 67, 68 | UDP | BOOTP, DHCP, client [S3] | ⚠️ Au démarrage | ✅ Oui | 🟢 Faible |
 
 #### 3.2 Commandes de reconnaissance
 Sur son propre parc, avec autorisation, hors production :
@@ -166,16 +168,19 @@ nmap --script enip-info -p 44818 <IP>
 Ne pas balayer SNMP en écriture ni lancer de test intrusif : certaines failles arrêtent l'automate en **un paquet**.
 
 ### 4. Protocoles de communication
+
+**Légende** : ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Intégrité | Remarques |
 |---|---|---|---|---|---|
-| **EtherNet/IP (CIP)** | Programmation, supervision | Non | Non | Non | Vecteur principal : [[EtherNet_IP_et_CIP]] |
-| **PCCC, DF1 sur Ethernet** | Programmation RSLogix 500 | Non | Non | Non | Transporté par CIP |
-| **Modbus TCP** | Supervision | Non | Non | Non | Activable : [[Modbus_securite]] |
-| **Modbus RTU** | Liaison série | Non | Non | Non | — |
-| **HTTP** | Pages web | Non | **Non** | Non | Pas de HTTPS |
-| **SNMP v1** | Supervision réseau | Non | Nom de communauté | Non | Sert aussi à la mise à jour du micrologiciel [S1] |
-| **DF1 série** | Programmation locale | Non | Non | Non | — |
-| **DH-485** | Réseau d'automates | Non | Non | Non | Réseau physique |
+| **EtherNet/IP (CIP)** | Programmation, supervision | ❌ Non | ❌ Non | ❌ Non | Vecteur principal : [[EtherNet_IP_et_CIP]] |
+| **PCCC, DF1 sur Ethernet** | Programmation RSLogix 500 | ❌ Non | ❌ Non | ❌ Non | Transporté par CIP |
+| **Modbus TCP** | Supervision | ❌ Non | ❌ Non | ❌ Non | Activable : [[Modbus_securite]] |
+| **Modbus RTU** | Liaison série | ❌ Non | ❌ Non | ❌ Non | — |
+| **HTTP** | Pages web | ❌ Non | ❌ **Non** | ❌ Non | Pas de HTTPS |
+| **SNMP v1** | Supervision réseau | ❌ Non | ⚠️ Nom de communauté | ❌ Non | Sert aussi à la mise à jour du micrologiciel [S1] |
+| **DF1 série** | Programmation locale | ❌ Non | ❌ Non | ❌ Non | — |
+| **DH-485** | Réseau d'automates | ❌ Non | ❌ Non | ❌ Non | Réseau physique |
 
 ### 5. Services exposés
 #### 5.1 Interface web
@@ -195,18 +200,21 @@ Ne pas balayer SNMP en écriture ni lancer de test intrusif : certaines failles 
 | **Écriture sans authentification** | Possible en mode REMOTE ou PROGRAM |
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ❌ non
+
 | Mécanisme | Disponible | Actif d'origine | Notes |
 |---|---|---|---|
-| Mot de passe du programme | Oui | Non | Réglé dans RSLogix 500 |
-| Mode RUN verrouillé | Oui | — | Bloque les changements non autorisés [S1] |
-| Option *Static* des fichiers d'état | Oui | Non | Parade à CVE-2012-4690 [S6] |
-| Désactivation du serveur web | Oui | Non | Configuration de la voie Ethernet |
-| Écran protégé en écriture | Oui | Non | Accès des opérateurs limité à la lecture |
-| HTTPS | Non | — | — |
-| Chiffrement des communications | Non | — | — |
-| Filtrage d'adresses IP | Non | — | Pare-feu externe |
-| CIP Security | Non | — | — |
-| Journalisation des accès | Non | — | Écoute du réseau |
+| Mot de passe du programme | ✅ Oui | ❌ Non | Réglé dans RSLogix 500 |
+| Mode RUN verrouillé | ✅ Oui | — | Bloque les changements non autorisés [S1] |
+| Option *Static* des fichiers d'état | ✅ Oui | ❌ Non | Parade à CVE-2012-4690 [S6] |
+| Désactivation du serveur web | ✅ Oui | ❌ Non | Configuration de la voie Ethernet |
+| Écran protégé en écriture | ✅ Oui | ❌ Non | Accès des opérateurs limité à la lecture |
+| HTTPS | ❌ Non | — | — |
+| Chiffrement des communications | ❌ Non | — | — |
+| Filtrage d'adresses IP | ❌ Non | — | Pare-feu externe |
+| CIP Security | ❌ Non | — | — |
+| Journalisation des accès | ❌ Non | — | Écoute du réseau |
 
 ### 7. Préparer le remplacement
 | Question | Pourquoi |
@@ -263,17 +271,20 @@ Ne pas balayer SNMP en écriture ni lancer de test intrusif : certaines failles 
 Leçon valable dans tous les cas : prise en main à distance fermée, et une limite **physique** qui empêche la surdose (taille de la pompe, du réservoir) [S15].
 
 #### 9.2 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S16] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, par le réseau |
-| *Program Upload* : **lire** le programme | T0845 | Oui, par le réseau |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui : CIP sans authentification |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Remote System Information Discovery* | T0888 | Oui : `enip-info`, web |
-| *Exploitation of Remote Services* | T0866 | CVE de 2012 et 2018 |
-| *Denial of Service* | T0814 | **Un seul paquet** : CVE-2017-12088 |
-| *Loss of Availability* | T0826 | Programme effacé |
-| *Loss of Control* | T0827 | Oui |
+| *Program Download* : **écrire** le programme | T0843 | ❌ Oui, par le réseau |
+| *Program Upload* : **lire** le programme | T0845 | ❌ Oui, par le réseau |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui : CIP sans authentification |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Remote System Information Discovery* | T0888 | ❌ Oui : `enip-info`, web |
+| *Exploitation of Remote Services* | T0866 | ⚠️ CVE de 2012 et 2018 |
+| *Denial of Service* | T0814 | ❌ **Un seul paquet** : CVE-2017-12088 |
+| *Loss of Availability* | T0826 | ❌ Programme effacé |
+| *Loss of Control* | T0827 | ❌ Oui |
 
 ### 10. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

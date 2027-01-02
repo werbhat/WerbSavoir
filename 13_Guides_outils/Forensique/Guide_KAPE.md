@@ -91,11 +91,14 @@ Ce sont de simples fichiers YAML, publiés dans le dépôt KapeFiles. On les lit
 Le triage ne remplace pas l'image quand une procédure est probable : [[Preservation_des_preuves]].
 
 ### Licence [S6]
+
+**Légende** : ✅ autorisé ou conseillé · ⛔ interdit ou à éviter
+
 | Usage | Permis |
 |---|---|
-| Administration publique | Oui, gratuit |
-| Enseignement, recherche, usage interne d'une entreprise | Oui, gratuit |
-| Chez un client, ou mission payée | **Non**, depuis le 01/01/2026 |
+| Administration publique | ✅ Oui, gratuit |
+| Enseignement, recherche, usage interne d'une entreprise | ✅ Oui, gratuit |
+| Chez un client, ou mission payée | ⛔ **Non**, depuis le 01/01/2026 |
 
 Une équipe de prestataires doit donc prévoir un autre outil de collecte, par exemple [[Guide_Velociraptor|Velociraptor]].
 

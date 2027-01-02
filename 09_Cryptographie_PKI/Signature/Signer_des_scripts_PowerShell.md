@@ -118,13 +118,16 @@ flowchart LR
 #### Les cinq stratégies d'exécution
 
 D'après la documentation de Microsoft [S2]. Un script signé par un éditeur **pas encore classé** provoque une question avec `AllSigned`.
+
+**Légende** : 🔓 accepté · ⚠️ accepté avec avertissement · ⛔ refusé
+
 | Stratégie | Script local non signé | Script téléchargé non signé |
 |---|---|---|
-| `Restricted` | Refusé | Refusé |
-| `AllSigned` | Refusé | Refusé |
-| `RemoteSigned` | **Accepté** | Refusé |
-| `Unrestricted` | Accepté | Accepté, avec un avertissement |
-| `Bypass` | Accepté | Accepté, sans question |
+| `Restricted` | ⛔ Refusé | ⛔ Refusé |
+| `AllSigned` | ⛔ Refusé | ⛔ Refusé |
+| `RemoteSigned` | 🔓 **Accepté** | ⛔ Refusé |
+| `Unrestricted` | 🔓 Accepté | ⚠️ Accepté, avec un avertissement |
+| `Bypass` | 🔓 Accepté | 🔓 Accepté, sans question |
 
 « Téléchargé » signifie : porteur d'une **marque d'origine**, le flux caché `Zone.Identifier` ajouté au fichier. `Unblock-File` le supprime [S9]. L'utilisateur peut donc l'enlever lui-même : `RemoteSigned` est donc une aide contre l'erreur, pas une barrière.
 

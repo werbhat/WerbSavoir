@@ -103,11 +103,14 @@ sources:
 | 16 à 23 | `local0` à `local7` | À vous de les attribuer, **par écrit** |
 
 ### Transports
+
+**Légende** : ✅ oui · ❌ non
+
 | Transport | Port | Perte | Identité | Chiffré |
 |---|---|---|---|---|
-| UDP | 514 [S6] | **Silencieuse** | Non | Non |
-| TCP | Au choix [S5] | Rare, possible à la coupure | Non | Non |
-| **TLS** | **6514** [S2] | Rare | **Certificats** | **Oui** |
+| UDP | 514 [S6] | **Silencieuse** | ❌ Non | ❌ Non |
+| TCP | Au choix [S5] | Rare, possible à la coupure | ❌ Non | ❌ Non |
+| **TLS** | **6514** [S2] | Rare | ✅ **Certificats** | ✅ **Oui** |
 
 La RFC 9662 a remplacé l'ancienne suite obligatoire à base de CBC par `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`, à préférer [S3].
 

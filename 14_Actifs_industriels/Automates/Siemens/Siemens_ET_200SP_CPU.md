@@ -179,14 +179,17 @@ Des notes inversent parfois mémoire de **programme** et mémoire de **données*
 
 ### 3. Interfaces réseau et ports
 #### 3.1 Ports de l'automate
+
+**Légende** : 🔴 critique · 🟠 élevé · 🟡 moyen
+
 | Port | Protocole | Service | État | Criticité |
 |---|---|---|---|---|
-| **102** | TCP | S7, ancien mode **et** communication sécurisée (TLS) | **Ouvert** | **Critique** sans mode sécurisé |
-| 80 | TCP | Serveur web HTTP | Selon le projet | Élevée |
-| 443 | TCP | Serveur web HTTPS | Selon le projet | Moyenne |
-| 4840 | TCP | OPC UA : port d'usage | Si activé | Moyenne |
-| 161 | UDP | SNMP | Selon le projet | Moyenne |
-| 34962 à 34964 | UDP | PROFINET | **Ouvert** | Moyenne |
+| **102** | TCP | S7, ancien mode **et** communication sécurisée (TLS) | **Ouvert** | 🔴 **Critique** sans mode sécurisé |
+| 80 | TCP | Serveur web HTTP | Selon le projet | 🟠 Élevée |
+| 443 | TCP | Serveur web HTTPS | Selon le projet | 🟡 Moyenne |
+| 4840 | TCP | OPC UA : port d'usage | Si activé | 🟡 Moyenne |
+| 161 | UDP | SNMP | Selon le projet | 🟡 Moyenne |
+| 34962 à 34964 | UDP | PROFINET | **Ouvert** | 🟡 Moyenne |
 
 Le port **8448** parfois cité pour « S7comm+ » n'a été retrouvé dans aucun document de Siemens : la communication sécurisée passe par **102**. 
 
@@ -205,14 +208,17 @@ nmap --script s7-info -p 102 <IP_CPU>
 ```
 
 ### 4. Protocoles de communication
+
+**Légende** : ✅ présent · ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Remarques |
 |---|---|---|---|---|
-| **S7, ancien mode** | Programmation, IHM | Non | Faible | À refuser : [[S7comm_securite]] |
-| **Communication sécurisée** | TIA Portal, IHM | **TLS 1.3** proposé en premier | Certificats | V2.9.2 et V17 au moins [S4] |
-| **PROFINET** | Entrées et sorties : 3 ports | Non | Non | [[PROFINET_securite]] |
-| **PROFINET S2** | Redondance de système | Non | Non | Selon le réglage |
-| **HTTP, HTTPS** | Serveur web | HTTPS seul | Comptes | HTTPS uniquement |
-| **OPC UA** | Supervision | Oui, si réglé | Certificats, comptes | [[OPC_UA_securite]] |
+| **S7, ancien mode** | Programmation, IHM | ❌ Non | ⚠️ Faible | À refuser : [[S7comm_securite]] |
+| **Communication sécurisée** | TIA Portal, IHM | ✅ **TLS 1.3** proposé en premier | ✅ Certificats | V2.9.2 et V17 au moins [S4] |
+| **PROFINET** | Entrées et sorties : 3 ports | ❌ Non | ❌ Non | [[PROFINET_securite]] |
+| **PROFINET S2** | Redondance de système | ❌ Non | ❌ Non | Selon le réglage |
+| **HTTP, HTTPS** | Serveur web | ✅ HTTPS seul | ✅ Comptes | HTTPS uniquement |
+| **OPC UA** | Supervision | ⚠️ Oui, si réglé | ✅ Certificats, comptes | [[OPC_UA_securite]] |
 
 ### 5. Services exposés
 - **Serveur web** et **OPC UA** : mêmes réglages que [[Siemens_S7_1500]].
@@ -220,16 +226,19 @@ nmap --script s7-info -p 102 <IP_CPU>
 - **SNMP et DCP** : réglables depuis le projet [S3]. DCP en **lecture seule** empêche de changer le nom ou l'adresse depuis le réseau.
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ❌ non · ❔ non confirmé
+
 | Mécanisme | Disponible | Notes |
 |---|---|---|
-| Niveaux de protection du programme | Oui | Quatre niveaux, jusqu'à « aucun accès » |
-| Communication sécurisée par certificats | Oui | V2.9.2 au moins |
-| Refus de l'ancien mode S7 | Oui | Réglage « uniquement communication sécurisée » [S1] |
-| HTTPS | Oui | — |
-| Journal vers un serveur (Syslog) | Oui | Récentes versions [S3] |
-| Démarrage vérifié par le matériel | **Non** sur les références de CVE-2022-38773 | Voir § 7 |
-| Antivirus, pare-feu interne | Non | Pare-feu externe |
-| Filtrage d'adresses IP | Aucun n'est décrit pour la CPU dans les manuels lus [S3] [S23] | Pare-feu externe ou CP |
+| Niveaux de protection du programme | ✅ Oui | Quatre niveaux, jusqu'à « aucun accès » |
+| Communication sécurisée par certificats | ✅ Oui | V2.9.2 au moins |
+| Refus de l'ancien mode S7 | ✅ Oui | Réglage « uniquement communication sécurisée » [S1] |
+| HTTPS | ✅ Oui | — |
+| Journal vers un serveur (Syslog) | ✅ Oui | Récentes versions [S3] |
+| Démarrage vérifié par le matériel | ❌ **Non** sur les références de CVE-2022-38773 | Voir § 7 |
+| Antivirus, pare-feu interne | ❌ Non | Pare-feu externe |
+| Filtrage d'adresses IP | ❔ Aucun n'est décrit pour la CPU dans les manuels lus [S3] [S23] | Pare-feu externe ou CP |
 
 ## Risques et attaques
 ### 7. Vulnérabilités connues
@@ -263,16 +272,19 @@ nmap --script s7-info -p 102 <IP_CPU>
 | **2026** | AA26-231A : menace active sur les automates Siemens S7 [S15] | S7-1500 cité, « toutes CPU » |
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S16] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, si l'ancien mode ou un mot de passe faible restent |
-| *Program Upload* : **lire** le programme | T0845 | Idem |
-| *Exploitation of Remote Services* | T0866 | CVE-2020-15782 |
-| *Denial of Service* | T0814 | CVE-2023-46156, CVE-2023-28831 |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui, par l'ancien mode |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | PROFINET, ou clé commune : CVE-2022-38465 |
-| *Remote System Information Discovery* | T0888 | Oui : `s7-info`, web |
-| *Modify Firmware: Module Firmware* | T1693.002 | CVE-2022-38773, par accès physique |
+| *Program Download* : **écrire** le programme | T0843 | ⚠️ Oui, si l'ancien mode ou un mot de passe faible restent |
+| *Program Upload* : **lire** le programme | T0845 | ⚠️ Idem |
+| *Exploitation of Remote Services* | T0866 | ⚠️ CVE-2020-15782 |
+| *Denial of Service* | T0814 | ⚠️ CVE-2023-46156, CVE-2023-28831 |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui, par l'ancien mode |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ⚠️ PROFINET, ou clé commune : CVE-2022-38465 |
+| *Remote System Information Discovery* | T0888 | ❌ Oui : `s7-info`, web |
+| *Modify Firmware: Module Firmware* | T1693.002 | ⚠️ CVE-2022-38773, par accès physique |
 
 ### 9. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

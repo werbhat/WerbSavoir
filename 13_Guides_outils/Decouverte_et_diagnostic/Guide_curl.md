@@ -181,11 +181,14 @@ sha256sum -c outil.tar.gz.sha256 && tar xf outil.tar.gz
 L'empreinte prise sur le **même** serveur détecte une erreur de transfert, pas un serveur piraté : préférer une **signature** ([[Signature_de_code_et_horodatage]]).
 
 ### Trois façons de donner un secret
+
+**Légende** : ✅ non visible · ⚠️ un instant, ou selon les droits · ❌ visible, à éviter
+
 | Méthode | Visible dans l'historique | Visible des autres comptes | Avis |
 |---|---|---|---|
-| `-u alice:secret`, `-H 'Authorization: …'` | Oui | Un instant : curl masque `-u`, mais trop tard [S1] | À éviter |
-| `-u alice` | Non | Non | Usage manuel |
-| `--netrc-file`, `-K fichier` | Non | Non, si le fichier est en `chmod 600` | Scripts |
+| `-u alice:secret`, `-H 'Authorization: …'` | ❌ Oui | ⚠️ Un instant : curl masque `-u`, mais trop tard [S1] | ❌ À éviter |
+| `-u alice` | ✅ Non | ✅ Non | Usage manuel |
+| `--netrc-file`, `-K fichier` | ✅ Non | ⚠️ Non, si le fichier est en `chmod 600` | Scripts |
 
 ### Redirections et secrets : le piège
 | Secret | Suit une redirection vers un **autre hôte** ? |

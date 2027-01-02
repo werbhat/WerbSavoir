@@ -148,15 +148,18 @@ Un pas de programme occupe 12 octets [S3]. Les capacités « 128, 256 ou 512 Ko 
 
 ### 3. Interfaces réseau et ports
 #### 3.1 Ports
+
+**Légende** : 🔓 ouvert · 🔒 fermé · ✅ réglable · ❌ non réglable · ⚠️ selon la version ou le réglage · ❔ non confirmé · 🔴 critique · 🟠 élevé · 🟡 moyen
+
 | Port | Protocole | Service | État | Modifiable | Criticité |
 |---|---|---|---|---|---|
-| 44818 | TCP, UDP | EtherNet/IP (CIP) : programmation, supervision | **Ouvert** | Non | **Critique** |
-| 2222 | UDP | EtherNet/IP, données cycliques : numéro absent du manuel [S19] | À relever | Non | Élevée |
-| 502 | TCP | Modbus TCP [S5] | Configurable | Oui | Élevée si activé |
-| 80 | TCP | Serveur web : **aucun décrit** au manuel [S19] | À relever | — | Élevée |
-| 161 | UDP | SNMP : **aucun décrit** au manuel [S19] | À relever | — | Moyenne |
-| 20257 | TCP | Connected Components Workbench, d'après des notes : absent du manuel [S19] | À relever | Non | Élevée |
-| IPv6 | — | Pile IPv6, concernée par CVE-2025-13823 [S6] ; seulement sur les modèles **Lx0E**, micrologiciel 23.011 au moins [S19] | **Désactivée d'origine** [S19] | Oui | Élevée |
+| 44818 | TCP, UDP | EtherNet/IP (CIP) : programmation, supervision | 🔓 **Ouvert** | ❌ Non | 🔴 **Critique** |
+| 2222 | UDP | EtherNet/IP, données cycliques : numéro absent du manuel [S19] | ❔ À relever | ❌ Non | 🟠 Élevée |
+| 502 | TCP | Modbus TCP [S5] | ⚠️ Configurable | ✅ Oui | 🟠 Élevée si activé |
+| 80 | TCP | Serveur web : **aucun décrit** au manuel [S19] | ❔ À relever | — | 🟠 Élevée |
+| 161 | UDP | SNMP : **aucun décrit** au manuel [S19] | ❔ À relever | — | 🟡 Moyenne |
+| 20257 | TCP | Connected Components Workbench, d'après des notes : absent du manuel [S19] | ❔ À relever | ❌ Non | 🟠 Élevée |
+| IPv6 | — | Pile IPv6, concernée par CVE-2025-13823 [S6] ; seulement sur les modèles **Lx0E**, micrologiciel 23.011 au moins [S19] | 🔒 **Désactivée d'origine** [S19] | ✅ Oui | 🟠 Élevée |
 
 Les lignes « absent » ou « aucun décrit » viennent de notes de terrain que le manuel de Rockwell ne confirme pas : relever l'état réel de **votre** version.
 
@@ -168,16 +171,19 @@ nmap --script enip-info -p 44818 <IP_MICRO850>
 ```
 
 ### 4. Protocoles de communication
+
+**Légende** : ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Intégrité | Remarques |
 |---|---|---|---|---|---|
-| **EtherNet/IP (CIP)** | Programmation, supervision | Non | Non | Non | [[EtherNet_IP_et_CIP]] |
-| **Modbus TCP** | Supervision | Non | Non | Non | Activable : [[Modbus_securite]] |
-| **Modbus RTU** | Liaison série | Non | Non | Non | — |
-| **CIP série, DF1** | Liaison série | Non | Non | Non | Modes étendus sur LxxE [S3] |
+| **EtherNet/IP (CIP)** | Programmation, supervision | ❌ Non | ❌ Non | ❌ Non | [[EtherNet_IP_et_CIP]] |
+| **Modbus TCP** | Supervision | ❌ Non | ❌ Non | ❌ Non | Activable : [[Modbus_securite]] |
+| **Modbus RTU** | Liaison série | ❌ Non | ❌ Non | ❌ Non | — |
+| **CIP série, DF1** | Liaison série | ❌ Non | ❌ Non | ❌ Non | Modes étendus sur LxxE [S3] |
 | **HTTP** | Interface web citée par des notes, aucune décrite au manuel [S19] | — | — | — | — |
-| **SNMP v1** | Cité par des notes, aucun décrit au manuel [S19] | Non | Nom de communauté | Non | — |
-| **Programmation CCW** | Projet | Non | Facultative | Non | Mot de passe d'automate |
-| **USB** | Programmation locale | — | Non | — | Accès physique |
+| **SNMP v1** | Cité par des notes, aucun décrit au manuel [S19] | ❌ Non | ⚠️ Nom de communauté | ❌ Non | — |
+| **Programmation CCW** | Projet | ❌ Non | ⚠️ Facultative | ❌ Non | Mot de passe d'automate |
+| **USB** | Programmation locale | — | ❌ Non | — | Accès physique |
 
 ### 5. Services exposés
 #### 5.1 Interface web
@@ -197,17 +203,20 @@ nmap --script enip-info -p 44818 <IP_MICRO850>
 | **Écriture** | Possible si aucun mot de passe n'est posé |
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ❌ non · ❔ non confirmé
+
 | Mécanisme | Disponible | Actif d'origine | Notes |
 |---|---|---|---|
-| Mot de passe d'automate | Oui | Non | Posé dans CCW |
-| Protection de l'accès web | Sans objet : aucun serveur web décrit | Non | Voir 5.1 |
-| Désactivation du serveur web | Sans objet : aucun serveur web décrit | Non | — |
-| Désactivation d'IPv6 | Oui [S19] | **Oui** : IPv6 est coupé d'origine | Réduit CVE-2025-13823 |
-| Désactivation de Modbus TCP | Oui | — | Dans la configuration Ethernet |
-| HTTPS | Non | — | — |
-| CIP Security | Non : aucune mention au manuel [S19] | — | — |
-| Filtrage d'adresses IP | Non | — | Pare-feu externe |
-| Journalisation des accès | Non | — | Écoute du réseau |
+| Mot de passe d'automate | ✅ Oui | ❌ Non | Posé dans CCW |
+| Protection de l'accès web | Sans objet : aucun serveur web décrit | ❌ Non | Voir 5.1 |
+| Désactivation du serveur web | Sans objet : aucun serveur web décrit | ❌ Non | — |
+| Désactivation d'IPv6 | ✅ Oui [S19] | ✅ **Oui** : IPv6 est coupé d'origine | Réduit CVE-2025-13823 |
+| Désactivation de Modbus TCP | ✅ Oui | — | Dans la configuration Ethernet |
+| HTTPS | ❌ Non | — | — |
+| CIP Security | ❔ Non : aucune mention au manuel [S19] | — | — |
+| Filtrage d'adresses IP | ❌ Non | — | Pare-feu externe |
+| Journalisation des accès | ❌ Non | — | Écoute du réseau |
 
 ### 7. Reconnaître l'ancien et le nouveau matériel
 | | 2080-**LC50** | 2080-**L50E** |
@@ -259,17 +268,20 @@ La référence est imprimée sur la face et rendue par `enip-info`. Un inventair
 **Le décalage à retenir** : vingt mois entre la publication des failles du composant (décembre 2023) et l'avis du constructeur (août 2025). L'inventaire doit donc noter les **composants**, et pas seulement le produit.
 
 #### 9.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S15] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, sans mot de passe d'automate |
-| *Program Upload* : **lire** le programme | T0845 | Oui, sans mot de passe d'automate |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui : CIP, Modbus TCP |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Remote System Information Discovery* | T0888 | Oui : `enip-info` |
-| *Exploitation of Remote Services* | T0866 | Failles Azure RTOS |
-| *Denial of Service* | T0814 | CVE-2025-13823, CVE-2025-13824 |
-| *Loss of Availability* | T0826 | Oui |
-| *Loss of Control* | T0827 | Oui |
+| *Program Download* : **écrire** le programme | T0843 | ⚠️ Oui, sans mot de passe d'automate |
+| *Program Upload* : **lire** le programme | T0845 | ⚠️ Oui, sans mot de passe d'automate |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui : CIP, Modbus TCP |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Remote System Information Discovery* | T0888 | ❌ Oui : `enip-info` |
+| *Exploitation of Remote Services* | T0866 | ⚠️ Failles Azure RTOS |
+| *Denial of Service* | T0814 | ⚠️ CVE-2025-13823, CVE-2025-13824 |
+| *Loss of Availability* | T0826 | ❌ Oui |
+| *Loss of Control* | T0827 | ❌ Oui |
 
 ### 10. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

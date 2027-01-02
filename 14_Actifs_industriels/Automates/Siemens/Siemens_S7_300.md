@@ -216,13 +216,16 @@ Valeurs du manuel de 03/2011 [S3]. La mémoire de travail est **commune** au pro
 
 ### 3. Interfaces réseau et ports
 #### 3.1 Ports d'une CPU PN/DP
+
+**Légende** : 🔓 ouvert · 🔒 fermé · ✅ réglable · ❌ non réglable · ⚠️ selon la version ou le réglage · 🔴 critique · 🟠 élevé · 🟡 moyen
+
 | Port | Protocole | Service | État | Modifiable | Criticité |
 |---|---|---|---|---|---|
-| 80 | TCP | Serveur web, HTTP | **Fermé** tant que le serveur web n'est pas activé dans HW Config [S3] | Oui | Élevée |
-| 443 | TCP | Serveur web, HTTPS | Idem ; option « accès par HTTPS seulement » [S3] | Oui | Moyenne |
-| 102 | TCP | S7comm (ISO-TSAP) | **Ouvert** | Non | **Critique** |
-| 161 | UDP | SNMP V1, à partir du micrologiciel 2.2 [S3] | Disponible dès cette version ; aucun réglage pour le fermer n'est décrit [S3] : le considérer ouvert | Selon version | Moyenne |
-| 34962 à 34964 | UDP | PROFINET | 34964 sert à établir les relations ; les échanges cycliques passent directement en Ethernet | Non | Élevée |
+| 80 | TCP | Serveur web, HTTP | 🔒 **Fermé** tant que le serveur web n'est pas activé dans HW Config [S3] | ✅ Oui | 🟠 Élevée |
+| 443 | TCP | Serveur web, HTTPS | Idem ; option « accès par HTTPS seulement » [S3] | ✅ Oui | 🟡 Moyenne |
+| 102 | TCP | S7comm (ISO-TSAP) | 🔓 **Ouvert** | ❌ Non | 🔴 **Critique** |
+| 161 | UDP | SNMP V1, à partir du micrologiciel 2.2 [S3] | ⚠️ Disponible dès cette version ; aucun réglage pour le fermer n'est décrit [S3] : le considérer ouvert | ⚠️ Selon version | 🟡 Moyenne |
+| 34962 à 34964 | UDP | PROFINET | 34964 sert à établir les relations ; les échanges cycliques passent directement en Ethernet | ❌ Non | 🟠 Élevée |
 
 Une CPU **sans** interface PN (315-2 DP par exemple) n'expose **aucun port TCP/IP**. On la joint par MPI ou PROFIBUS : il faut un accès physique ou un convertisseur MPI/Ethernet. Attention, un module de communication **CP 343-1** ajouté au rack ramène tous les risques du réseau.
 
@@ -246,15 +249,18 @@ PORT    STATE SERVICE  VERSION
 Un scan peut gêner un vieil automate. Commencer par l'écoute passive : [[Panorama_des_actifs_industriels]].
 
 ### 4. Protocoles de communication
+
+**Légende** : ✅ présent · ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Intégrité | Remarques |
 |---|---|---|---|---|---|
-| **S7comm** | CPU ↔ STEP 7, TIA Portal, IHM | Non | Classes de protection 1 à 3, **faibles** [S1] | Non | Propriétaire, mais entièrement analysé : bibliothèques publiques |
-| **PROFINET** | Entrées et sorties distribuées | Non | Non | Non | Ethernet standard : [[PROFINET_securite]] |
-| **PROFIBUS DP** | Bus de terrain | Non | Non | Non | RS-485 : [[PROFIBUS]] |
-| **MPI** | Programmation locale | Non | Non | Non | Propriétaire |
-| **HTTP** | Pages web | Non | Liste d'utilisateurs | Non | À éviter |
-| **HTTPS** | Pages web | Oui | Liste d'utilisateurs | Oui | Disponible sur les CPU PN récentes [S3]  ; ni versions de TLS ni algorithmes ne sont indiqués [S3] : les relever sur l'appareil |
-| **SNMP V1** | Supervision réseau | Non | Nom de communauté | Non | Communauté d'usine à changer ou retirer [S6] |
+| **S7comm** | CPU ↔ STEP 7, TIA Portal, IHM | ❌ Non | ⚠️ Classes de protection 1 à 3, **faibles** [S1] | ❌ Non | Propriétaire, mais entièrement analysé : bibliothèques publiques |
+| **PROFINET** | Entrées et sorties distribuées | ❌ Non | ❌ Non | ❌ Non | Ethernet standard : [[PROFINET_securite]] |
+| **PROFIBUS DP** | Bus de terrain | ❌ Non | ❌ Non | ❌ Non | RS-485 : [[PROFIBUS]] |
+| **MPI** | Programmation locale | ❌ Non | ❌ Non | ❌ Non | Propriétaire |
+| **HTTP** | Pages web | ❌ Non | ⚠️ Liste d'utilisateurs | ❌ Non | À éviter |
+| **HTTPS** | Pages web | ✅ Oui | ✅ Liste d'utilisateurs | ✅ Oui | Disponible sur les CPU PN récentes [S3]  ; ni versions de TLS ni algorithmes ne sont indiqués [S3] : les relever sur l'appareil |
+| **SNMP V1** | Supervision réseau | ❌ Non | ⚠️ Nom de communauté | ❌ Non | Communauté d'usine à changer ou retirer [S6] |
 
 **Point critique** : S7comm n'a **aucun chiffrement**. Le mot de passe est transmis d'une façon insuffisamment protégée, donc récupérable par qui écoute le réseau [S1].
 
@@ -288,31 +294,40 @@ Même en classe 3, l'affichage d'état, la conduite et la communication S7 (IHM,
 
 ### 6. Mécanismes de sécurité natifs
 #### 6.1 Authentification et contrôle d'accès
+
+**Légende** : ✅ oui · ❌ non · ❔ non confirmé
+
 | Mécanisme | Disponible | Actif d'origine | Notes |
 |---|---|---|---|
-| Mot de passe de la CPU | Oui | Non | 3 classes ; mot de passe récupérable par écoute [S1] |
-| Protection de blocs (*S7-Block Privacy*) | Oui, CPU récentes [S3] | Non | Cache le contenu d'un bloc, n'empêche pas de le remplacer |
-| Rôles d'utilisateurs | Non, sauf serveur web | — | Aucun rôle pour la programmation |
-| Blocage après échecs | Non trouvé dans le manuel | — | À compenser par la surveillance |
-| Certificats pour la programmation | Non | — | — |
-| Commutateur RUN, STOP, MRES | Oui | — | Protège du démarrage et de l'effacement non voulus, **pas** du chargement réseau |
+| Mot de passe de la CPU | ✅ Oui | ❌ Non | 3 classes ; mot de passe récupérable par écoute [S1] |
+| Protection de blocs (*S7-Block Privacy*) | ✅ Oui, CPU récentes [S3] | ❌ Non | Cache le contenu d'un bloc, n'empêche pas de le remplacer |
+| Rôles d'utilisateurs | ❌ Non, sauf serveur web | — | Aucun rôle pour la programmation |
+| Blocage après échecs | ❔ Non trouvé dans le manuel | — | À compenser par la surveillance |
+| Certificats pour la programmation | ❌ Non | — | — |
+| Commutateur RUN, STOP, MRES | ✅ Oui | — | Protège du démarrage et de l'effacement non voulus, **pas** du chargement réseau |
 | Clé de mode (RUN-P, RUN, STOP) | Anciens modèles | — | Sur **RUN**, clé retirée : modification refusée ; **RUN-P l'autorise** |
 
 #### 6.2 Chiffrement
+
+**Légende** : ⚠️ en partie ou sous condition · ❌ non · ❔ non confirmé
+
 | Élément | Protégé | Notes |
 |---|---|---|
-| Réseau, S7comm | Non | En clair |
-| Web | Oui si HTTPS imposé | HTTP reste possible sinon |
-| Programme sur la MMC | Non | Lisible par qui retire la carte |
-| Micrologiciel | Aucune signature décrite au manuel [S3] | Le télécharger seulement chez Siemens, contrôler l'empreinte |
+| Réseau, S7comm | ❌ Non | En clair |
+| Web | ⚠️ Oui si HTTPS imposé | HTTP reste possible sinon |
+| Programme sur la MMC | ❌ Non | Lisible par qui retire la carte |
+| Micrologiciel | ❔ Aucune signature décrite au manuel [S3] | Le télécharger seulement chez Siemens, contrôler l'empreinte |
 
 #### 6.3 Journalisation
+
+**Légende** : ✅ oui · ⚠️ selon la version, le modèle ou une option · ❌ non
+
 | Fonction | Disponible | Notes |
 |---|---|---|
-| Journal des connexions | Limité | Tampon de diagnostic de petite taille |
-| Journal des modifications du programme | Non | À remplacer par la comparaison régulière |
-| Envoi Syslog | Non | Relever le tampon par la supervision, ou surveiller le réseau |
-| Horodatage | Oui | Horloge à régler ; NTP selon CPU |
+| Journal des connexions | ⚠️ Limité | Tampon de diagnostic de petite taille |
+| Journal des modifications du programme | ❌ Non | À remplacer par la comparaison régulière |
+| Envoi Syslog | ❌ Non | Relever le tampon par la supervision, ou surveiller le réseau |
+| Horodatage | ✅ Oui | Horloge à régler ; NTP selon CPU |
 
 ### Préparer le remplacement
 | Question | Pourquoi |
@@ -371,14 +386,17 @@ Avis équivalents de la CISA : CVE-2016-9158 et 9159 [S14], CVE-2020-15791 [S15]
 La leçon tient toujours : **ne pas croire l'écran**. Comparer le programme depuis une station saine et garder une mesure physique indépendante.
 
 #### 8.2 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable
+
 | Technique [S21] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui |
-| *Program Upload* : **lire** le programme | T0845 | Oui |
-| *Modify Controller Tasking* | T0821 | Oui, OB1 et OB35 par Stuxnet |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui, par S7comm |
-| *Change Operating Mode* | T0858 | Oui, arrêt à distance |
-| *Network Sniffing* | T0842 | Oui |
+| *Program Download* : **écrire** le programme | T0843 | ❌ Oui |
+| *Program Upload* : **lire** le programme | T0845 | ❌ Oui |
+| *Modify Controller Tasking* | T0821 | ❌ Oui, OB1 et OB35 par Stuxnet |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui, par S7comm |
+| *Change Operating Mode* | T0858 | ❌ Oui, arrêt à distance |
+| *Network Sniffing* | T0842 | ❌ Oui |
 
 ### 9. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

@@ -199,11 +199,14 @@ Deux garanties distinctes [S2] :
 #### Les interfaces de Linux
 
 D'après les pages de manuel du noyau [S6] [S10] :
+
+**Légende** : ✅ oui · ❌ non
+
 | Interface | Attend que le générateur soit prêt ? | Usage |
 |---|---|---|
-| `getrandom()` | Oui, au tout début du démarrage seulement | Le choix par défaut pour un programme |
-| `/dev/urandom` | Non : peut répondre trop tôt au démarrage | Scripts, une fois le système démarré |
-| `/dev/random` | Oui depuis Linux 5.6, au démarrage seulement | Anciennes applications |
+| `getrandom()` | ✅ Oui, au tout début du démarrage seulement | Le choix par défaut pour un programme |
+| `/dev/urandom` | ❌ Non : peut répondre trop tôt au démarrage | Scripts, une fois le système démarré |
+| `/dev/random` | ✅ Oui depuis Linux 5.6, au démarrage seulement | Anciennes applications |
 
 Le noyau alimente un CSPRNG avec l'entropie des pilotes et d'autres sources de bruit [S10]. **Une fois initialisé, il ne « s'épuise » pas** : lire beaucoup d'octets n'affaiblit pas les suivants.
 

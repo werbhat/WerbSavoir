@@ -138,13 +138,16 @@ S7-200 SMART et S7-200 **classique** n'ont ni le même logiciel, ni les mêmes p
 
 ### 3. Interfaces réseau et ports
 #### 3.1 Ports
+
+**Légende** : 🔓 ouvert · ✅ réglable · ❌ non réglable · ⚠️ selon la version ou le réglage · 🔴 critique · 🟠 élevé · 🟡 moyen
+
 | Port | Protocole | Service | État | Modifiable | Criticité |
 |---|---|---|---|---|---|
-| 102 | TCP | S7 et ISO-on-TCP [S3] | **Ouvert** | Non | **Critique** |
-| 502 | TCP | Modbus TCP, par **bibliothèque** ajoutée au programme [S3] | Si programmé | Oui | Élevée |
-| 80, 443 | TCP | Serveur web, HTTPS : ports **réservés** par l'automate [S3] | V2.5 : aucune page web décrite [S3]. Versions suivantes : « À VÉRIFIER » | — | Élevée |
-| 161 | UDP | SNMP : port réservé [S3] | V2.5 : aucun agent ni réglage décrit [S3] ; contrôler par un balayage | — | Moyenne |
-| 34962 à 34964 | UDP | PROFINET : ports réservés [S3] | Si utilisé | — | Moyenne |
+| 102 | TCP | S7 et ISO-on-TCP [S3] | 🔓 **Ouvert** | ❌ Non | 🔴 **Critique** |
+| 502 | TCP | Modbus TCP, par **bibliothèque** ajoutée au programme [S3] | ⚠️ Si programmé | ✅ Oui | 🟠 Élevée |
+| 80, 443 | TCP | Serveur web, HTTPS : ports **réservés** par l'automate [S3] | V2.5 : aucune page web décrite [S3]. Versions suivantes : « À VÉRIFIER » | — | 🟠 Élevée |
+| 161 | UDP | SNMP : port réservé [S3] | V2.5 : aucun agent ni réglage décrit [S3] ; contrôler par un balayage | — | 🟡 Moyenne |
+| 34962 à 34964 | UDP | PROFINET : ports réservés [S3] | ⚠️ Si utilisé | — | 🟡 Moyenne |
 | 20547 | TCP | « Protocole Micro/WIN SMART » selon des notes : « À VÉRIFIER », absent du manuel | — | — | — |
 
 #### 3.2 Commandes de reconnaissance
@@ -156,15 +159,18 @@ nmap --script s7-info -p 102 <IP_S7200SMART>
 Attention : un seul paquet malformé suffit à couper l'appareil. **Aucun** scan agressif, et jamais en marche.
 
 ### 4. Protocoles de communication
+
+**Légende** : ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent · ❔ non confirmé
+
 | Protocole | Usage | Chiffrement | Authentification | Intégrité | Remarques |
 |---|---|---|---|---|---|
-| **PPI** | RS-485, IHM | Non | Mot de passe facultatif | Non | — |
-| **S7** | Programmation, IHM, automates | Non | Mot de passe facultatif | Non | [[S7comm_securite]] |
-| **Modbus TCP** | Supervision | Non | Non | Non | [[Modbus_securite]] |
-| **Modbus RTU** | RS-485, par bibliothèque | Non | Non | Non | — |
-| **HTTP** | Pages web | Non | Aucune page décrite en V2.5 [S3] | Non | — |
-| **PROFINET** | Entrées et sorties, versions récentes | Non | Non | Non | [[PROFINET_securite]] |
-| **Freeport** | Protocole libre du programme | Selon le programme | Selon le programme | Selon le programme | À recenser |
+| **PPI** | RS-485, IHM | ❌ Non | ⚠️ Mot de passe facultatif | ❌ Non | — |
+| **S7** | Programmation, IHM, automates | ❌ Non | ⚠️ Mot de passe facultatif | ❌ Non | [[S7comm_securite]] |
+| **Modbus TCP** | Supervision | ❌ Non | ❌ Non | ❌ Non | [[Modbus_securite]] |
+| **Modbus RTU** | RS-485, par bibliothèque | ❌ Non | ❌ Non | ❌ Non | — |
+| **HTTP** | Pages web | ❌ Non | ❔ Aucune page décrite en V2.5 [S3] | ❌ Non | — |
+| **PROFINET** | Entrées et sorties, versions récentes | ❌ Non | ❌ Non | ❌ Non | [[PROFINET_securite]] |
+| **Freeport** | Protocole libre du programme | ⚠️ Selon le programme | ⚠️ Selon le programme | ⚠️ Selon le programme | À recenser |
 
 ### 5. Services exposés
 #### 5.1 Interface web
@@ -175,12 +181,15 @@ Attention : un seul paquet malformé suffit à couper l'appareil. **Aucun** scan
 | **Authentification** | Sans objet en V2.5 |
 
 #### 5.2 Accès par le logiciel : quatre niveaux
+
+**Légende** : 🔓 libre · 🔑 mot de passe demandé · ⛔ impossible
+
 | Fonction [S3] | Niveau 1 (**d'origine**) | Niveau 2, lecture | Niveau 3, minimal | Niveau 4 |
 |---|---|---|---|---|
-| Lire et écrire les données | Oui | Oui | Oui | Oui |
-| Démarrer, arrêter | Oui | Mot de passe | Mot de passe | Mot de passe |
-| **Lire** le programme | Oui | Oui | Mot de passe | **Jamais** |
-| **Écrire** le programme | Oui | Mot de passe | Mot de passe | Mot de passe ; jamais le bloc système |
+| Lire et écrire les données | 🔓 Oui | 🔓 Oui | 🔓 Oui | 🔓 Oui |
+| Démarrer, arrêter | 🔓 Oui | 🔑 Mot de passe | 🔑 Mot de passe | 🔑 Mot de passe |
+| **Lire** le programme | 🔓 Oui | 🔓 Oui | 🔑 Mot de passe | ⛔ **Jamais** |
+| **Écrire** le programme | 🔓 Oui | 🔑 Mot de passe | 🔑 Mot de passe | 🔑 Mot de passe ; jamais le bloc système |
 
 À retenir :
 - Même au niveau 4, **les données restent modifiables sans mot de passe** : consignes et commandes passent.
@@ -189,14 +198,17 @@ Attention : un seul paquet malformé suffit à couper l'appareil. **Aucun** scan
 - Mot de passe perdu : il faut **effacer** l'automate, donc avoir le projet.
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ❌ non · ❔ non confirmé
+
 | Mécanisme | Disponible | Notes |
 |---|---|---|
-| Mot de passe à 4 niveaux | Oui | Non actif d'origine ; ne protège pas les données |
-| Mot de passe de projet et de blocs | Oui | Renforcé à partir de Micro/WIN SMART V2.3 [S3] |
-| Chiffrement des échanges | Non | — |
-| HTTPS | Aucun usage décrit en V2.5 [S3] | — |
-| Filtrage d'adresses IP | Aucun décrit [S3] | Pare-feu externe |
-| Journalisation des accès | Non | Écoute du réseau |
+| Mot de passe à 4 niveaux | ✅ Oui | Non actif d'origine ; ne protège pas les données |
+| Mot de passe de projet et de blocs | ✅ Oui | Renforcé à partir de Micro/WIN SMART V2.3 [S3] |
+| Chiffrement des échanges | ❌ Non | — |
+| HTTPS | ❔ Aucun usage décrit en V2.5 [S3] | — |
+| Filtrage d'adresses IP | ❔ Aucun décrit [S3] | Pare-feu externe |
+| Journalisation des accès | ❌ Non | Écoute du réseau |
 | Micrologiciel authentifié | Mise à jour par carte microSDHC ; aucune signature décrite [S3] | Protéger l'accès physique |
 
 ## Risques et attaques
@@ -228,16 +240,19 @@ L'identifiant « CVE-2022-XXXXX (SSA-481506) », lu dans des notes, est en fait 
 | **2026** | AA26-231A : menace active sur les automates Siemens S7 [S7] | Protocole S7 sur 102, sans protection forte |
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S8] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, selon le niveau |
-| *Program Upload* : **lire** le programme | T0845 | Oui, sauf niveau 4 |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui : données modifiables à tous les niveaux |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Denial of Service* | T0814 | **Un seul paquet** : CVE-2024-43647 |
-| *Loss of Availability* | T0826 | Jusqu'à débranchement du câble |
-| *Loss of Control* | T0827 | Oui |
-| *Remote System Information Discovery* | T0888 | Oui : `s7-info` |
+| *Program Download* : **écrire** le programme | T0843 | ⚠️ Oui, selon le niveau |
+| *Program Upload* : **lire** le programme | T0845 | ⚠️ Oui, sauf niveau 4 |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui : données modifiables à tous les niveaux |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Denial of Service* | T0814 | ❌ **Un seul paquet** : CVE-2024-43647 |
+| *Loss of Availability* | T0826 | ⚠️ Jusqu'à débranchement du câble |
+| *Loss of Control* | T0827 | ❌ Oui |
+| *Remote System Information Discovery* | T0888 | ❌ Oui : `s7-info` |
 
 ### 9. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

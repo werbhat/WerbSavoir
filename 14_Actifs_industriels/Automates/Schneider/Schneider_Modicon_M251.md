@@ -169,20 +169,23 @@ Des notes donnent des mémoires de programme de 100 à 512 Ko pour ces automates
 
 ### 3. Interfaces réseau et ports
 #### 3.1 Tableau des ports
+
+**Légende** : 🔴 critique · 🟡 moyen · 🟢 faible
+
 | Port | Protocole | Service | Par défaut | Criticité |
 |---|---|---|---|---|
-| **1740** | UDP | Programmation [S5] | **Actif** | **Critique** |
-| **1105, 11740** | TCP | Programmation, dont *Fast TCP* | **Actif** | **Critique** |
-| **502** | TCP | Modbus | Inactif | **Critique** s'il est ouvert |
-| 21 | TCP | **FTP sur TLS** dans les versions récentes | **Actif** | Moyenne |
-| 80, 443 | TCP | Web : 80 **renvoie** vers 443 | **Actif** | Moyenne |
-| 8080, 8089 | TCP | WebVisualisation | Inactif | Moyenne |
-| 4840 | TCP | OPC UA | Inactif, à configurer | Moyenne |
-| 27126, 27127 | UDP | Découverte | **Actif** | Faible |
-| 161, 162 | UDP | SNMP | Inactif | Moyenne |
-| 44818, 2222 | TCP, UDP | EtherNet/IP | Si configuré | Moyenne |
-| 1202 | UDP | Variables réseau (NVL) | Si configuré | Moyenne |
-| 69 | UDP | TFTP, remplacement d'équipement (FDR) | Si configuré | Moyenne |
+| **1740** | UDP | Programmation [S5] | **Actif** | 🔴 **Critique** |
+| **1105, 11740** | TCP | Programmation, dont *Fast TCP* | **Actif** | 🔴 **Critique** |
+| **502** | TCP | Modbus | Inactif | 🔴 **Critique** s'il est ouvert |
+| 21 | TCP | **FTP sur TLS** dans les versions récentes | **Actif** | 🟡 Moyenne |
+| 80, 443 | TCP | Web : 80 **renvoie** vers 443 | **Actif** | 🟡 Moyenne |
+| 8080, 8089 | TCP | WebVisualisation | Inactif | 🟡 Moyenne |
+| 4840 | TCP | OPC UA | Inactif, à configurer | 🟡 Moyenne |
+| 27126, 27127 | UDP | Découverte | **Actif** | 🟢 Faible |
+| 161, 162 | UDP | SNMP | Inactif | 🟡 Moyenne |
+| 44818, 2222 | TCP, UDP | EtherNet/IP | Si configuré | 🟡 Moyenne |
+| 1202 | UDP | Variables réseau (NVL) | Si configuré | 🟡 Moyenne |
+| 69 | UDP | TFTP, remplacement d'équipement (FDR) | Si configuré | 🟡 Moyenne |
 
 Deux erreurs fréquentes dans les notes :
 - **TCP 20547** comme port de programmation : absent du guide lu. Une règle écrite pour ce port ne protège rien.
@@ -196,17 +199,20 @@ nmap --script modbus-discover -p 502 <IP_AUTOMATE>
 ```
 
 ### 4. Protocoles de communication
+
+**Légende** : ✅ présent · ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Remarques |
 |---|---|---|---|---|
-| **Modbus TCP** | Supervision | Non | Non | Risque principal |
-| **Modbus TCP sécurisé** | Échanges par bibliothèque | TLS 1.2 | Certificats | Cité par le guide de 10/2026 [S5] ; 10 sessions TLS au plus |
-| **Machine Expert** | Programmation | Possible dans les versions récentes | Droits d'utilisateur | À activer |
-| **EtherNet/IP** | Autres automates | Non | Non | — |
-| **OPC UA** | Supervision | TLS | Certificats | À configurer en *Sign & Encrypt* |
-| **FTP sur TLS** | Fichiers | TLS | Oui | FTP simple refusé tant qu'on ne modifie pas le réglage 1106 [S5] |
-| **HTTPS** | Web | TLS | Oui | — |
-| **CANopen** | Bus de terrain | Non | Non | Accès physique requis |
-| **Modbus RTU** | Série | Non | Non | — |
+| **Modbus TCP** | Supervision | ❌ Non | ❌ Non | Risque principal |
+| **Modbus TCP sécurisé** | Échanges par bibliothèque | ✅ TLS 1.2 | ✅ Certificats | Cité par le guide de 10/2026 [S5] ; 10 sessions TLS au plus |
+| **Machine Expert** | Programmation | ⚠️ Possible dans les versions récentes | ✅ Droits d'utilisateur | À activer |
+| **EtherNet/IP** | Autres automates | ❌ Non | ❌ Non | — |
+| **OPC UA** | Supervision | ✅ TLS | ✅ Certificats | À configurer en *Sign & Encrypt* |
+| **FTP sur TLS** | Fichiers | ✅ TLS | ✅ Oui | FTP simple refusé tant qu'on ne modifie pas le réglage 1106 [S5] |
+| **HTTPS** | Web | ✅ TLS | ✅ Oui | — |
+| **CANopen** | Bus de terrain | ❌ Non | ❌ Non | Accès physique requis |
+| **Modbus RTU** | Série | ❌ Non | ❌ Non | — |
 | **MQTT** | — | — | — | Pas de service intégré décrit dans le guide [S5] ; la bibliothèque **MqttHandling** est compatible avec les M241, M251 et M262 [S23] |
 
 ### 5. Services exposés
@@ -226,16 +232,19 @@ Chiffré par défaut dans les versions récentes [S5]. Un ancien client oblige p
 Des notes rattachent les débordements FTP CVE-2020-7562 à 7564 à « la même architecture de risque » : ces failles visent M340, Quantum et Premium [S8], pas cet automate.
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ⚠️ selon la version, le modèle ou une option
+
 | Mécanisme | Disponible | Par défaut | Notes |
 |---|---|---|---|
-| Droits d'utilisateur | **Oui** | Compte créé au premier accès | Ne pas les désactiver |
-| **Pare-feu intégré** | **Oui** | Règles à écrire | Fichier `/usr/Cfg/FirewallDefault.cmd` ; par interface, adresse, port |
-| Désactivation des services | **Oui** | — | Paramètres de sécurité de l'interface Ethernet |
-| HTTPS | **Oui** | Actif | TLS 1.2 |
-| OPC UA sécurisé | **Oui** | À configurer | — |
-| Programme **signé et chiffré** | **Oui** [S5] | À configurer | Par certificats |
+| Droits d'utilisateur | ✅ **Oui** | Compte créé au premier accès | Ne pas les désactiver |
+| **Pare-feu intégré** | ✅ **Oui** | Règles à écrire | Fichier `/usr/Cfg/FirewallDefault.cmd` ; par interface, adresse, port |
+| Désactivation des services | ✅ **Oui** | — | Paramètres de sécurité de l'interface Ethernet |
+| HTTPS | ✅ **Oui** | Actif | TLS 1.2 |
+| OPC UA sécurisé | ✅ **Oui** | À configurer | — |
+| Programme **signé et chiffré** | ✅ **Oui** [S5] | À configurer | Par certificats |
 | Passage d'un réseau à l'autre (*IP Forwarding*) | Réglable | **Inactif** | Le laisser inactif |
-| Journal | Limité | — | Journal du pare-feu et du réseau en complément |
+| Journal | ⚠️ Limité | — | Journal du pare-feu et du réseau en complément |
 
 Des notes disent « filtrage : non natif, pare-feu externe » : c'est **faux** pour cette gamme.
 
@@ -293,16 +302,19 @@ Comme cet automate contient un moteur **CODESYS**, suivre aussi les avis CODESYS
 **INCONTROLLER** : une boîte à outils découverte **avant** usage. Son module pour Schneider cherche les automates, essaie des mots de passe, lit et charge des fichiers, coupe la connexion et peut bloquer l'automate [S15]. Récit complet : [[Attaque_INCONTROLLER_PIPEDREAM]].
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S16] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, si les droits d'utilisateur sont désactivés |
-| *Program Upload* : **lire** le programme | T0845 | Oui, idem |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui, si Modbus est ouvert |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Denial of Service* | T0814 | CVE-2024-11737 |
-| *Exploitation of Remote Services* | T0866 | CVE-2024-11737 |
-| *Remote System Information Discovery* | T0888 | Oui |
-| *Loss of Control* | T0827 | Oui |
+| *Program Download* : **écrire** le programme | T0843 | ⚠️ Oui, si les droits d'utilisateur sont désactivés |
+| *Program Upload* : **lire** le programme | T0845 | ❌ Oui, idem |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ⚠️ Oui, si Modbus est ouvert |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Denial of Service* | T0814 | ⚠️ CVE-2024-11737 |
+| *Exploitation of Remote Services* | T0866 | ⚠️ CVE-2024-11737 |
+| *Remote System Information Discovery* | T0888 | ❌ Oui |
+| *Loss of Control* | T0827 | ❌ Oui |
 
 ### 9. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

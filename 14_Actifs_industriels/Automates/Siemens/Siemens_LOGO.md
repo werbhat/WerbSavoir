@@ -167,16 +167,19 @@ La carte micro SD contient une copie du programme : l'armoire doit fermer à cl�
 
 ### 3. Interfaces réseau et ports
 #### 3.1 Ports
+
+**Légende** : 🔒 fermé · ✅ réglable · ⚠️ selon la version ou le réglage · ❔ non confirmé · 🔴 critique · 🟠 élevé · 🟡 moyen
+
 | Port | Protocole | Service | État | Modifiable | Criticité |
 |---|---|---|---|---|---|
-| **10005** | TCP | Ancien protocole de Soft Comfort | **Ouvert avant V8.3** [S3] | Non avant V8.3 | **Critique** |
-| **135** | TCP | Accès à la configuration et aux projets | **Ouvert** ; peut être fermé **à partir de V8.3** [S4] | V8.3 et plus | **Critique** |
-| 102 | TCP | S7, échanges avec automates et IHM | Ouvert en mode esclave [S2] | Selon le mode | **Critique** |
-| 502 à 510 | TCP | Modbus TCP | Ouverts en mode esclave [S2] | Selon le mode | Élevée |
-| **80** | TCP | Serveur web HTTP [S2] ; le 8080 lu dans des notes n'est pas au manuel | **Fermé** tant que l'accès web n'est pas activé | Oui | Élevée |
-| **443** | TCP | Serveur web HTTPS [S2] | Idem | Oui | Moyenne |
-| **8443** | TCP | **LOGO!Soft Comfort** et **LOGO! Web Editor**, en HTTPS, à partir de V8.3 ; ce n'est pas le serveur web [S2] | À relever | — | Élevée |
-| 161 | UDP | SNMP : absent du manuel et de son tableau des ports [S2] | À contrôler par un balayage | — | Moyenne |
+| **10005** | TCP | Ancien protocole de Soft Comfort | ⚠️ **Ouvert avant V8.3** [S3] | ⚠️ Non avant V8.3 | 🔴 **Critique** |
+| **135** | TCP | Accès à la configuration et aux projets | ⚠️ **Ouvert** ; peut être fermé **à partir de V8.3** [S4] | ⚠️ V8.3 et plus | 🔴 **Critique** |
+| 102 | TCP | S7, échanges avec automates et IHM | ⚠️ Ouvert en mode esclave [S2] | ⚠️ Selon le mode | 🔴 **Critique** |
+| 502 à 510 | TCP | Modbus TCP | ⚠️ Ouverts en mode esclave [S2] | ⚠️ Selon le mode | 🟠 Élevée |
+| **80** | TCP | Serveur web HTTP [S2] ; le 8080 lu dans des notes n'est pas au manuel | 🔒 **Fermé** tant que l'accès web n'est pas activé | ✅ Oui | 🟠 Élevée |
+| **443** | TCP | Serveur web HTTPS [S2] | Idem | ✅ Oui | 🟡 Moyenne |
+| **8443** | TCP | **LOGO!Soft Comfort** et **LOGO! Web Editor**, en HTTPS, à partir de V8.3 ; ce n'est pas le serveur web [S2] | ❔ À relever | — | 🟠 Élevée |
+| 161 | UDP | SNMP : absent du manuel et de son tableau des ports [S2] | ❔ À contrôler par un balayage | — | 🟡 Moyenne |
 
 **Mode esclave** : le choisir ouvre 102 et 502 à 510, que le manuel appelle lui-même « non sécurisés » [S2].
 
@@ -188,17 +191,20 @@ nmap -sT -p 80,102,135,443,502-510,8080,8443,10005 <IP_LOGO>
 ```
 
 ### 4. Protocoles de communication
+
+**Légende** : ✅ présent · ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Intégrité |
 |---|---|---|---|---|
-| **Soft Comfort, port 10005** (avant V8.3) | Programmation | Clé **inscrite en dur** : CVE-2019-10920 | **Contournable** | Non |
-| **Soft Comfort** (V8.3 et plus) | Programmation | Oui, communication sécurisée [S2] | Mot de passe | Oui |
-| **S7** | Automates, IHM Siemens | Non | Non | Non |
-| **Modbus TCP** | Supervision | Non | Non | Non |
+| **Soft Comfort, port 10005** (avant V8.3) | Programmation | ❌ Clé **inscrite en dur** : CVE-2019-10920 | ❌ **Contournable** | ❌ Non |
+| **Soft Comfort** (V8.3 et plus) | Programmation | ✅ Oui, communication sécurisée [S2] | ⚠️ Mot de passe | ✅ Oui |
+| **S7** | Automates, IHM Siemens | ❌ Non | ❌ Non | ❌ Non |
+| **Modbus TCP** | Supervision | ❌ Non | ❌ Non | ❌ Non |
 | **EtherNet/IP** | Cité par des notes, mais **absent du manuel** [S2] : à écarter | — | — | — |
-| **HTTP** | Pages web | Non | Mot de passe | Non |
-| **HTTPS** | Pages web, **recommandé** par le manuel [S2] | TLS | Mot de passe | Oui |
-| **MQTT sur TLS** | Liaison AWS [S2] | TLS | Certificats | Oui |
-| **NTP** | Heure | Non | Non | Non |
+| **HTTP** | Pages web | ❌ Non | ⚠️ Mot de passe | ❌ Non |
+| **HTTPS** | Pages web, **recommandé** par le manuel [S2] | ✅ TLS | ⚠️ Mot de passe | ✅ Oui |
+| **MQTT sur TLS** | Liaison AWS [S2] | ✅ TLS | ✅ Certificats | ✅ Oui |
+| **NTP** | Heure | ❌ Non | ❌ Non | ❌ Non |
 
 ### 5. Services exposés
 #### 5.1 Interface web
@@ -232,18 +238,21 @@ Pour repasser administrateur : mot de passe **`LOGO`** d'origine, sur l'appareil
 L'appareil sait parler à AWS. Siemens recommande alors un **pare-feu séparé** devant le LOGO! [S2].
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ⚠️ selon la version, ou à régler · ❌ non · ❔ non confirmé
+
 | Mécanisme | Disponible | Actif d'origine |
 |---|---|---|
-| Mot de passe du programme | Oui | Non |
-| Mot de passe du web | Oui | `LOGO`, à changer |
-| Niveau opérateur sur l'écran | Oui | Non |
-| HTTPS | Oui (V8.3 et plus) | À choisir |
-| Fermeture du port 135 | Oui (V8.3 et plus) | Non |
-| Micrologiciel authentifié | À partir de V8.3 : CVE-2022-36360 corrigée [S5] | Oui |
-| Filtrage d'adresses IP | Aucun réglage décrit ; Siemens recommande une **liste blanche** pour protéger les échanges [S2] | À faire sur le pare-feu |
-| Blocage après échecs | Aucun décrit : sur l'écran, un mot de passe faux affiche un message, sans délai mentionné [S2] | — |
-| Certificats | Oui, pour HTTPS et AWS | Partiel |
-| Journal des accès | Aucun décrit : le journal de données enregistre des valeurs du programme, pas les connexions [S2] | — |
+| Mot de passe du programme | ✅ Oui | ❌ Non |
+| Mot de passe du web | ✅ Oui | ⚠️ `LOGO`, à changer |
+| Niveau opérateur sur l'écran | ✅ Oui | ❌ Non |
+| HTTPS | ✅ Oui (V8.3 et plus) | ⚠️ À choisir |
+| Fermeture du port 135 | ✅ Oui (V8.3 et plus) | ❌ Non |
+| Micrologiciel authentifié | ⚠️ À partir de V8.3 : CVE-2022-36360 corrigée [S5] | ✅ Oui |
+| Filtrage d'adresses IP | ❔ Aucun réglage décrit ; Siemens recommande une **liste blanche** pour protéger les échanges [S2] | ⚠️ À faire sur le pare-feu |
+| Blocage après échecs | ❔ Aucun décrit : sur l'écran, un mot de passe faux affiche un message, sans délai mentionné [S2] | — |
+| Certificats | ✅ Oui, pour HTTPS et AWS | ⚠️ Partiel |
+| Journal des accès | ❔ Aucun décrit : le journal de données enregistre des valeurs du programme, pas les connexions [S2] | — |
 
 ## Risques et attaques
 ### 7. Vulnérabilités connues
@@ -290,16 +299,19 @@ L'appareil sait parler à AWS. Siemens recommande alors un **pare-feu séparé**
 | **2026** | AA26-231A : automates Siemens S7 visés [S14] | Le LOGO! parle aussi S7 sur 102 ; s'il est exposé, le traiter pareil (avis) |
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S15] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui |
-| *Program Upload* : **lire** le programme | T0845 | Oui |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Exploitation of Remote Services* | T0866 | CVE-2022-36361 (matériel 0BA1) |
-| *Denial of Service* | T0814 | CVE-2020-25236, et adresse changée par CVE-2022-36362 |
-| *Remote System Information Discovery* | T0888 | Oui |
-| *Loss of Control* | T0827 | Oui |
+| *Program Download* : **écrire** le programme | T0843 | ❌ Oui |
+| *Program Upload* : **lire** le programme | T0845 | ❌ Oui |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Exploitation of Remote Services* | T0866 | ⚠️ CVE-2022-36361 (matériel 0BA1) |
+| *Denial of Service* | T0814 | ⚠️ CVE-2020-25236, et adresse changée par CVE-2022-36362 |
+| *Remote System Information Discovery* | T0888 | ❌ Oui |
+| *Loss of Control* | T0827 | ❌ Oui |
 
 ### 9. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

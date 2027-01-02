@@ -231,14 +231,17 @@ Ces commandes demandent des droits d'administrateur.
 **À VÉRIFIER** : les commandes marquées ° n'ont pas été exécutées pour cette fiche. Celles de Windows à distance demandent deux machines Windows.
 
 ### Les ports à connaître
+
+**Légende** : ✅ oui · ⚠️ en partie ou sous condition
+
 | Moyen | Port | Chiffré ? |
 |---|---|---|
-| SSH, SCP, SFTP | 22/tcp | Oui |
-| RDP | 3389/tcp et udp | Oui |
-| PowerShell Remoting (HTTP) | 5985/tcp | Le contenu l'est en Kerberos ou NTLM |
-| PowerShell Remoting (HTTPS) | 5986/tcp | Oui, avec un certificat |
-| Partage SMB | 445/tcp | Selon le réglage |
-| Cockpit | 9090/tcp | Oui |
+| SSH, SCP, SFTP | 22/tcp | ✅ Oui |
+| RDP | 3389/tcp et udp | ✅ Oui |
+| PowerShell Remoting (HTTP) | 5985/tcp | ⚠️ Le contenu l'est en Kerberos ou NTLM |
+| PowerShell Remoting (HTTPS) | 5986/tcp | ✅ Oui, avec un certificat |
+| Partage SMB | 445/tcp | ⚠️ Selon le réglage |
+| Cockpit | 9090/tcp | ✅ Oui |
 
 ### Les logiciels d'administration à distance
 | Outil | Système | Type | Licence | Sert à |

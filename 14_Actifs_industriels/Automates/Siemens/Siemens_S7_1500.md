@@ -276,16 +276,18 @@ Les boutons de mode ne remplacent pas une clé : en **RUN**, le chargement reste
 #### 3.1 Ports
 Les états d'origine ci-dessous sont ceux du manuel de communication de Siemens, édition 11/2022 [S33]. Un projet peut les avoir changés : relever l'état réel sur votre CPU. **TCP 102 et UDP 34964 ne peuvent pas être fermés** dans la CPU : seul un pare-feu placé devant les filtre.
 
+**Légende** : 🔓 ouvert · 🔒 fermé · ✅ réglable · ❌ non réglable · ⚠️ selon la version ou le réglage · 🔴 critique · 🟠 élevé · 🟡 moyen
+
 | Port | Protocole | Service | État d'origine | Désactivable | Criticité |
 |---|---|---|---|---|---|
-| 80 | TCP | Web, HTTP | Fermé tant que le web n'est pas activé | Oui | Élevée |
-| 443 | TCP | Web, HTTPS | Idem | Oui | Moyenne |
-| 102 | TCP | S7comm, S7comm-plus, TLS compris | **Ouvert** | **Non** ; ce sont les **modes anciens** qu'on refuse | **Critique** |
-| 161 | UDP | SNMP | Ouvert jusqu'à V2.9, **désactivé à partir de V3.0** | Oui | Moyenne |
-| 4840 | TCP | OPC UA | Désactivé | Oui | Moyenne |
-| 502 | TCP | Modbus TCP | Fermé, ouvert par le programme | Oui | Élevée si ouvert |
-| 34964 | UDP | PROFINET, gestion des relations | **Ouvert** | Non | Moyenne |
-| 34962, 34963 | UDP | PROFINET | Réservés | Non | Moyenne |
+| 80 | TCP | Web, HTTP | 🔒 Fermé tant que le web n'est pas activé | ✅ Oui | 🟠 Élevée |
+| 443 | TCP | Web, HTTPS | Idem | ✅ Oui | 🟡 Moyenne |
+| 102 | TCP | S7comm, S7comm-plus, TLS compris | 🔓 **Ouvert** | ❌ **Non** ; ce sont les **modes anciens** qu'on refuse | 🔴 **Critique** |
+| 161 | UDP | SNMP | ⚠️ Ouvert jusqu'à V2.9, **désactivé à partir de V3.0** | ✅ Oui | 🟡 Moyenne |
+| 4840 | TCP | OPC UA | 🔒 Désactivé | ✅ Oui | 🟡 Moyenne |
+| 502 | TCP | Modbus TCP | 🔒 Fermé, ouvert par le programme | ✅ Oui | 🟠 Élevée si ouvert |
+| 34964 | UDP | PROFINET, gestion des relations | 🔓 **Ouvert** | ❌ Non | 🟡 Moyenne |
+| 34962, 34963 | UDP | PROFINET | Réservés | ❌ Non | 🟡 Moyenne |
 
 **À propos du port 8448** : souvent donné pour « S7comm+ (TLS) », il n'apparaît dans aucun document Siemens lu. TLS passe par le **port 102** : l'ouvrir ou le filtrer séparément n'a pas de sens.
 
@@ -305,16 +307,19 @@ Exemple de réponse attendue (valeurs d'illustration) :
 ```
 
 ### 4. Protocoles de communication
+
+**Légende** : ✅ présent · ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Intégrité | Remarques |
 |---|---|---|---|---|---|
-| **S7comm** (PUT/GET) | Anciens équipements | Non | Non | Non | **À refuser en production** |
-| **S7comm-plus**, ancien mode | TIA Portal avant V17 | Partiel, **clé commune** | Mot de passe | Partielle | À refuser |
-| **Communication PG/PC et IHM sécurisée** | TIA Portal V17 et V2.9.2 | **TLS 1.3** [S1] | Certificats X.509 | Oui | À imposer |
-| **PROFINET** | Entrées et sorties, temps réel | Non | Non | Non | **Classe de sécurité 1** prise en charge avec V3.1 et TIA V19 : réglages SNMP et DCP [S4] |
-| **OPC UA** | Supervision, échanges | Selon le mode | Anonyme, ou nom et mot de passe ; certificats | Selon le mode | Voir 5.2 |
-| **HTTPS** | Pages web, API web | Oui | Utilisateurs, certificat | Oui | HTTP existe aussi [S4] |
-| **SNMP** | Supervision réseau | Non en V1 | Communauté | Non | Le manuel décrit SNMPv3 pour le **module CP 1543-1**, pas pour la CPU [S33] |
-| **Modbus TCP** | Interopérabilité | Non | Non | Non | Non actif d'origine |
+| **S7comm** (PUT/GET) | Anciens équipements | ❌ Non | ❌ Non | ❌ Non | **À refuser en production** |
+| **S7comm-plus**, ancien mode | TIA Portal avant V17 | ⚠️ Partiel, **clé commune** | ⚠️ Mot de passe | ⚠️ Partielle | À refuser |
+| **Communication PG/PC et IHM sécurisée** | TIA Portal V17 et V2.9.2 | ✅ **TLS 1.3** [S1] | ✅ Certificats X.509 | ✅ Oui | À imposer |
+| **PROFINET** | Entrées et sorties, temps réel | ❌ Non | ❌ Non | ❌ Non | **Classe de sécurité 1** prise en charge avec V3.1 et TIA V19 : réglages SNMP et DCP [S4] |
+| **OPC UA** | Supervision, échanges | ⚠️ Selon le mode | ⚠️ Anonyme, ou nom et mot de passe ; certificats | ⚠️ Selon le mode | Voir 5.2 |
+| **HTTPS** | Pages web, API web | ✅ Oui | ✅ Utilisateurs, certificat | ✅ Oui | HTTP existe aussi [S4] |
+| **SNMP** | Supervision réseau | ⚠️ Non en V1 | ⚠️ Communauté | ❌ Non | Le manuel décrit SNMPv3 pour le **module CP 1543-1**, pas pour la CPU [S33] |
+| **Modbus TCP** | Interopérabilité | ❌ Non | ❌ Non | ❌ Non | Non actif d'origine |
 
 La classe 1 de PROFINET **ne chiffre pas** : elle ajoute surtout la signature des fichiers GSD et des réglages SNMP et DCP. Voir [[PROFINET_securite]].
 
@@ -346,18 +351,21 @@ La classe 1 de PROFINET **ne chiffre pas** : elle ajoute surtout la signature de
 
 ### 6. Mécanismes de sécurité natifs
 #### 6.1 Authentification et contrôle d'accès
+
+**Légende** : ✅ oui · ⚠️ selon la version, le modèle ou une option · ❌ non · ❔ non confirmé
+
 | Mécanisme | Disponible | Actif d'origine | Notes |
 |---|---|---|---|
-| Niveaux d'accès par mot de passe | Oui | Selon version | 4 niveaux : complet, lecture, IHM, aucun. Le quatrième veut dire « **rien** sans mot de passe », pas « par certificat seulement » |
-| Certificats X.509 (TLS) | V2.9.2 et V17 | Oui après migration | Identifient la **CPU** auprès de la console |
-| Refus de l'ancien mode | V2.9.2 et V17 | Oui [S1] | Ne pas réactiver |
-| Utilisateurs et rôles (**UMAC**) | V3.1 et TIA V19 [S4] | Oui | Un compte par personne |
-| Annuaire central | V4.0, par serveur **UMC** [S4] | Non | Comptes gérés hors de TIA Portal |
-| Blocage après échecs | Selon version | — | « À VÉRIFIER » |
-| Filtrage d'adresses IP dans la CPU | Aucun n'est décrit dans les manuels lus [S4] [S33] | — | Utiliser un module **CP 1543-1** [S4] ou pare-feu |
-| Boutons RUN/STOP, volet verrouillable | Oui [S4] | — | Mot de passe d'afficheur en plus |
-| Protection de savoir-faire, anticopie | Oui [S4] | Non | Bloc lié à la carte ou à la CPU |
-| **Contrôle d'intégrité** | Oui [S4] | **Oui** | Détecte la modification des données d'ingénierie sur la carte ou pendant le transfert |
+| Niveaux d'accès par mot de passe | ✅ Oui | ⚠️ Selon version | 4 niveaux : complet, lecture, IHM, aucun. Le quatrième veut dire « **rien** sans mot de passe », pas « par certificat seulement » |
+| Certificats X.509 (TLS) | ⚠️ V2.9.2 et V17 | ✅ Oui après migration | Identifient la **CPU** auprès de la console |
+| Refus de l'ancien mode | ⚠️ V2.9.2 et V17 | ✅ Oui [S1] | Ne pas réactiver |
+| Utilisateurs et rôles (**UMAC**) | ⚠️ V3.1 et TIA V19 [S4] | ✅ Oui | Un compte par personne |
+| Annuaire central | ⚠️ V4.0, par serveur **UMC** [S4] | ❌ Non | Comptes gérés hors de TIA Portal |
+| Blocage après échecs | ⚠️ Selon version | — | « À VÉRIFIER » |
+| Filtrage d'adresses IP dans la CPU | ❔ Aucun n'est décrit dans les manuels lus [S4] [S33] | — | Utiliser un module **CP 1543-1** [S4] ou pare-feu |
+| Boutons RUN/STOP, volet verrouillable | ✅ Oui [S4] | — | Mot de passe d'afficheur en plus |
+| Protection de savoir-faire, anticopie | ✅ Oui [S4] | ❌ Non | Bloc lié à la carte ou à la CPU |
+| **Contrôle d'intégrité** | ✅ Oui [S4] | ✅ **Oui** | Détecte la modification des données d'ingénierie sur la carte ou pendant le transfert |
 
 #### 6.2 Chiffrement
 | Élément | Protégé | Notes |
@@ -370,13 +378,16 @@ La classe 1 de PROFINET **ne chiffre pas** : elle ajoute surtout la signature de
 | Sauvegarde du projet | Non chiffrée d'origine | À chiffrer et à ranger hors ligne |
 
 #### 6.3 Journalisation et audit
+
+**Légende** : ✅ oui
+
 | Fonction | Disponible | Export |
 |---|---|---|
-| Connexions, événements de sécurité | Oui | **Syslog** à partir de V3.1 [S4] |
-| Modifications du programme | Oui | Comparaison dans TIA Portal |
-| Alarmes système | Oui | Oui |
-| Synchronisation NTP | Oui [S4] | — |
-| Envoi vers un SIEM | Oui, par Syslog | Voir [[Journalisation_et_centralisation]] |
+| Connexions, événements de sécurité | ✅ Oui | **Syslog** à partir de V3.1 [S4] |
+| Modifications du programme | ✅ Oui | Comparaison dans TIA Portal |
+| Alarmes système | ✅ Oui | Oui |
+| Synchronisation NTP | ✅ Oui [S4] | — |
+| Envoi vers un SIEM | ✅ Oui, par Syslog | Voir [[Journalisation_et_centralisation]] |
 
 ### Réglages dans TIA Portal
 | Réglage | Valeur |
@@ -451,25 +462,31 @@ Avis équivalent de la CISA : CVE-2022-38465 [S22].
 | **2026** | AA26-231A [S27] | **S7-1500 cité, toutes CPU, sûreté comprise** |
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S28] | Identifiant | Applicable |
 |---|---|---|
-| *Program Upload* (lire) | T0845 | Oui si accès non protégé |
-| *Program Download* (écrire) | T0843 | Oui |
-| *Exploitation of Remote Services* | T0866 | Oui, CVE-2020-15782 |
-| *Valid Accounts* | T0859 | Oui, mots de passe extraits |
-| *Modify Controller Tasking* | T0821 | Oui |
-| *Activate Firmware Update Mode* | T0800 | Partiel : le micrologiciel est signé |
-| *Masquerading* | T0849 | Oui, faux outils de supervision [S27] |
+| *Program Upload* (lire) | T0845 | ⚠️ Oui si accès non protégé |
+| *Program Download* (écrire) | T0843 | ❌ Oui |
+| *Exploitation of Remote Services* | T0866 | ❌ Oui, CVE-2020-15782 |
+| *Valid Accounts* | T0859 | ❌ Oui, mots de passe extraits |
+| *Modify Controller Tasking* | T0821 | ❌ Oui |
+| *Activate Firmware Update Mode* | T0800 | ⚠️ Partiel : le micrologiciel est signé |
+| *Masquerading* | T0849 | ❌ Oui, faux outils de supervision [S27] |
 
 ### 9. Surface d'attaque
+
+**Légende** : 🔴 critique · 🟠 élevé · 🟡 moyen · 🟢 faible
+
 | Vecteur | Vraisemblance | Impact | Risque |
 |---|---|---|---|
-| CVE-2022-38465, micrologiciel avant V2.9.2 | Élevée | Critique | **Critique** |
-| Ancien mode actif, PUT/GET autorisé | Fréquent en production | Élevé | Élevé |
-| OPC UA en mode *None* | Possible | Moyen | Moyen |
-| Interface web, certificat d'origine | Moyenne | Moyen | Moyen |
-| Station d'ingénierie compromise | Moyenne | Critique | Élevé |
-| Carte mémoire ou afficheur accessibles | Faible | Moyen | Faible |
+| CVE-2022-38465, micrologiciel avant V2.9.2 | 🟠 Élevée | Critique | 🔴 **Critique** |
+| Ancien mode actif, PUT/GET autorisé | 🟠 Fréquent en production | Élevé | 🟠 Élevé |
+| OPC UA en mode *None* | Possible | Moyen | 🟡 Moyen |
+| Interface web, certificat d'origine | 🟡 Moyenne | Moyen | 🟡 Moyen |
+| Station d'ingénierie compromise | 🟡 Moyenne | Critique | 🟠 Élevé |
+| Carte mémoire ou afficheur accessibles | 🟢 Faible | Moyen | 🟢 Faible |
 
 *Cotation indicative de l'auteur, à refaire avec votre analyse de risques.*
 

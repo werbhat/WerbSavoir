@@ -85,14 +85,17 @@ sources:
 
 ## Fonctionnement
 ### Tableau de reconnaissance
+
+**Légende** : ✅ oui · ❌ non
+
 | Protocole | Fabricant, usage | Port habituel | Décodé par Wireshark |
 |---|---|---|---|
-| **HART-IP** | Instruments de mesure, procédés [S1] | TCP et UDP 5094 [S2] | Oui, `hart_ip` [S3] |
-| **FINS** | Automates Omron | UDP et TCP 9600 [S5] | Oui, `omron` [S4] |
-| **MELSEC / SLMP** | Automates Mitsubishi [S7] | **Choisi dans la configuration** | Non, dans la version 4.4 contrôlée |
-| **CODESYS** | Environnement repris par de nombreux fabricants | **UDP 1740 à 1743** et **TCP 11740 à 11743** pour l'automate, **TCP 1217** pour la passerelle [S12]. Le livre blanc ne donne que 11740 en TCP [S13] | Non |
-| **GE-SRTP** | Automates GE, aujourd'hui Emerson | **TCP 18245** [S11] | Non |
-| **Niagara Fox** | Supervision de bâtiment Tridium | TCP 1911 [S6] | Non |
+| **HART-IP** | Instruments de mesure, procédés [S1] | TCP et UDP 5094 [S2] | ✅ Oui, `hart_ip` [S3] |
+| **FINS** | Automates Omron | UDP et TCP 9600 [S5] | ✅ Oui, `omron` [S4] |
+| **MELSEC / SLMP** | Automates Mitsubishi [S7] | **Choisi dans la configuration** | ❌ Non, dans la version 4.4 contrôlée |
+| **CODESYS** | Environnement repris par de nombreux fabricants | **UDP 1740 à 1743** et **TCP 11740 à 11743** pour l'automate, **TCP 1217** pour la passerelle [S12]. Le livre blanc ne donne que 11740 en TCP [S13] | ❌ Non |
+| **GE-SRTP** | Automates GE, aujourd'hui Emerson | **TCP 18245** [S11] | ❌ Non |
+| **Niagara Fox** | Supervision de bâtiment Tridium | TCP 1911 [S6] | ❌ Non |
 
 **Un numéro de port n'est pas une preuve.** Au registre IANA, 9600 et 1911 sont attribués à d'autres usages [S2] : confirmer par l'inventaire ou par le contenu.
 

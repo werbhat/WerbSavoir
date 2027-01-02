@@ -79,14 +79,17 @@ sources:
 - L'extension du fichier ne prouve rien : regardez l'en-tête ou inspectez le contenu.
 
 ## Fonctionnement
+
+**Légende** : 🔒 secret, ne pas transmettre · ✅ pas de clé privée · ⚠️ à contrôler
+
 | Fichier | Contenu | Clé privée ? |
 |---|---|---|
-| `.pem`, `.crt`, `.cer` | Certificat, en texte ou en binaire | Rarement |
-| `.der` | Certificat en binaire | Non |
-| `.key` | Clé privée | **Oui** |
-| `.csr`, `.req` | Demande de certificat : nom, clé publique, signature [S3] | Non |
-| `.p7b` | Chaîne de certificats | Non |
-| `.pfx`, `.p12` | Clé, certificat et chaîne, protégés par mot de passe [S2] | **Oui** |
+| `.pem`, `.crt`, `.cer` | Certificat, en texte ou en binaire | ⚠️ Rarement |
+| `.der` | Certificat en binaire | ✅ Non |
+| `.key` | Clé privée | 🔒 **Oui** |
+| `.csr`, `.req` | Demande de certificat : nom, clé publique, signature [S3] | ✅ Non |
+| `.p7b` | Chaîne de certificats | ✅ Non |
+| `.pfx`, `.p12` | Clé, certificat et chaîne, protégés par mot de passe [S2] | 🔒 **Oui** |
 
 En PEM, l'en-tête dit ce que contient le fichier [S1] : `CERTIFICATE`, `CERTIFICATE REQUEST`, `PRIVATE KEY` (clé **en clair**) ou `ENCRYPTED PRIVATE KEY`.
 

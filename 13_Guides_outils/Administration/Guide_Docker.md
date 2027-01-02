@@ -314,13 +314,16 @@ CMD ["python", "/appli/main.py"]
 Si l'on doit passer par un script, finir par `exec appli`. `docker run --init` ajoute un petit processus 1 qui transmet les signaux et ramasse les processus morts [S2].
 
 ### Réseaux
+
+**Légende** : ✅ oui · ⚠️ à éviter · ❌ non
+
 | Réseau | Noms résolus ? | Usage |
 |---|---|---|
-| `bridge` par défaut | **Non** | À éviter : tous les conteneurs sans réseau précisé s'y retrouvent [S19] |
-| Réseau créé | Oui, par le serveur DNS `127.0.0.11` [S20] | Un par application |
-| `--internal` | Oui | Bases de données : aucune sortie |
+| `bridge` par défaut | ❌ **Non** | ⚠️ À éviter : tous les conteneurs sans réseau précisé s'y retrouvent [S19] |
+| Réseau créé | ✅ Oui, par le serveur DNS `127.0.0.11` [S20] | Un par application |
+| `--internal` | ✅ Oui | Bases de données : aucune sortie |
 | `host` | Ceux de l'hôte | Aucune isolation réseau |
-| `none` | Non | Traitement de fichiers |
+| `none` | ❌ Non | Traitement de fichiers |
 
 **Modèle à suivre :** un réseau de façade (mandataire et application) et un réseau interne (application et base). Le mandataire ne peut alors pas joindre la base.
 

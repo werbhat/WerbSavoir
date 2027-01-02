@@ -242,18 +242,20 @@ Le port de **service** peut recopier le trafic d'autres ports (surveillance) : t
 ### 3. Interfaces réseau et ports
 L'état par défaut **dépend du micrologiciel** [S1] :
 
+**Légende** : 🔓 ouvert · 🔒 fermé · ⚠️ selon la version ou le réglage
+
 | Port | Service | Jusqu'à 4.01 | De 4.20 à avant 4.60 | **4.60 et plus** |
 |---|---|---|---|---|
-| **502 TCP** | Modbus et programmation | **Ouvert** | **Ouvert**, ne se ferme pas | **Ouvert** |
-| **802 TCP** | **Modbus sur TLS** | — | — | **Ouvert** |
-| 80 TCP | HTTP | Fermé | Remplacé par HTTPS | Remplacé par HTTPS |
-| 443 TCP | HTTPS | — | **Ouvert** | **Ouvert** |
-| 21 TCP | FTP | **Ouvert à la sortie d'usine**, fermé par le projet par défaut | Fermé | Fermé |
-| 69 UDP | TFTP | Fermé par le projet par défaut | Fermé | Fermé |
-| 161 UDP | SNMP | Fermé par le projet par défaut | Fermé | Fermé |
-| 9867 TCP | Découverte (DPWS) | — | **Ouvert** | **Ouvert** |
-| 44818, 2222 | EtherNet/IP | Fermé | Selon le projet | Selon le projet |
-| 123, 67, 68 UDP | NTP, DHCP | Fermé | Selon le projet | Selon le projet |
+| **502 TCP** | Modbus et programmation | 🔓 **Ouvert** | 🔓 **Ouvert**, ne se ferme pas | 🔓 **Ouvert** |
+| **802 TCP** | **Modbus sur TLS** | — | — | 🔓 **Ouvert** |
+| 80 TCP | HTTP | 🔒 Fermé | Remplacé par HTTPS | Remplacé par HTTPS |
+| 443 TCP | HTTPS | — | 🔓 **Ouvert** | 🔓 **Ouvert** |
+| 21 TCP | FTP | ⚠️ **Ouvert à la sortie d'usine**, fermé par le projet par défaut | 🔒 Fermé | 🔒 Fermé |
+| 69 UDP | TFTP | 🔒 Fermé par le projet par défaut | 🔒 Fermé | 🔒 Fermé |
+| 161 UDP | SNMP | 🔒 Fermé par le projet par défaut | 🔒 Fermé | 🔒 Fermé |
+| 9867 TCP | Découverte (DPWS) | — | 🔓 **Ouvert** | 🔓 **Ouvert** |
+| 44818, 2222 | EtherNet/IP | 🔒 Fermé | ⚠️ Selon le projet | ⚠️ Selon le projet |
+| 123, 67, 68 UDP | NTP, DHCP | 🔒 Fermé | ⚠️ Selon le projet | ⚠️ Selon le projet |
 
 | Autre port | Commentaire |
 |---|---|
@@ -268,18 +270,21 @@ nmap --script modbus-discover -p 502 <IP_M580>
 ```
 
 ### 4. Protocoles de communication
+
+**Légende** : ✅ présent · ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Intégrité | Remarques |
 |---|---|---|---|---|---|
-| **Modbus TCP (502)** | Supervision, programmation | Non | Non | Non | Vecteur principal |
-| **Modbus sécurisé (802)** | Supervision | **TLS** | Certificats | Oui | À partir de 4.60 |
-| **HTTPS** | Web | TLS | Comptes | Oui | À partir de 4.20 |
-| **OPC UA** | Supervision | TLS | Certificats | Oui | Module BMENUA0100 |
-| **IPsec** | Tunnel | AES | Clé partagée | Oui | BMENOC0301, BMENOC0311, BMENUA0100 |
-| **SNMP v3** | Surveillance | AES | SHA | Oui | Module BMENUA0100 [S5] |
-| **SNMP v1, v2c** | Surveillance | Non | Nom de communauté | Non | À fermer |
-| **FTP**, **TFTP** | Fichiers | Non | Oui, non | Non | À fermer |
-| **DNP3** | Eau, énergie | Non | Option | Non | Module de télégestion ; [[DNP3]] |
-| **EtherNet/IP** | Échanges | Non | Non | Non | — |
+| **Modbus TCP (502)** | Supervision, programmation | ❌ Non | ❌ Non | ❌ Non | Vecteur principal |
+| **Modbus sécurisé (802)** | Supervision | ✅ **TLS** | ✅ Certificats | ✅ Oui | À partir de 4.60 |
+| **HTTPS** | Web | ✅ TLS | ✅ Comptes | ✅ Oui | À partir de 4.20 |
+| **OPC UA** | Supervision | ✅ TLS | ✅ Certificats | ✅ Oui | Module BMENUA0100 |
+| **IPsec** | Tunnel | ✅ AES | ⚠️ Clé partagée | ✅ Oui | BMENOC0301, BMENOC0311, BMENUA0100 |
+| **SNMP v3** | Surveillance | ✅ AES | ✅ SHA | ✅ Oui | Module BMENUA0100 [S5] |
+| **SNMP v1, v2c** | Surveillance | ❌ Non | ⚠️ Nom de communauté | ❌ Non | À fermer |
+| **FTP**, **TFTP** | Fichiers | ❌ Non | ⚠️ Oui, non | ❌ Non | À fermer |
+| **DNP3** | Eau, énergie | ❌ Non | ⚠️ Option | ❌ Non | Module de télégestion ; [[DNP3]] |
+| **EtherNet/IP** | Échanges | ❌ Non | ❌ Non | ❌ Non | — |
 
 ### 5. Services exposés
 #### 5.1 Interface web
@@ -306,30 +311,39 @@ Fermés par défaut dans les versions récentes. Un projet **ancien** peut les r
 
 ### 6. Mécanismes de sécurité natifs
 #### 6.1 Accès
+
+**Légende** : ✅ oui · ❌ non
+
 | Mécanisme | Disponible | Notes |
 |---|---|---|
-| Mot de passe d'application | **Oui** | Indispensable |
-| Protection de la mémoire | **Oui** | Par une **entrée physique** affectée dans le projet [S4] |
-| **Liste d'adresses** | **Oui** | La **première ligne** qui correspond l'emporte : les cas précis avant les sous-réseaux [S1] |
+| Mot de passe d'application | ✅ **Oui** | Indispensable |
+| Protection de la mémoire | ✅ **Oui** | Par une **entrée physique** affectée dans le projet [S4] |
+| **Liste d'adresses** | ✅ **Oui** | La **première ligne** qui correspond l'emporte : les cas précis avant les sous-réseaux [S1] |
 | Colonnes de la liste | FTP, TFTP, HTTP(S), 502, EtherNet/IP, SNMP | Un droit par service |
-| Services désactivables | **Oui** | Réglage par défaut : le plus fermé |
-| Filtrage par fonction Modbus | Non : pare-feu externe | — |
+| Services désactivables | ✅ **Oui** | Réglage par défaut : le plus fermé |
+| Filtrage par fonction Modbus | ❌ Non : pare-feu externe | — |
 | Rôles du logiciel | *ReadOnly*, *Operate*, *Program* | Dans Control Expert |
 #### 6.2 Chiffrement
+
+**Légende** : ✅ oui · ❌ non
+
 | Élément | Chiffré |
 |---|---|
-| Modbus 502 | Non |
-| Modbus 802 | **TLS**, à partir de 4.60 |
-| Web | **TLS**, à partir de 4.20 |
-| OPC UA, IPsec | Oui, par modules |
-| FTP | Non |
+| Modbus 502 | ❌ Non |
+| Modbus 802 | ✅ **TLS**, à partir de 4.60 |
+| Web | ✅ **TLS**, à partir de 4.20 |
+| OPC UA, IPsec | ✅ Oui, par modules |
+| FTP | ❌ Non |
 | Micrologiciel | Intégrité et authenticité contrôlées à chaque mise à jour [S1] ; des notes disaient « non signé » |
 #### 6.3 Journal
+
+**Légende** : ✅ oui
+
 | Fonction | Disponible |
 |---|---|
-| Journal d'événements de sécurité | **Oui** [S1] |
-| Envoi **syslog** | **Oui** : des notes disaient « non natif » |
-| Heure par NTP | Oui, indispensable pour comparer les journaux |
+| Journal d'événements de sécurité | ✅ **Oui** [S1] |
+| Envoi **syslog** | ✅ **Oui** : des notes disaient « non natif » |
+| Heure par NTP | ✅ Oui, indispensable pour comparer les journaux |
 
 ### 7. M580 de sûreté
 | Point | Règle |
@@ -406,17 +420,20 @@ Rappel : l'automate de sûreté ne doit pas partager réseau et poste avec le pr
 | **2026** | Attaques d'automates chez des exploitants américains [S22] | Même mode opératoire possible : projet lu puis rechargé |
 
 #### 9.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S23] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, par la fonction 90 |
-| *Program Upload* : **lire** le programme | T0845 | Oui, par la fonction 90 |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui : Modbus 502 |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Activate Firmware Update Mode* | T0800 | CVE-2019-6841, avant V3.10 |
-| *Denial of Service* | T0814 | CVE-2018-7794, CVE-2019-6848 |
-| *Remote System Information Discovery* | T0888 | Oui |
-| *Loss of Control* | T0827 | Oui |
-| *Loss of Safety* | T0880 | Versions de sûreté, si le programme est modifié |
+| *Program Download* : **écrire** le programme | T0843 | ❌ Oui, par la fonction 90 |
+| *Program Upload* : **lire** le programme | T0845 | ❌ Oui, par la fonction 90 |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui : Modbus 502 |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Activate Firmware Update Mode* | T0800 | ⚠️ CVE-2019-6841, avant V3.10 |
+| *Denial of Service* | T0814 | ⚠️ CVE-2018-7794, CVE-2019-6848 |
+| *Remote System Information Discovery* | T0888 | ❌ Oui |
+| *Loss of Control* | T0827 | ❌ Oui |
+| *Loss of Safety* | T0880 | ⚠️ Versions de sûreté, si le programme est modifié |
 
 ### 10. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

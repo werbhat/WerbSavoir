@@ -194,12 +194,14 @@ Le catalogue du M262 annonce, lui, 640 Ko de mémoire vive et 2 Mo de flash pour
 ### 3. Interfaces réseau et ports
 Le guide de 09/2025 donne ces réglages par défaut [S1] :
 
+**Légende** : 🔴 critique · 🟡 moyen · 🟢 faible
+
 | Paramètre | Rôle | Par défaut | Criticité |
 |---|---|---|---|
-| *Programming protocol enabled* | Programmation par Ethernet | **Désactivé** | **Critique** s'il est ouvert |
-| *Modbus server enabled* (TCP 502) | Lecture et écriture des variables | **Désactivé** | **Critique** s'il est ouvert |
-| *EtherNet/IP protocol enabled* (44818, 2222) | Échanges avec un autre automate | **Désactivé** | Moyenne |
-| *Auto discovery protocol enabled* | Découverte par le logiciel | **Désactivé** | Faible |
+| *Programming protocol enabled* | Programmation par Ethernet | **Désactivé** | 🔴 **Critique** s'il est ouvert |
+| *Modbus server enabled* (TCP 502) | Lecture et écriture des variables | **Désactivé** | 🔴 **Critique** s'il est ouvert |
+| *EtherNet/IP protocol enabled* (44818, 2222) | Échanges avec un autre automate | **Désactivé** | 🟡 Moyenne |
+| *Auto discovery protocol enabled* | Découverte par le logiciel | **Désactivé** | 🟢 Faible |
 
 Ports à chercher :
 
@@ -218,12 +220,15 @@ nmap --script modbus-discover -p 502 <IP_M221>
 Un port 502 ouvert signifie que **quelqu'un l'a activé** dans le projet, ou que le micrologiciel est ancien.
 
 ### 4. Protocoles de communication
+
+**Légende** : ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Intégrité |
 |---|---|---|---|---|
-| **Modbus TCP** | Supervision, écran | Non | Non | Non |
-| **Modbus RTU** | Liaison série | Non | Non | Contrôle d'erreur seulement |
-| **EtherNet/IP** | Échange entre automates | Non | Non | Non |
-| **Machine Expert - Basic** | Programmation | Propriétaire, **cassé** : CVE-2020-7565 | Mot de passe facultatif | Insuffisante : CVE-2020-7567 |
+| **Modbus TCP** | Supervision, écran | ❌ Non | ❌ Non | ❌ Non |
+| **Modbus RTU** | Liaison série | ❌ Non | ❌ Non | ⚠️ Contrôle d'erreur seulement |
+| **EtherNet/IP** | Échange entre automates | ❌ Non | ❌ Non | ❌ Non |
+| **Machine Expert - Basic** | Programmation | ❌ Propriétaire, **cassé** : CVE-2020-7565 | ⚠️ Mot de passe facultatif | ❌ Insuffisante : CVE-2020-7567 |
 
 ### 5. Services exposés
 #### 5.1 Page web
@@ -235,14 +240,17 @@ Aucune authentification. Tout poste qui joint le port peut **lire et écrire** l
 Règle de programmation : ne **jamais** commander une sortie directement par un mot écrit de l'extérieur. Vérifier la valeur, la borner, la confirmer.
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ❌ non
+
 | Mécanisme | Disponible | Notes |
 |---|---|---|
-| Mot de passe de l'application | Oui | Protège la lecture ; contourné par plusieurs failles |
-| Désactivation des services réseau | **Oui** | Première protection réelle |
-| HTTPS | Non | — |
-| Chiffrement solide des échanges | Non | — |
-| Filtrage par adresse | Non | Pare-feu externe |
-| Journal des accès | Non | Journal du réseau à la place |
+| Mot de passe de l'application | ✅ Oui | Protège la lecture ; contourné par plusieurs failles |
+| Désactivation des services réseau | ✅ **Oui** | Première protection réelle |
+| HTTPS | ❌ Non | — |
+| Chiffrement solide des échanges | ❌ Non | — |
+| Filtrage par adresse | ❌ Non | Pare-feu externe |
+| Journal des accès | ❌ Non | Journal du réseau à la place |
 
 ## Risques et attaques
 ### 7. Vulnérabilités connues
@@ -290,16 +298,19 @@ Des notes les citent pour le M221 : c'est une erreur. « TFTP activé par défau
 | Permanent | Balayages automatiques du port 502 sur Internet | Tout automate exposé est trouvé |
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S22] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, si le mot de passe est contourné |
-| *Program Upload* : **lire** le programme | T0845 | Oui |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui, si Modbus est ouvert |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Denial of Service* | T0814 | CVE-2018-7821, et adresse changée (CVE-2018-7798) |
-| *Exploitation of Remote Services* | T0866 | CVE-2017-7575 |
-| *Remote System Information Discovery* | T0888 | Oui |
-| *Loss of Control* | T0827 | Oui |
+| *Program Download* : **écrire** le programme | T0843 | ⚠️ Oui, si le mot de passe est contourné |
+| *Program Upload* : **lire** le programme | T0845 | ❌ Oui |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ⚠️ Oui, si Modbus est ouvert |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Denial of Service* | T0814 | ⚠️ CVE-2018-7821, et adresse changée (CVE-2018-7798) |
+| *Exploitation of Remote Services* | T0866 | ⚠️ CVE-2017-7575 |
+| *Remote System Information Discovery* | T0888 | ❌ Oui |
+| *Loss of Control* | T0827 | ❌ Oui |
 
 ### 9. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

@@ -151,11 +151,13 @@ La question n'est plus « le certificat est-il valide aujourd'hui ? », mais « 
 
 **Et si la clé a été volée ?** L'horodatage permet de trier : la révocation porte une date d'invalidité. Ce qui a été horodaté **avant** reste accepté, ce qui vient **après** est refusé. Sans horodatage, il faudrait tout refuser ou tout accepter.
 
+**Légende** : ✅ accepté · ⛔ refusé
+
 | Situation | Sans horodatage | Avec horodatage |
 |---|---|---|
-| Certificat expiré | Refusé | **Accepté** |
-| Révoqué, signature antérieure au vol | Refusé | **Accepté** |
-| Révoqué, signature postérieure au vol | Refusé | Refusé |
+| Certificat expiré | ⛔ Refusé | ✅ **Accepté** |
+| Révoqué, signature antérieure au vol | ⛔ Refusé | ✅ **Accepté** |
+| Révoqué, signature postérieure au vol | ⛔ Refusé | ⛔ Refusé |
 
 ### Vue d'ensemble : une chaîne de signature fiable
 

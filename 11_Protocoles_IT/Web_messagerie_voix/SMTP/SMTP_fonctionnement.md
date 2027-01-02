@@ -76,11 +76,14 @@ Poste ──465/587──► serveur d'envoi ──25──► serveur du destin
                            │
                            └─ DNS : « quel est le MX de lab.test ? »
 ```
+
+**Légende** : ✅ oui · ❌ non
+
 | Port [S9] | Usage | Chiffrement | Compte |
 |---|---|---|---|
-| **25** | Serveur à serveur | `STARTTLS`, facultatif par défaut | Non |
-| **465** | Envoi par un utilisateur | TLS immédiat | **Oui** |
-| **587** | Envoi par un utilisateur [S4] | `STARTTLS` | **Oui** |
+| **25** | Serveur à serveur | `STARTTLS`, facultatif par défaut | ❌ Non |
+| **465** | Envoi par un utilisateur | TLS immédiat | ✅ **Oui** |
+| **587** | Envoi par un utilisateur [S4] | `STARTTLS` | ✅ **Oui** |
 
 La RFC 8314 préfère le TLS immédiat et demande de garder 465 **et** 587 pendant une transition ; bien configurés, les deux se valent [S5]. Un poste n'a aucune raison de sortir sur le port 25 : le bloquer.
 

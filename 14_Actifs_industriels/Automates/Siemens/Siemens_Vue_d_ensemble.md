@@ -256,33 +256,39 @@ L'identifiant « CVE-2025-7353-équivalent », lu dans des notes pour TIA Portal
 Ce sont ces postes qu'il faut protéger d'abord : [[Stations_d_ingenierie]].
 
 ### 7. Comparatif
+
+**Légende** : ✅ bon niveau · ⚠️ faible ou partiel · ❌ absent, contournable ou terminé
+
 | Famille | Lancement | Authentification réseau | Chiffrement | Correctifs | Risque |
 |---|---|---|---|---|---|
-| **S7-200** | 1994 [S23] | Mot de passe facultatif | Aucun | Terminés | **Critique** |
-| **S7-200 SMART** | 30 juillet 2012 [S31] | Mot de passe facultatif | Aucun | Deux failles sans correctif | **Critique** |
-| **S7-300** | 1994 [S23] | Contournable | Aucun | Encore quelques-uns | Élevé |
-| **S7-400** | 1994 [S23] | Contournable | Aucun | Selon le modèle | **Critique** |
-| **S7-1200** | 2009 [S23] | Certificats dès V4.5 | TLS dès V4.5 | Oui | Moyen |
-| **S7-1500** | 2013 ; présenté fin 2012 [S23] | Certificats dès V2.9.2 | TLS | Oui | Moyen |
-| **LOGO!** | 1996 [S24] | Mot de passe | HTTPS, dès V8.3 | Souvent par **nouveau matériel** | Moyen à critique |
-| **ET 200SP CPU** | 2013 : « À VÉRIFIER » | Comme S7-1500 | TLS | Oui | Moyen |
-| **Open Controller** | Présenté comme nouveau en **octobre 2014** [S25] ; PC2 annoncé en février 2018 [S26] | S7-1500 **et** Windows | TLS | PC2 : oui ; PC : non | Élevé |
-| **Software Controller** | Présenté en **octobre 2014** [S25] | S7-1500 **et** Windows | TLS | Oui | Élevé |
-| **Drive Controller** | 2019 [S27] | Comme S7-1500 | TLS | Oui | Moyen |
-| **WinAC** | 2000 : « À VÉRIFIER » | Faible | Aucun | SP3 Update 1, puis plus rien de prévu | **Critique** |
+| **S7-200** | 1994 [S23] | ⚠️ Mot de passe facultatif | ❌ Aucun | ❌ Terminés | **Critique** |
+| **S7-200 SMART** | 30 juillet 2012 [S31] | ⚠️ Mot de passe facultatif | ❌ Aucun | ⚠️ Deux failles sans correctif | **Critique** |
+| **S7-300** | 1994 [S23] | ❌ Contournable | ❌ Aucun | ⚠️ Encore quelques-uns | Élevé |
+| **S7-400** | 1994 [S23] | ❌ Contournable | ❌ Aucun | ⚠️ Selon le modèle | **Critique** |
+| **S7-1200** | 2009 [S23] | ✅ Certificats dès V4.5 | ✅ TLS dès V4.5 | ✅ Oui | Moyen |
+| **S7-1500** | 2013 ; présenté fin 2012 [S23] | ✅ Certificats dès V2.9.2 | ✅ TLS | ✅ Oui | Moyen |
+| **LOGO!** | 1996 [S24] | ⚠️ Mot de passe | ✅ HTTPS, dès V8.3 | ⚠️ Souvent par **nouveau matériel** | Moyen à critique |
+| **ET 200SP CPU** | 2013 : « À VÉRIFIER » | ✅ Comme S7-1500 | ✅ TLS | ✅ Oui | Moyen |
+| **Open Controller** | Présenté comme nouveau en **octobre 2014** [S25] ; PC2 annoncé en février 2018 [S26] | ✅ S7-1500 **et** Windows | ✅ TLS | ⚠️ PC2 : oui ; PC : non | Élevé |
+| **Software Controller** | Présenté en **octobre 2014** [S25] | ✅ S7-1500 **et** Windows | ✅ TLS | ✅ Oui | Élevé |
+| **Drive Controller** | 2019 [S27] | ✅ Comme S7-1500 | ✅ TLS | ✅ Oui | Moyen |
+| **WinAC** | 2000 : « À VÉRIFIER » | ⚠️ Faible | ❌ Aucun | ⚠️ SP3 Update 1, puis plus rien de prévu | **Critique** |
 
 ## Risques et attaques
 ### 8. Quelle faille pour quelle gamme ?
+
+**Légende** : ❌ touché · ⚠️ certaines versions ou certains modèles
+
 | CVE | S7-300 | S7-400 | S7-1200 | S7-1500, ET 200SP CPU, Drive | Software et Open Controller |
 |---|---|---|---|---|---|
-| CVE-2016-9158, 9159 [S5] | **Oui** | **Oui** | — | — | — |
-| CVE-2020-15791 [S6] | **Oui**, sans correctif | **Oui**, sans correctif | — | — | — |
-| CVE-2019-13940 [S7] | **Oui** | **Oui** | **Oui** | — | WinAC |
-| CVE-2020-15782 [S8] | — | — | Avant V4.5.0 | Avant V2.9.2 | Avant V21.9 |
-| CVE-2022-38465 [S3] | — | — | Avant V4.5.0 | Avant V2.9.2 | Avant V21.9 |
-| CVE-2022-38773 [S9] | — | — | — | **Oui**, matériel | — |
-| CVE-2023-46156 [S10] | — | — | — | Avant V3.1.0 | Avant V30.1.0 |
-| CVE-2024-46887 [S11] | — | — | — | Avant V2.9.8, V3.1.4 | Avant V21.9.8, V31.1.4 |
+| CVE-2016-9158, 9159 [S5] | ❌ **Oui** | ❌ **Oui** | — | — | — |
+| CVE-2020-15791 [S6] | ❌ **Oui**, sans correctif | ❌ **Oui**, sans correctif | — | — | — |
+| CVE-2019-13940 [S7] | ❌ **Oui** | ❌ **Oui** | ❌ **Oui** | — | WinAC |
+| CVE-2020-15782 [S8] | — | — | ⚠️ Avant V4.5.0 | ⚠️ Avant V2.9.2 | Avant V21.9 |
+| CVE-2022-38465 [S3] | — | — | ⚠️ Avant V4.5.0 | ⚠️ Avant V2.9.2 | Avant V21.9 |
+| CVE-2022-38773 [S9] | — | — | — | ❌ **Oui**, matériel | — |
+| CVE-2023-46156 [S10] | — | — | — | ⚠️ Avant V3.1.0 | Avant V30.1.0 |
+| CVE-2024-46887 [S11] | — | — | — | ⚠️ Avant V2.9.8, V3.1.4 | Avant V21.9.8, V31.1.4 |
 
 Un tiret signifie « non cité par l'avis lu », pas « prouvé sain ». LOGO!, S7-200 SMART et coupleurs IM ont leurs propres failles : voir leur fiche.
 

@@ -127,12 +127,14 @@ Le **1764-LRP est un processeur**, et non un module Ethernet : son second port e
 #### 3.1 Ports
 Les ports ci-dessous sont ceux de l'**adaptateur 1761-NET-ENI**, pas du MicroLogix 1500 lui-même [S4]. L'adaptateur est lui aussi arrêté depuis le 30 juin 2017 [S1].
 
+**Légende** : 🔓 ouvert · ✅ réglable · ❌ non réglable · ⚠️ selon la version ou le réglage · ❔ non confirmé · 🔴 critique · 🟠 élevé · 🟡 moyen · 🟢 faible
+
 | Port | Protocole | Service | État | Modifiable | Criticité |
 |---|---|---|---|---|---|
-| 44818 | TCP, UDP | EtherNet/IP (CIP), transfert du programme [S4] | **Ouvert** | Non | **Critique** |
-| 80 | TCP | Serveur web [S4] | **Ouvert** | Désactivable | Élevée |
-| 161 | UDP | SNMP [S4] | **Ouvert** | « À VÉRIFIER » | Moyenne |
-| 67, 68 | UDP | BOOTP, DHCP, client [S4] | Au démarrage | Oui | Faible |
+| 44818 | TCP, UDP | EtherNet/IP (CIP), transfert du programme [S4] | 🔓 **Ouvert** | ❌ Non | 🔴 **Critique** |
+| 80 | TCP | Serveur web [S4] | 🔓 **Ouvert** | ✅ Désactivable | 🟠 Élevée |
+| 161 | UDP | SNMP [S4] | 🔓 **Ouvert** | ❔ « À VÉRIFIER » | 🟡 Moyenne |
+| 67, 68 | UDP | BOOTP, DHCP, client [S4] | ⚠️ Au démarrage | ✅ Oui | 🟢 Faible |
 
 #### 3.2 Commandes de reconnaissance
 Sur son propre parc, avec autorisation, hors production :
@@ -144,15 +146,18 @@ nmap --script enip-info -p 44818 <IP>
 Ne pas balayer SNMP en écriture ni lancer de test intrusif : certaines failles arrêtent l'automate en **un paquet**.
 
 ### 4. Protocoles de communication
+
+**Légende** : ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Intégrité | Remarques |
 |---|---|---|---|---|---|
-| **EtherNet/IP (CIP)** | Par l'adaptateur ENI | Non | Non | Non | [[EtherNet_IP_et_CIP]] |
-| **PCCC, DF1 sur Ethernet** | Programmation RSLogix 500 | Non | Non | Non | Transporté par CIP |
-| **Modbus RTU** | Liaison série | Non | Non | Non | — |
-| **HTTP** | Pages web | Non | **Non** | Non | Pas de HTTPS |
-| **SNMP v1** | Supervision réseau | Non | Nom de communauté | Non | Sert aussi à la mise à jour du micrologiciel [S5] |
-| **DF1 série** | Programmation locale | Non | Non | Non | — |
-| **DH-485** | Réseau d'automates | Non | Non | Non | Réseau physique |
+| **EtherNet/IP (CIP)** | Par l'adaptateur ENI | ❌ Non | ❌ Non | ❌ Non | [[EtherNet_IP_et_CIP]] |
+| **PCCC, DF1 sur Ethernet** | Programmation RSLogix 500 | ❌ Non | ❌ Non | ❌ Non | Transporté par CIP |
+| **Modbus RTU** | Liaison série | ❌ Non | ❌ Non | ❌ Non | — |
+| **HTTP** | Pages web | ❌ Non | ❌ **Non** | ❌ Non | Pas de HTTPS |
+| **SNMP v1** | Supervision réseau | ❌ Non | ⚠️ Nom de communauté | ❌ Non | Sert aussi à la mise à jour du micrologiciel [S5] |
+| **DF1 série** | Programmation locale | ❌ Non | ❌ Non | ❌ Non | — |
+| **DH-485** | Réseau d'automates | ❌ Non | ❌ Non | ❌ Non | Réseau physique |
 
 ### 5. Services exposés
 #### 5.1 Interface web
@@ -172,16 +177,19 @@ Ne pas balayer SNMP en écriture ni lancer de test intrusif : certaines failles 
 | **Écriture sans authentification** | Possible en mode REMOTE ou PROGRAM |
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ❌ non
+
 | Mécanisme | Disponible | Actif d'origine | Notes |
 |---|---|---|---|
-| Mot de passe du programme | Oui | Non | Réglé dans RSLogix 500 |
-| Mode RUN verrouillé | Oui | — | Bloque les changements non autorisés [S5] |
-| Option *Static* des fichiers d'état | Oui | Non | Parade à CVE-2012-4690 [S6] |
-| HTTPS | Non | — | — |
-| Chiffrement des communications | Non | — | — |
-| Filtrage d'adresses IP | Non | — | Pare-feu externe |
-| CIP Security | Non | — | — |
-| Journalisation des accès | Non | — | Écoute du réseau |
+| Mot de passe du programme | ✅ Oui | ❌ Non | Réglé dans RSLogix 500 |
+| Mode RUN verrouillé | ✅ Oui | — | Bloque les changements non autorisés [S5] |
+| Option *Static* des fichiers d'état | ✅ Oui | ❌ Non | Parade à CVE-2012-4690 [S6] |
+| HTTPS | ❌ Non | — | — |
+| Chiffrement des communications | ❌ Non | — | — |
+| Filtrage d'adresses IP | ❌ Non | — | Pare-feu externe |
+| CIP Security | ❌ Non | — | — |
+| Journalisation des accès | ❌ Non | — | Écoute du réseau |
 
 ### 7. Préparer le remplacement
 | Question | Pourquoi |
@@ -228,14 +236,17 @@ Aucune des failles de 2017 et 2022 des MicroLogix 1100 et 1400 ne cite le 1500 :
 Leçon valable dans tous les cas : prise en main à distance fermée, et une limite **physique** qui empêche la surdose (taille de la pompe, du réservoir) [S10].
 
 #### 9.2 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S11] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, par liaison série ou adaptateur |
-| *Program Upload* : **lire** le programme | T0845 | Oui, par liaison série ou adaptateur |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui |
-| *Denial of Service* | T0814 | CVE-2012-4690 |
-| *Loss of Availability* | T0826 | Oui |
-| *Loss of Control* | T0827 | Oui |
+| *Program Download* : **écrire** le programme | T0843 | ❌ Oui, par liaison série ou adaptateur |
+| *Program Upload* : **lire** le programme | T0845 | ❌ Oui, par liaison série ou adaptateur |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui |
+| *Denial of Service* | T0814 | ⚠️ CVE-2012-4690 |
+| *Loss of Availability* | T0826 | ❌ Oui |
+| *Loss of Control* | T0827 | ❌ Oui |
 
 ### 10. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

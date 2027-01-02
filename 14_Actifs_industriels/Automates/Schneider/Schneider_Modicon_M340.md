@@ -242,17 +242,20 @@ Les « 256 Ko à 8 Mo » de programme lus dans des notes mélangent mémoire viv
 | Module série | BMXNOM0200 | 2 voies |
 
 ### 3. Interfaces réseau et ports
+
+**Légende** : 🔴 critique · 🟠 élevé · 🟡 moyen
+
 | Port | Protocole | Service | État | Criticité |
 |---|---|---|---|---|
-| **502** | TCP | Modbus **et programmation** | **Ouvert** | **Critique** |
-| 80 | TCP | Web | Selon la version et le réglage | Élevée |
+| **502** | TCP | Modbus **et programmation** | **Ouvert** | 🔴 **Critique** |
+| 80 | TCP | Web | Selon la version et le réglage | 🟠 Élevée |
 | 443 | TCP | HTTPS | **Absent** | — |
-| 21 | TCP | FTP | Selon la version : ouvert sur les anciennes, à désactiver | Élevée |
-| 69 | UDP | TFTP | Idem | Élevée |
-| 161 | UDP | SNMP v1 et v2c | Selon le réglage | Moyenne |
-| 20000 | TCP | DNP3 | Avec le module BMXNOR0200H | Moyenne |
-| 2404 | TCP | IEC 60870-5-104 | Avec le module BMXNOR0200H | Moyenne |
-| 44818 | TCP, UDP | EtherNet/IP | Avec le module BMXNOC0401 | Moyenne |
+| 21 | TCP | FTP | Selon la version : ouvert sur les anciennes, à désactiver | 🟠 Élevée |
+| 69 | UDP | TFTP | Idem | 🟠 Élevée |
+| 161 | UDP | SNMP v1 et v2c | Selon le réglage | 🟡 Moyenne |
+| 20000 | TCP | DNP3 | Avec le module BMXNOR0200H | 🟡 Moyenne |
+| 2404 | TCP | IEC 60870-5-104 | Avec le module BMXNOR0200H | 🟡 Moyenne |
+| 44818 | TCP, UDP | EtherNet/IP | Avec le module BMXNOC0401 | 🟡 Moyenne |
 
 Le guide officiel de 2026 précise que l'onglet Sécurité des projets récents part du réglage **le plus fermé** : c'est à vous d'ouvrir [S3]. Un projet ancien, converti, **garde ses anciens réglages**.
 
@@ -272,18 +275,21 @@ Des notes parlent d'une centaine de M340 visibles sur Internet. Le chiffre bouge
 Un filtre sur le seul port laisse donc tout passer. Il faut distinguer **qui** parle et **avec quelle fonction** : la supervision n'a jamais besoin de la fonction 90. Voilà pourquoi aucun port « de programmation » séparé n'est à chercher.
 
 ### 4. Protocoles de communication
+
+**Légende** : ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Intégrité | Remarques |
 |---|---|---|---|---|---|
-| **Modbus TCP** | Supervision | Non | Non | Non | Vecteur principal |
-| **Control Expert (fonction 90)** | Programmation | Non | Mot de passe d'application | Renforcée depuis SV3.60 | Plusieurs contournements publiés |
-| **FTP** | Fichiers, micrologiciel | Non | Compte | Non | À fermer |
-| **TFTP** | Fichiers système | Non | **Non** | Non | À fermer |
-| **HTTP** | Web | Non | Compte | Non | Pas de HTTPS |
-| **SNMP v1, v2c** | Supervision du réseau | Non | Nom de communauté | Non | SNMPv3 non décrit dans le manuel Ethernet [S33] |
-| **DNP3** | Eau, énergie | Non | Option *Secure Authentication* selon le module | Non | [[DNP3]] |
-| **IEC 60870-5-104** | Énergie | Non | Non | Non | Module dédié |
-| **EtherNet/IP** | Échanges | Non | Non | Non | Module dédié |
-| **IEC 61850 MMS** | Énergie | Non | Non | Non | Le module IEC 61850, **BMENOP0300**, est rangé au catalogue avec le **M580** [S4] |
+| **Modbus TCP** | Supervision | ❌ Non | ❌ Non | ❌ Non | Vecteur principal |
+| **Control Expert (fonction 90)** | Programmation | ❌ Non | ⚠️ Mot de passe d'application | ⚠️ Renforcée depuis SV3.60 | Plusieurs contournements publiés |
+| **FTP** | Fichiers, micrologiciel | ❌ Non | ⚠️ Compte | ❌ Non | À fermer |
+| **TFTP** | Fichiers système | ❌ Non | ❌ **Non** | ❌ Non | À fermer |
+| **HTTP** | Web | ❌ Non | ⚠️ Compte | ❌ Non | Pas de HTTPS |
+| **SNMP v1, v2c** | Supervision du réseau | ❌ Non | ⚠️ Nom de communauté | ❌ Non | SNMPv3 non décrit dans le manuel Ethernet [S33] |
+| **DNP3** | Eau, énergie | ❌ Non | ⚠️ Option *Secure Authentication* selon le module | ❌ Non | [[DNP3]] |
+| **IEC 60870-5-104** | Énergie | ❌ Non | ❌ Non | ❌ Non | Module dédié |
+| **EtherNet/IP** | Échanges | ❌ Non | ❌ Non | ❌ Non | Module dédié |
+| **IEC 61850 MMS** | Énergie | ❌ Non | ❌ Non | ❌ Non | Le module IEC 61850, **BMENOP0300**, est rangé au catalogue avec le **M580** [S4] |
 
 ### 5. Services exposés
 #### 5.1 Interface web
@@ -301,27 +307,36 @@ Aucun compte. **CVE-2019-6851** [S6] : lecture d'informations par ce protocole. 
 
 ### 6. Mécanismes de sécurité natifs
 #### 6.1 Accès
+
+**Légende** : ✅ oui · ❌ non
+
 | Mécanisme | Disponible | Notes |
 |---|---|---|
-| Mot de passe d'application | **Oui** | Lecture et modification du projet ; indispensable |
-| Protection de la mémoire par **entrée physique** | **Oui** [S4] | Un contact bloque le chargement |
-| Liste d'adresses autorisées | **Oui**, sur les processeurs **avec Ethernet** et sur les modules [S3] | Vaut pour 502, FTP, HTTP… selon le module |
-| Services désactivables | **Oui**, mêmes conditions [S3] | FTP, TFTP, HTTP |
-| Authentification, droits | **Oui** [S3] | — |
-| HTTPS, certificats | Non | — |
+| Mot de passe d'application | ✅ **Oui** | Lecture et modification du projet ; indispensable |
+| Protection de la mémoire par **entrée physique** | ✅ **Oui** [S4] | Un contact bloque le chargement |
+| Liste d'adresses autorisées | ✅ **Oui**, sur les processeurs **avec Ethernet** et sur les modules [S3] | Vaut pour 502, FTP, HTTP… selon le module |
+| Services désactivables | ✅ **Oui**, mêmes conditions [S3] | FTP, TFTP, HTTP |
+| Authentification, droits | ✅ **Oui** [S3] | — |
+| HTTPS, certificats | ❌ Non | — |
 #### 6.2 Chiffrement
+
+**Légende** : ⚠️ en partie ou sous condition · ❌ non
+
 | Élément | Chiffré |
 |---|---|
-| Modbus, web, FTP | Non |
-| Communication entre console et automate | Non : passer par un VPN |
-| Programme stocké | Non : lisible avec un accès physique |
-| Fichier projet sur le PC | **Oui, si vous activez le chiffrement de fichier** de Control Expert |
+| Modbus, web, FTP | ❌ Non |
+| Communication entre console et automate | ❌ Non : passer par un VPN |
+| Programme stocké | ❌ Non : lisible avec un accès physique |
+| Fichier projet sur le PC | ⚠️ **Oui, si vous activez le chiffrement de fichier** de Control Expert |
 #### 6.3 Journal
+
+**Légende** : ⚠️ selon la version, le modèle ou une option · ❌ non
+
 | Fonction | Disponible |
 |---|---|
-| Journal de diagnostic interne | Oui, taille limitée |
-| **Journal d'événements de sécurité, syslog** | **Non** pour le processeur M340 [S3] |
-| Journal des connexions | Non : sonde réseau à la place |
+| Journal de diagnostic interne | ⚠️ Oui, taille limitée |
+| **Journal d'événements de sécurité, syslog** | ❌ **Non** pour le processeur M340 [S3] |
+| Journal des connexions | ❌ Non : sonde réseau à la place |
 
 ## Risques et attaques
 ### 7. Vulnérabilités connues
@@ -391,17 +406,20 @@ L'avis **ICSA-25-114-01**, mis à jour le 23/04/2026, réunit 22 failles du prot
 | **2026** | **Projets lus, modifiés, rechargés** chez des exploitants américains [S1] | **Direct** : attaque réelle |
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S28] | Identifiant | Applicable |
 |---|---|---|
-| *Program Download* : **écrire** le programme | T0843 | Oui, par la fonction 90 |
-| *Program Upload* : **lire** le programme | T0845 | Oui, par la fonction 90 |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui : Modbus |
-| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | Oui |
-| *Exploitation of Remote Services* | T0866 | CVE-2020-7562, si FTP est ouvert |
-| *Activate Firmware Update Mode* | T0800 | FTP : CVE-2019-6841 |
-| *Denial of Service* | T0814 | CVE-2018-7794, CVE-2020-7537 |
-| *Remote System Information Discovery* | T0888 | Oui |
-| *Loss of Control* | T0827 | Oui |
+| *Program Download* : **écrire** le programme | T0843 | ❌ Oui, par la fonction 90 |
+| *Program Upload* : **lire** le programme | T0845 | ❌ Oui, par la fonction 90 |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui : Modbus |
+| *Unauthorized Message: Reporting Message* | T1692.002, ex-T0856 | ❌ Oui |
+| *Exploitation of Remote Services* | T0866 | ⚠️ CVE-2020-7562, si FTP est ouvert |
+| *Activate Firmware Update Mode* | T0800 | ⚠️ FTP : CVE-2019-6841 |
+| *Denial of Service* | T0814 | ⚠️ CVE-2018-7794, CVE-2020-7537 |
+| *Remote System Information Discovery* | T0888 | ❌ Oui |
+| *Loss of Control* | T0827 | ❌ Oui |
 
 ### 9. Surface d'attaque
 | Vecteur | Vraisemblance | Impact | Risque |

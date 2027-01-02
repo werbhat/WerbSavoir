@@ -218,14 +218,17 @@ Valeurs du manuel de 03/2023 [S1].
 
 ### 3. Interfaces réseau et ports
 #### 3.1 Ports d'une CPU PN/DP
+
+**Légende** : 🔓 ouvert · 🔒 fermé · ✅ réglable · ❌ non réglable · ⚠️ selon la version ou le réglage · ❔ non confirmé · 🔴 critique · 🟠 élevé · 🟡 moyen
+
 | Port | Protocole | Service | État | Modifiable | Criticité |
 |---|---|---|---|---|---|
-| 80 | TCP | Serveur web, HTTP | **Fermé** tant que le serveur web n'est pas activé [S1] | Oui | Élevée |
-| 443 | TCP | Serveur web, HTTPS | Idem ; option « accès par HTTPS seulement » [S1] | Oui | Moyenne |
-| 102 | TCP | S7comm (ISO-TSAP) | **Ouvert** | Non | **Critique** |
-| 161 | UDP | SNMP V1 | **Désactivé d'origine à partir de V7.0.3**, ouvert avant [S1] | Oui, par programme (enregistrement `0xB071`) | Moyenne |
-| 34962 à 34964 | UDP | PROFINET | Ouvert si PROFINET employé | Non | Élevée |
-| 8080 | TCP | Interface web de remplacement, selon configuration | **Absent du manuel** [S1] : à écarter | — | Moyenne |
+| 80 | TCP | Serveur web, HTTP | 🔒 **Fermé** tant que le serveur web n'est pas activé [S1] | ✅ Oui | 🟠 Élevée |
+| 443 | TCP | Serveur web, HTTPS | Idem ; option « accès par HTTPS seulement » [S1] | ✅ Oui | 🟡 Moyenne |
+| 102 | TCP | S7comm (ISO-TSAP) | 🔓 **Ouvert** | ❌ Non | 🔴 **Critique** |
+| 161 | UDP | SNMP V1 | ⚠️ **Désactivé d'origine à partir de V7.0.3**, ouvert avant [S1] | ✅ Oui, par programme (enregistrement `0xB071`) | 🟡 Moyenne |
+| 34962 à 34964 | UDP | PROFINET | ⚠️ Ouvert si PROFINET employé | ❌ Non | 🟠 Élevée |
+| 8080 | TCP | Interface web de remplacement, selon configuration | ❔ **Absent du manuel** [S1] : à écarter | — | 🟡 Moyenne |
 
 Si SNMP est réactivé par programme, il est **de nouveau désactivé après une coupure de courant** [S1].
 Le manuel réserve ces numéros, inutilisables pour une communication programmée : 0, 20, 21, 25, 80, 102, 135, 161, 34962, 34963 et 34964 [S1].
@@ -240,15 +243,18 @@ nmap --script s7-info -p 102 <IP_PLC>
 ```
 
 ### 4. Protocoles de communication
+
+**Légende** : ✅ présent · ⚠️ faible, partiel, selon le réglage, ou identifiants envoyés en clair · ❌ absent
+
 | Protocole | Usage | Chiffrement | Authentification | Intégrité |
 |---|---|---|---|---|
-| **S7comm** | Programmation, supervision | Non | Classes 1 à 3, **absente en classe 1** | Non |
-| **PROFINET** | Entrées et sorties distribuées | Non | Non | Non |
-| **PROFIBUS DP** | Bus de terrain | Non | Non | Non |
-| **MPI** | Programmation locale | Non | Non | Non |
-| **HTTP** | Pages web | Non | Liste d'utilisateurs | Non |
-| **HTTPS** | Pages web | Oui | Liste d'utilisateurs | Oui |
-| **SNMP V1** | Supervision réseau | Non | Nom de communauté | Non |
+| **S7comm** | Programmation, supervision | ❌ Non | ⚠️ Classes 1 à 3, **absente en classe 1** | ❌ Non |
+| **PROFINET** | Entrées et sorties distribuées | ❌ Non | ❌ Non | ❌ Non |
+| **PROFIBUS DP** | Bus de terrain | ❌ Non | ❌ Non | ❌ Non |
+| **MPI** | Programmation locale | ❌ Non | ❌ Non | ❌ Non |
+| **HTTP** | Pages web | ❌ Non | ⚠️ Liste d'utilisateurs | ❌ Non |
+| **HTTPS** | Pages web | ✅ Oui | ✅ Liste d'utilisateurs | ✅ Oui |
+| **SNMP V1** | Supervision réseau | ❌ Non | ⚠️ Nom de communauté | ❌ Non |
 
 En classe 1, n'importe quel client STEP 7 qui atteint le port 102 lit et écrit le programme sans restriction. C'était la situation habituelle des automates visés par Stuxnet, et c'est encore le réglage **d'origine**.
 
@@ -275,23 +281,25 @@ En classe 1, n'importe quel client STEP 7 qui atteint le port 102 lit et écrit 
 
 **Ce que chaque classe autorise sans mot de passe** [S1] :
 
+**Légende** : 🔓 libre · 🔑 mot de passe demandé
+
 | Fonction | Classe 1 | Classe 2 | Classe 3 |
 |---|---|---|---|
-| Afficher la liste des blocs | Oui | Oui | Oui |
-| Visualiser des variables | Oui | Oui | Oui |
-| État des modules, piles | Oui | Oui | Oui |
-| Conduite et supervision | Oui | Oui | Oui |
-| **Communication S7** | Oui | Oui | **Oui** |
-| Lire l'heure | Oui | Oui | Oui |
-| Régler l'heure | Oui | Oui | Oui |
-| Visualiser un bloc | Oui | Oui | Mot de passe |
-| **Lire le programme** (vers la console) | Oui | Oui | Mot de passe |
-| **Charger le programme** (vers la CPU) | Oui | Mot de passe | Mot de passe |
-| Effacer des blocs, comprimer la mémoire | Oui | Mot de passe | Mot de passe |
-| Écrire le programme sur la carte | Oui | Mot de passe | Mot de passe |
-| Modifier une variable, forcer | Oui | Mot de passe | Mot de passe |
-| Points d'arrêt | Oui | Mot de passe | Mot de passe |
-| Effacement général | Oui | Mot de passe | Mot de passe |
+| Afficher la liste des blocs | 🔓 Oui | 🔓 Oui | 🔓 Oui |
+| Visualiser des variables | 🔓 Oui | 🔓 Oui | 🔓 Oui |
+| État des modules, piles | 🔓 Oui | 🔓 Oui | 🔓 Oui |
+| Conduite et supervision | 🔓 Oui | 🔓 Oui | 🔓 Oui |
+| **Communication S7** | 🔓 Oui | 🔓 Oui | 🔓 **Oui** |
+| Lire l'heure | 🔓 Oui | 🔓 Oui | 🔓 Oui |
+| Régler l'heure | 🔓 Oui | 🔓 Oui | 🔓 Oui |
+| Visualiser un bloc | 🔓 Oui | 🔓 Oui | 🔑 Mot de passe |
+| **Lire le programme** (vers la console) | 🔓 Oui | 🔓 Oui | 🔑 Mot de passe |
+| **Charger le programme** (vers la CPU) | 🔓 Oui | 🔑 Mot de passe | 🔑 Mot de passe |
+| Effacer des blocs, comprimer la mémoire | 🔓 Oui | 🔑 Mot de passe | 🔑 Mot de passe |
+| Écrire le programme sur la carte | 🔓 Oui | 🔑 Mot de passe | 🔑 Mot de passe |
+| Modifier une variable, forcer | 🔓 Oui | 🔑 Mot de passe | 🔑 Mot de passe |
+| Points d'arrêt | 🔓 Oui | 🔑 Mot de passe | 🔑 Mot de passe |
+| Effacement général | 🔓 Oui | 🔑 Mot de passe | 🔑 Mot de passe |
 
 Le tableau du manuel est mis en page sur plusieurs colonnes : relire la ligne utile dans le document avant de s'appuyer dessus.
 
@@ -301,32 +309,38 @@ Trois limites :
 3. Le bloc **SFC 109 « PROTECT »** permet au programme de passer de la classe 1 à la 2, et inversement [S1]. Le chercher dans le programme.
 
 ### 6. Mécanismes de sécurité natifs
+
+**Légende** : ✅ oui · ⚠️ limité · ❌ non · ❔ non confirmé
+
 | Mécanisme | Disponible | Efficacité réelle |
 |---|---|---|
-| Mot de passe, classes 1 à 3 | Oui | Faible : récupérable par écoute [S2] |
-| Commutateur RUN, STOP, MRES | Oui | Limitée : en RUN **comme** en STOP, le programme peut être lu et chargé par la console [S1] |
-| Protection de blocs et de savoir-faire | Oui | Cache le contenu, n'empêche pas le remplacement |
-| Programme lié à la carte mémoire | Oui, par programme | Contre la copie |
-| Redondance S7-400H | Oui | Disponibilité, **pas** sécurité : les deux CPU exécutent le même programme |
-| **Signature du micrologiciel** | **Oui** : contrôlée avant mise à jour, version refusée en cas d'erreur [S1] | Bonne ; valable pour les CPU du manuel (V7) |
-| Filtrage réseau | Non | Module ou pare-feu externe |
-| Chiffrement de la programmation | Non | — |
-| Journalisation avancée, Syslog | Non | Tampon de diagnostic limité |
-| HSM | Aucun mentionné | — |
+| Mot de passe, classes 1 à 3 | ✅ Oui | ❌ Faible : récupérable par écoute [S2] |
+| Commutateur RUN, STOP, MRES | ✅ Oui | ⚠️ Limitée : en RUN **comme** en STOP, le programme peut être lu et chargé par la console [S1] |
+| Protection de blocs et de savoir-faire | ✅ Oui | ⚠️ Cache le contenu, n'empêche pas le remplacement |
+| Programme lié à la carte mémoire | ✅ Oui, par programme | Contre la copie |
+| Redondance S7-400H | ✅ Oui | Disponibilité, **pas** sécurité : les deux CPU exécutent le même programme |
+| **Signature du micrologiciel** | ✅ **Oui** : contrôlée avant mise à jour, version refusée en cas d'erreur [S1] | ✅ Bonne ; valable pour les CPU du manuel (V7) |
+| Filtrage réseau | ❌ Non | Module ou pare-feu externe |
+| Chiffrement de la programmation | ❌ Non | — |
+| Journalisation avancée, Syslog | ❌ Non | Tampon de diagnostic limité |
+| HSM | ❔ Aucun mentionné | — |
 
 ## Risques et attaques
 ### 7. Vulnérabilités connues
+
+**Légende** : ✅ correctif publié · ⚠️ selon le modèle · ❌ aucun correctif
+
 | CVE | CVSS | Type | Versions touchées | Correctif |
 |---|---|---|---|---|
-| **CVE-2016-9158** | 7,5 | Paquet sur TCP 80 → mode défaut, redémarrage à froid [S3] | Toutes, avant correctif | **V6.0.6** ou **V7.0.2** pour les CPU PN/DP [S4] |
-| **CVE-2016-9159** | 5,9 | Mot de passe obtenu par TCP 102 ou PROFIBUS, si **classe 2** [S5] | Toutes | Aucun : **classe 3** [S4] |
-| **CVE-2017-2680** | 6,5 | Déni de service, PROFINET DCP | PN/DP V6 avant V6.0.6, V7 avant V7.0.2, H V6 avant V6.0.7 [S6] | Mise à jour |
-| **CVE-2018-4850** | — | Paquet S7 → mode **DEFECT** jusqu'au redémarrage manuel | Matériel ≤ 4.0 ; matériel 5.0 avant V5.2 ; 400H ≤ 4.5 [S7] | V5.2, sinon remplacement |
-| **CVE-2018-16556** | 7,5 | Déni de service par TCP 102, PROFIBUS ou MPI | CPU V7 ; H V6 avant V6.0.9 [S8] | **V7.0.3** pour les CPU PN ; toutes versions touchées pour les CPU DP |
-| **CVE-2019-10936** | 7,5 | Déni de service par UDP | CPU PN V7 avant V7.0.3 ; H V6 avant V6.0.9 ; PN V6 et moins : toutes [S9] | V7.0.3 |
-| **CVE-2019-13940** | 5,3 | Déni de service du serveur web | PN/DP V6 et V7, **toutes** [S10] | **Aucun prévu** [S11] : fermer le web |
-| **CVE-2020-15791** | 5,9 (Siemens) ou 6,5 (fiche CVE [S12]) | Mot de passe récupéré par écoute | Toutes [S2] | **Aucun** |
-| **CVE-2022-25622** | 5,3 | Déni de service des services TCP | CPU PN V7 : toutes ; H V6 avant V6.0.10 [S13] | Selon modèle |
+| **CVE-2016-9158** | 7,5 | Paquet sur TCP 80 → mode défaut, redémarrage à froid [S3] | Toutes, avant correctif | ✅ **V6.0.6** ou **V7.0.2** pour les CPU PN/DP [S4] |
+| **CVE-2016-9159** | 5,9 | Mot de passe obtenu par TCP 102 ou PROFIBUS, si **classe 2** [S5] | Toutes | ❌ Aucun : **classe 3** [S4] |
+| **CVE-2017-2680** | 6,5 | Déni de service, PROFINET DCP | PN/DP V6 avant V6.0.6, V7 avant V7.0.2, H V6 avant V6.0.7 [S6] | ✅ Mise à jour |
+| **CVE-2018-4850** | — | Paquet S7 → mode **DEFECT** jusqu'au redémarrage manuel | Matériel ≤ 4.0 ; matériel 5.0 avant V5.2 ; 400H ≤ 4.5 [S7] | ⚠️ V5.2, sinon remplacement |
+| **CVE-2018-16556** | 7,5 | Déni de service par TCP 102, PROFIBUS ou MPI | CPU V7 ; H V6 avant V6.0.9 [S8] | ⚠️ **V7.0.3** pour les CPU PN ; toutes versions touchées pour les CPU DP |
+| **CVE-2019-10936** | 7,5 | Déni de service par UDP | CPU PN V7 avant V7.0.3 ; H V6 avant V6.0.9 ; PN V6 et moins : toutes [S9] | ✅ V7.0.3 |
+| **CVE-2019-13940** | 5,3 | Déni de service du serveur web | PN/DP V6 et V7, **toutes** [S10] | ❌ **Aucun prévu** [S11] : fermer le web |
+| **CVE-2020-15791** | 5,9 (Siemens) ou 6,5 (fiche CVE [S12]) | Mot de passe récupéré par écoute | Toutes [S2] | ❌ **Aucun** |
+| **CVE-2022-25622** | 5,3 | Déni de service des services TCP | CPU PN V7 : toutes ; H V6 avant V6.0.10 [S13] | ⚠️ Selon modèle |
 
 Avis équivalents de la CISA : CVE-2016-9158 et 9159 [S14], CVE-2020-15791 [S15], CVE-2019-13940 [S16].
 
@@ -349,15 +363,18 @@ Avis équivalents de la CISA : CVE-2016-9158 et 9159 [S14], CVE-2020-15791 [S15]
 | **2026** | Campagne AA26-231A | Prise de contrôle | **S7-400 cité, toutes CPU** : lecture et écriture par S7comm avec `snap7` [S20] |
 
 #### 8.1 Techniques MITRE ATT&CK for ICS
+
+**Légende** : ❌ applicable · ⚠️ sous condition, ou lié à une faille précise
+
 | Technique [S21] | Identifiant | Applicable |
 |---|---|---|
-| *Program Upload* (lire) | T0845 | Oui, sans mot de passe en classes 1 et 2 |
-| *Program Download* (écrire) | T0843 | Oui, voie de Stuxnet |
-| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | Oui, par S7comm |
-| *Manipulate I/O Image* | T0835 | Oui |
-| *Modify Controller Tasking* | T0821 | Oui |
-| *Masquerading* | T0849 | Oui : outils déguisés en supervision légitime [S20] |
-| *Change Operating Mode* | T0858 | Oui |
+| *Program Upload* (lire) | T0845 | ⚠️ Oui, sans mot de passe en classes 1 et 2 |
+| *Program Download* (écrire) | T0843 | ❌ Oui, voie de Stuxnet |
+| *Unauthorized Message: Command Message* | T1692.001, ex-T0855 | ❌ Oui, par S7comm |
+| *Manipulate I/O Image* | T0835 | ❌ Oui |
+| *Modify Controller Tasking* | T0821 | ❌ Oui |
+| *Masquerading* | T0849 | ❌ Oui : outils déguisés en supervision légitime [S20] |
+| *Change Operating Mode* | T0858 | ❌ Oui |
 
 Piège de vocabulaire : *upload* **lit** l'automate, *download* **écrit** dedans. Beaucoup de tableaux les inversent.
 

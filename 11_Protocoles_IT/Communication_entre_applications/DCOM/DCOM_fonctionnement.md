@@ -139,13 +139,16 @@ Le niveau 5 empêche la modification, **pas la lecture**. Pour la confidentialit
 Préférer les réglages du **composant** à ceux de la machine : élargir le réglage général expose tous les autres.
 
 ### Qui s'en sert encore ?
+
+**Légende** : ✅ remplaçable · ⚠️ souvent remplaçable · ❌ encore nécessaire · ⛔ à interdire
+
 | Usage | Peut-on s'en passer ? |
 |---|---|
-| **OPC DA, HDA, A&E** : [[OPC_Classic]] | Oui : OPC UA, tunnel |
-| WMI à distance | Oui : WinRM, voir [[WinRM]] |
-| Inscription de certificats AD CS [S8] | Non, si inscription automatique classique |
-| Consoles d'administration anciennes | Souvent |
-| Office piloté à distance | À interdire |
+| **OPC DA, HDA, A&E** : [[OPC_Classic]] | ✅ Oui : OPC UA, tunnel |
+| WMI à distance | ✅ Oui : WinRM, voir [[WinRM]] |
+| Inscription de certificats AD CS [S8] | ❌ Non, si inscription automatique classique |
+| Consoles d'administration anciennes | ⚠️ Souvent |
+| Office piloté à distance | ⛔ À interdire |
 
 ## Risques et attaques
 DCOM donne, à un compte autorisé, la possibilité d'**exécuter du code à distance** : MITRE le classe parmi les techniques de déplacement entre machines [S9]. Par défaut, seuls les administrateurs peuvent activer un composant à distance ; les réglages « Tout le monde », faits pour qu'OPC marche, suppriment cette barrière.

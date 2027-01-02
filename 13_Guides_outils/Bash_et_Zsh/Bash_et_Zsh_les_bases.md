@@ -85,10 +85,13 @@ ligne tapée
 Le programme ne voit que le **résultat**. `rm *.txt` ne reçoit jamais d'étoile, mais une liste de noms.
 
 ### Les guillemets
+
+**Légende** : ✅ à employer · ⚠️ à éviter
+
 | Écriture | Variables | Jokers | Découpage | Exemple | Résultat |
 |---|---|---|---|---|---|
-| `$v` | Oui | Oui | **Oui** (Bash) | `v="a b"` : deux mots | À éviter |
-| `"$v"` | Oui | Non | Non | Un seul mot : `a b` | **À employer** |
+| `$v` | Oui | Oui | **Oui** (Bash) | `v="a b"` : deux mots | ⚠️ À éviter |
+| `"$v"` | Oui | Non | Non | Un seul mot : `a b` | ✅ **À employer** |
 | `'$v'` | Non | Non | Non | `$v`, tel quel | Motifs de `grep`, `sed`, `awk` |
 | `\$` | — | — | — | Un seul caractère protégé | Au cas par cas |
 | `$'a\tb'` | Non | Non | Non | Une vraie tabulation | Caractères spéciaux |

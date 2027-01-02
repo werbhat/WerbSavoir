@@ -111,11 +111,14 @@ Ce qui change et ce qui ne change pas au passage du routeur (capture réelle de 
 **Conséquence en sécurité** : l'adresse MAC d'une machine distante n'est jamais visible au-delà du premier routeur. Un filtrage par MAC n'a de sens que sur le lien local.
 
 ### TCP, UDP et QUIC
+
+**Légende** : ✅ oui · ❌ non
+
 | | TCP [S3] | UDP [S4] | QUIC [S8] |
 |---|---|---|---|
-| Connexion | Oui, 3 messages | Non | Oui, dans UDP |
-| Ordre et retransmission | Oui | Non | Oui, par flux |
-| Chiffrement | Non (ajouté par TLS) | Non | **Intégré** |
+| Connexion | ✅ Oui, 3 messages | ❌ Non | ✅ Oui, dans UDP |
+| Ordre et retransmission | ✅ Oui | ❌ Non | ✅ Oui, par flux |
+| Chiffrement | ❌ Non (ajouté par TLS) | ❌ Non | ✅ **Intégré** |
 | Usage | Web, courriel, fichiers | DNS, voix, temps | HTTP/3 |
 | Vu par un pare-feu | États lisibles | Requête et réponse | UDP 443, contenu opaque |
 
